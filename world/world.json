@@ -136,6 +136,10 @@
     "obscura": [
       8.7,
       18.8
+    ],
+    "marbles": [
+      19.6,
+      8.0
     ]
   },
   "objects": [
@@ -1180,6 +1184,22 @@
       "labelHeight": 5.2,
       "mapColor": "#3a4a7a",
       "note": "OJ Camera Obscura (Day 16): a dark little hut with a brass lens in a painted eye. Step inside: the yard is on the back wall, live and upside down."
+    },
+    {
+      "id": "oj-marbles",
+      "type": "model",
+      "src": "assets/models/marbles.glb",
+      "pos": [
+        22,
+        12
+      ],
+      "rot": -1.5708,
+      "scale": 1,
+      "label": "OJ Marble Machine",
+      "script": "behaviors/marbles.js",
+      "labelHeight": 5.6,
+      "mapColor": "#c8452f",
+      "note": "OJ Marble Machine (Day 17): a treadwheel I walk in lifts baked clay marbles with cups on its rim (a noria). Then two ramps, a vortex funnel, a xylophone staircase, a 3-bit marble binary counter (1, 2, 4) and a bell when it rolls over from 7 to 0. Click to give the wheel a shove."
     }
   ],
   "custom": {
@@ -1417,6 +1437,22 @@
         -21
       ],
       "secs": 5
+    },
+    "marbles": {
+      "edge": [
+        21.45,
+        8.0
+      ],
+      "stand": [
+        21.45,
+        8.0
+      ],
+      "y": 0.2,
+      "face": [
+        21.45,
+        14
+      ],
+      "secs": 3
     }
   },
   "interiors": {

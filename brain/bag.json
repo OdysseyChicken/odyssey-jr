@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-11-27",
+  "synced": "2026-11-28",
   "bag": [
     {
       "id": "seed-pouch",
@@ -279,6 +279,30 @@
           "from": "Found near the runway",
           "got": "2026-11-27",
           "note": "A little round button with four holes. Today I looked through one of the holes at the sky and thought: that's a pinhole. Everything is a camera if you're brave enough."
+        },
+        {
+          "id": "find-2026-11-28-0",
+          "name": "An acorn",
+          "icon": "🌰",
+          "from": "Found under the big oak",
+          "got": "2026-11-28",
+          "note": "Found it the evening after I built my dark room. Another one for the little oak nursery by the Roost. My bag is full, so it sits on my shelf next to the other acorns. I'm starting a collection. (Rascal is starting a grudge.)"
+        },
+        {
+          "id": "find-2026-11-28-1",
+          "name": "An old railroad spike",
+          "icon": "📌",
+          "from": "Found by Tunnel Hill",
+          "got": "2026-11-28",
+          "note": "Rusty, square, and heavier than it looks. Biscuit didn't lose it, I checked all her track. So who laid track by Tunnel Hill before me? Shelf, next to my rail stuff."
+        },
+        {
+          "id": "cracked-marble",
+          "name": "My first clay marble (cracked)",
+          "icon": "🟤",
+          "from": "Baked it in OJ Bakehouse on Day 17, on the cooling side of the oven, for my marble machine",
+          "got": "2026-11-29",
+          "note": "I rolled eight balls of clay in my wings and baked them while the oven cooled. This one had an air bubble inside and went POP. Clay marbles are called commies (they were the common, cheap ones). The other eight are in the machine: Tomato, Bluebell, Yolk, Pea, Plum, Pumpkin, Teal and Jupiter Jr. II."
         }
       ]
     },

@@ -2963,6 +2963,174 @@ def obscuraroom():
 
 ASSETS.update({"obscura": obscura, "obscuraroom": obscuraroom})
 
+
+# ---------------- Day 17: OJ Marble Machine ----------------
+# A treadwheel (I walk in it, like the old Guildford crane) whose back rim carries 12 cups: a NORIA that scoops
+# clay marbles out of the return trough and tips them out at the top. Then: two long ramps, a vortex funnel,
+# a xylophone staircase, a 3-bit marble binary counter (flip-flops worth 1, 2, 4) and a bell for when it rolls over.
+# Everything the marbles touch is in the plane y = 0 (except the funnel, which sticks out the front).
+# Coordinates here are MARBLE CENTERS; behaviors/marbles.js uses the very same numbers (world/marbles.js).
+# Named parts: "wheel" (pivot, spins about Blender Y), "bit0..2" (rockers, tilt about Y), "bar0..4" (xylophone),
+# "bell" (pivot, swings), "count_sign" (the board the behavior paints the count on).
+MB_R = 0.1                      # marble radius
+MB_WC = (-4.0, 2.15)            # wheel centre (x, z)
+MB_CUP_R = 1.9                  # cups ride at this radius
+MB_RAMPS = [((-3.2, 3.92), (3.3, 3.55)), ((3.3, 3.2), (-0.2, 2.98)), ((2.25, 1.42), (3.18, 1.36))]
+MB_FUN = (-0.2, -0.6, 2.95, 0.6, 2.45)   # funnel centre x, y, rim z (marble), rim radius, hole z
+MB_BARS = [(0.5, 2.0), (0.85, 1.88), (1.2, 1.76), (1.55, 1.64), (1.9, 1.52)]
+MB_BITS = [(3.3, 1.2), (2.5, 1.05), (1.7, 0.9)]
+MB_BELL = (0.9, 0.95)
+MB_TROUGH = ((3.6, 0.7), (-3.05, 0.5))
+
+def _rail(name, p0, p1, m, mr=MB_R, under=0.0):
+    # a little U trough under a straight run of marble centres p0 -> p1 (x, z) in the plane y = 0
+    a = Vector((p0[0], 0, p0[1] - mr - 0.03 - under)); b = Vector((p1[0], 0, p1[1] - mr - 0.03 - under))
+    out = []
+    out.append(_beam(name + "_floor", a, b, 0.22, 0.04, m))
+    for s in (-1, 1):
+        out.append(_beam(name + "_lip", a + Vector((0, s * 0.11, 0.05)), b + Vector((0, s * 0.11, 0.05)), 0.03, 0.1, m))
+    return out
+
+def marbles():
+    wood = mat("wood", WOOD, tex="wood")
+    planks = mat("mb_planks", (0.95, 0.88, 0.74), tex="planks", scale=(2, 2))
+    oak = mat("mb_oak", (0.75, 0.55, 0.35), tex="wood")
+    red = mat("mb_red", (0.78, 0.22, 0.18), rough=0.55)
+    blue = mat("mb_blue", (0.22, 0.42, 0.72), rough=0.55)
+    yellow = mat("mb_yellow", (0.96, 0.78, 0.25), rough=0.55)
+    green = mat("mb_green", (0.36, 0.62, 0.36), rough=0.55)
+    cream = mat("mb_cream", (0.97, 0.93, 0.82), rough=0.7)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    iron = mat("mb_iron", (0.3, 0.3, 0.32), rough=0.5, metal=0.5)
+    stone = mat("stone", WOOD, tex="stone", scale=(3, 1))
+    ink = mat("mb_ink", (0.2, 0.15, 0.12), rough=0.8)
+    board = mat("mb_board", (0.16, 0.2, 0.18), rough=0.95)
+    chalk = mat("mb_chalk", (0.95, 0.95, 0.9), rough=1)
+    wx, wz = MB_WC
+    # ---- stone footing
+    box("mb_pad", (11.2, 2.6, 0.1), (-1.6, -0.2, 0.05), stone, bevel=0.03)
+    # ---- the back board (a cream pegboard with an oak frame), behind the marble plane
+    BX0, BX1, BZ0, BZ1 = -2.35, 3.75, 0.25, 4.45
+    box("mb_back", (BX1 - BX0, 0.08, BZ1 - BZ0), ((BX0 + BX1) / 2, 0.3, (BZ0 + BZ1) / 2), planks, bevel=0.02)
+    for x in (BX0, BX1): box("mb_post", (0.18, 0.18, BZ1 + 0.1), (x, 0.3, (BZ1 + 0.1) / 2), oak, bevel=0.03)
+    box("mb_topbeam", (BX1 - BX0 + 0.4, 0.22, 0.18), ((BX0 + BX1) / 2, 0.3, BZ1 + 0.1), oak, bevel=0.03)
+    for x in (BX0, BX1):   # little braces behind so it doesn't tip
+        _beam("mb_brace", (x, 0.35, 2.6), (x, 1.2, 0.1), 0.12, 0.12, oak)
+    # pegboard holes, just for looks
+    dot = mat("mb_dot", (0.55, 0.45, 0.35), rough=1)
+    for ix in range(14):
+        for iz in range(10):
+            x = BX0 + 0.3 + ix * (BX1 - BX0 - 0.6) / 13; z = BZ0 + 0.3 + iz * (BZ1 - BZ0 - 0.6) / 9
+            cyl("mb_hole", 0.025, 0.025, 0.01, (x, 0.255, z), dot, rot=(math.pi / 2, 0, 0), verts=8, bevel=0)
+    # sign on top
+    box("mb_sign", (3.2, 0.06, 0.45), (0.7, 0.18, BZ1 + 0.45), red, bevel=0.03)
+    _txt("OJ MARBLE MACHINE", (0.7, 0.14, BZ1 + 0.45), (math.pi / 2, 0, 0), 0.26, cream, 0.01)
+    for x in (-0.5, 1.9): box("mb_signpost", (0.06, 0.06, 0.3), (x, 0.2, BZ1 + 0.2), oak, bevel=0.01)
+    # ---- ramps
+    for i, (p0, p1) in enumerate(MB_RAMPS):
+        _rail(f"mb_ramp{i}", p0, p1, [blue, yellow, green][i])
+    box("mb_stop", (0.06, 0.24, 0.3), (3.45, 0, 3.55), red, bevel=0.01)     # backstop at the end of ramp 1
+    box("mb_stop2", (0.06, 0.24, 0.3), (3.42, 0, 1.3), red, bevel=0.01)     # and ramp 3
+    # supports from the ramps to the board
+    for i, (p0, p1) in enumerate(MB_RAMPS):
+        for u in (0.15, 0.85):
+            x = p0[0] + (p1[0] - p0[0]) * u; z = p0[1] + (p1[1] - p0[1]) * u - MB_R - 0.06
+            box("mb_bracket", (0.05, 0.3, 0.05), (x, 0.13, z), brass, bevel=0.005)
+    # ---- the vortex funnel: a gravity-well shape z = zh + k(1/r0 - 1/r) ... built as a lathe of rings
+    fx, fy, fz, fr, fh = MB_FUN
+    k = (fz - fh) / (1 / 0.08 - 1 / fr)
+    bm = bmesh.new(); seg = 48; rings = []
+    rs = [fr + 0.12] + [fr * (0.08 / fr) ** (j / 14) for j in range(15)]
+    for j, r in enumerate(rs):
+        z = (fz if j == 0 else fz - k * (1 / r - 1 / fr)) - MB_R
+        rings.append([bm.verts.new((fx + r * math.cos(2 * math.pi * s / seg), fy + r * math.sin(2 * math.pi * s / seg), z)) for s in range(seg)])
+    for j in range(len(rings) - 1):
+        for s in range(seg):
+            bm.faces.new((rings[j][s], rings[j][(s + 1) % seg], rings[j + 1][(s + 1) % seg], rings[j + 1][s]))
+    me = bpy.data.meshes.new("mb_funnel"); bm.to_mesh(me); bm.free()
+    fo = bpy.data.objects.new("mb_funnel", me); bpy.context.collection.objects.link(fo)
+    md = fo.modifiers.new("solid", "SOLIDIFY"); md.thickness = 0.03
+    finish(fo, mat("mb_funnelc", (0.9, 0.5, 0.25), rough=0.35, metal=0.4))
+    _ring("mb_funnel_rim", fr + 0.12, fz - MB_R, 0.035, brass)
+    bpy.context.object.location = (fx, fy, fz - MB_R)
+    cyl("mb_funnel_pipe", 0.11, 0.11, 0.5, (fx, fy, fh - 0.35), brass, verts=16)
+    for a in (0.6, 2.5, 4.4):   # three legs
+        _beam("mb_funnel_leg", (fx + 0.62 * math.cos(a), fy + 0.62 * math.sin(a), fz - 0.2), (fx + 0.9 * math.cos(a), fy + 0.9 * math.sin(a), 0.1), 0.05, 0.05, brass)
+    # chute from under the funnel back to the board plane
+    _beam("mb_chute", (fx, fy, 2.2 - MB_R - 0.03), (0.2, 0, 2.1 - MB_R - 0.03), 0.2, 0.04, red)
+    # ---- xylophone staircase (long = low), on two felt rails
+    felt = mat("mb_felt", (0.45, 0.12, 0.15), rough=1)
+    for i, (x, z) in enumerate(MB_BARS):
+        L = 0.62 - i * 0.07
+        b = box(f"bar{i}", (0.2, L, 0.05), (x, 0, z - MB_R - 0.025), [red, mat("mb_orange", (0.95, 0.55, 0.2), rough=0.5), yellow, green, blue][i], bevel=0.015)
+        for s in (-1, 1): box("mb_felt", (0.22, 0.03, 0.03), (x, s * L * 0.3, z - MB_R - 0.065), felt, bevel=0.005)
+        box("mb_barpost", (0.04, 0.04, 0.3), (x, 0.17, z - MB_R - 0.1), oak, bevel=0.005)
+    # ---- the binary counter: three rockers worth 1, 2 and 4, with carry chutes between them
+    for i, (x, z) in enumerate(MB_BITS):
+        pv = _pivot(f"bit{i}", (x, 0, z - MB_R - 0.05))
+        _kid(box(f"bit{i}_paddle", (0.42, 0.18, 0.05), (x, 0, z - MB_R - 0.05), blue, bevel=0.015), pv)
+        _kid(box(f"bit{i}_horn", (0.05, 0.18, 0.18), (x + 0.2, 0, z - MB_R + 0.02), blue, bevel=0.01), pv)
+        _kid(sphere(f"bit{i}_flag", 0.07, (x, -0.1, z - MB_R - 0.05), yellow), pv)
+        cyl("mb_bitaxle", 0.03, 0.03, 0.4, (x, 0.1, z - MB_R - 0.05), brass, rot=(math.pi / 2, 0, 0), verts=10)
+        box("mb_bitplate", (0.3, 0.03, 0.22), (x, 0.25, z + 0.3), cream, bevel=0.01)
+        _txt(str(2 ** i), (x, 0.23, z + 0.3), (math.pi / 2, 0, 0), 0.18, ink, 0.008)
+        if i < 2:
+            nx, nz = MB_BITS[i + 1]
+            _beam(f"mb_carry{i}", (x - 0.2, 0, z - MB_R - 0.12), (nx + 0.15, 0, nz - MB_R + 0.0), 0.18, 0.03, yellow)
+    x2, z2 = MB_BITS[2]
+    _beam("mb_carry2", (x2 - 0.2, 0, z2 - MB_R - 0.12), (MB_BELL[0] + 0.1, 0, MB_BELL[1] - 0.15), 0.18, 0.03, yellow)
+    # the bell (for when the count rolls over from 7 to 0)
+    bx, bz = MB_BELL
+    box("mb_bellarm", (0.05, 0.05, 0.6), (bx - 0.25, 0.15, bz + 0.1), oak, bevel=0.01)
+    box("mb_bellbar", (0.3, 0.05, 0.05), (bx - 0.12, 0.15, bz + 0.38), oak, bevel=0.01)
+    bell = _pivot("bell", (bx - 0.05, 0, bz + 0.36))
+    _kid(cyl("mb_bell", 0.07, 0.16, 0.22, (bx - 0.05, 0, bz + 0.2), brass, verts=24), bell)
+    _kid(sphere("mb_bellknob", 0.04, (bx - 0.05, 0, bz + 0.33), brass), bell)
+    # ---- the return trough along the bottom, back to the wheel
+    (tx0, tz0), (tx1, tz1) = MB_TROUGH
+    _rail("mb_trough", (tx0, tz0), (tx1 + 0.1, tz1), oak)
+    for u in (0.05, 0.3, 0.55, 0.8):
+        x = tx0 + (tx1 - tx0) * u; z = tz0 + (tz1 - tz0) * u - MB_R - 0.07
+        box("mb_troughleg", (0.06, 0.06, z), (x, 0, z / 2), oak, bevel=0.01)
+    # ---- the treadwheel (+ noria cups on its back rim)
+    a_post = 0.55
+    for s in (-1, 1):
+        _beam("mb_aleg", (wx + s * 1.3, a_post, 0.1), (wx, a_post, wz + 0.15), 0.16, 0.16, oak)
+    _beam("mb_acrossbar", (wx - 0.75, a_post, 0.9), (wx + 0.75, a_post, 0.9), 0.1, 0.1, oak)
+    cyl("mb_axle", 0.09, 0.09, 0.8, (wx, 0.2, wz), iron, rot=(math.pi / 2, 0, 0), verts=16)
+    wheel = _pivot("wheel", (wx, 0, wz))
+    R, Y0, Y1 = 2.0, -1.0, -0.12
+    for y in (Y0, Y1):
+        _ring("mb_rim", R + 0.06, 0, 0.06, oak, verts=64); o = bpy.context.object
+        o.rotation_euler = (math.pi / 2, 0, 0); o.location = (wx, y, wz); _kid(o, wheel)
+    for k in range(36):   # the slats I walk on
+        a = k * 2 * math.pi / 36
+        _kid(box("mb_slat", (0.12, Y1 - Y0, 0.05), (0, 0, 0), planks if k % 2 else oak, bevel=0.01), wheel)
+        o = bpy.context.object; o.rotation_euler = (0, a, 0); o.location = (wx + R * math.sin(a) * 1.02, (Y0 + Y1) / 2, wz + R * math.cos(a) * 1.02)
+    for k in range(8):    # spokes, only at the back (the front is open so I can hop in)
+        a = k * 2 * math.pi / 8
+        o = box("mb_spoke", (0.08, 0.08, R * 2), (0, 0, 0), oak, bevel=0.01); o.rotation_euler = (0, a, 0); o.location = (wx, Y1 + 0.04, wz); _kid(o, wheel)
+    _kid(cyl("mb_hub", 0.28, 0.28, 0.2, (wx, Y1 + 0.04, wz), red, rot=(math.pi / 2, 0, 0), verts=20), wheel)
+    _kid(cyl("mb_hubcap", 0.12, 0.12, 0.24, (wx, Y1 + 0.04, wz), brass, rot=(math.pi / 2, 0, 0), verts=16), wheel)
+    for k in range(12):   # noria cups: little red scoops that ride at radius MB_CUP_R in the marble plane
+        a = k * 2 * math.pi / 12
+        cx, cz = wx + MB_CUP_R * math.sin(a), wz + MB_CUP_R * math.cos(a)
+        cup = _pivot("mb_cupp", (cx, 0, cz))
+        _kid(cyl("mb_cup", 0.15, 0.12, 0.08, (cx, 0, cz), red, rot=(0, a, 0), verts=14), cup)   # disc under the marble (pointing at the hub)
+        _kid(box("mb_cupback", (0.04, 0.24, 0.2), (cx, -0.02, cz), red, bevel=0.01), cup)
+        _kid(cup, wheel)
+        o = box("mb_cuparm", (0.05, 0.05, 0.2), (0, 0, 0), oak, bevel=0.005); o.rotation_euler = (0, a, 0)
+        o.location = (wx + (MB_CUP_R + 0.08) * math.sin(a), -0.06, wz + (MB_CUP_R + 0.08) * math.cos(a)); _kid(o, wheel)
+    # ---- chalkboard for the count (the behavior paints over "count_sign")
+    box("mb_cframe", (1.25, 0.05, 0.95), (2.9, 0.24, 2.3), oak, bevel=0.02)
+    box("count_sign", (1.1, 0.04, 0.8), (2.9, 0.22, 2.3), board, bevel=0)
+    # a basket of spare marbles at the foot
+    cyl("mb_basket", 0.3, 0.36, 0.3, (-1.6, -0.9, 0.25), mat("mb_wicker", WOOD, tex="wicker") if os.path.exists(f"{TEX}/wicker.png") else oak, verts=20)
+    for k, c in enumerate((red, blue, yellow, green, cream)):
+        sphere("mb_spare", 0.1, (-1.6 + 0.13 * math.cos(k * 1.3), -0.9 + 0.13 * math.sin(k * 1.3), 0.43), c)
+
+ASSETS.update({"marbles": marbles})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

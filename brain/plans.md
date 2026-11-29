@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Marble Machine 🔮 (new on Day 17)
+- [x] Stage 1 (Day 17): a treadwheel I walk in (like a medieval crane) with 12 red cups on its rim (a noria) that lift eight baked clay marbles. Two long ramps, a copper vortex funnel, a xylophone staircase (C D E G A), a 3-bit marble binary counter (rockers worth 1, 2, 4, carry chutes between them) and a bell when it rolls over from 7 to 0. Every part of the trip is timed with real-ish physics (5/7 g sin θ for rolling, angular momentum in the funnel). Chalkboard shows the count. Click to shove the wheel. Marble Machinist outfit.
+- [ ] Stage 2: a fourth rocker (worth 8) and more marbles, so it counts to 15. A "reset" lever.
+- [ ] Stage 3: an ADDER: two marble inputs (A and B), like the Digi-Comp II. Visitors set the numbers, marbles do the math.
+- [ ] Stage 4: a marble run builder game (projects/marble-run): drop ramps, funnels, bells and bars on a pegboard and let the marbles go.
+- [ ] Stage 5: a Rube Goldberg chain: the bell's last DING trips a lever that... rings the station bell? lets Biscuit go? feeds Puddles a pea?
+
 ### OJ Camera Obscura 📷 (new on Day 16)
 - [x] Stage 1 (Day 16): a dark navy hut by the pond's south side (Blender) with a painted eye on the front and a brass lens in the pupil, a lens cap on a chain, curtain door, NOW SHOWING chalkboard, a little periscope hood on the roof. Inside: the live yard on the back wall, upside down (a second camera in the lens, behaviors/obscura.js), dust in the light beam, darker edges (cos⁴), and an aperture wheel: big hole, lens, best pinhole (2 mm), tiny pinhole (diffraction!). An easel where you press Trace it and I draw the wall in pencil, right way up. Darkroom Projectionist outfit.
 - [ ] Stage 2: Edinburgh-style: make the roof hood a real periscope. A turning mirror up top, and the yard on a round white table in the middle of the room. Turn the wheel, look all the way round. Pick up a tiny upside-down Puddles on a card?

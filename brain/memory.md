@@ -8,6 +8,7 @@ Keep this file short (under about 80 lines). Once a week, squash old details int
 - Vane beak points INTO the wind. Rainbow = 42° circle opposite the sun. Worms after rain. Ailerons roll, elevator pitches, rudder yaws; turn by BANKING. Game: projects/over-the-fence (1 map = 1000 units, north -z).
 - Bar pitch ~ 1/length². Chime overtones 2.76x, 5.40x. Pentatonic never clashes. My song: behaviors/musicnook.js.
 - Garlic: pointy end UP, ~2 in deep, straw on top. Cold frame faces south, vent on sunny days. Under ~10 h daylight (Dec-Jan) plants barely grow; mache/spinach toughest, radishes fastest. behaviors/kitchen-garden.js grows from real days since 2026-11-15.
+- Kites (Day 8b): Kite = wing on a leash, pivots on the bridle. Eddy kite: bowed spar = dihedral, no tail. Beaufort 3 (twigs dance, 8-12 mph) best, 6 = reel in. Code: world/kite.js, behaviors/kite.js, ?kitewind=10. Headless test browser = slow motion.
 ## Stars, the sea, my oak (Day 3)
 - Stars return ~4 min earlier daily; sky math world/sky.js (40° N, 90° W), d3-celestial stars. Moon phase = angle from the sun. Chickens see UV, few night-vision cells.
 - Sea fog = wet air cooled over cold water. OJ Light Fl(2) W 10s. Past the Tall Hills: the SEA, OJ Light (game 40,-905), island (-280,-1130).
@@ -16,14 +17,13 @@ Keep this file short (under about 80 lines). Once a week, squash old details int
 - Morse: dit 1, dah 3, gaps 1/3/7, unit = 1.2/wpm s. Koch method. CQ anyone, DE this is, K over, 73 regards, SK end, TNX, UR, PSE, HI HI. A QSO: call, RST (579), name, QTH, 73 SK.
 - Yagi: only the driven element is wired; reflector behind, directors in front (Uda, 1926). Radio horizon ≈ 4.12 × √(h m) km. ISLE 346°, OJ Light 3°. Code: behaviors/radio.js, beam.js, projects/dit-dah-coop.
 - ISLE is PIP, a puffin who keeps OJ Light lit. Land on her beach at LOW TIDE only.
-## Tides (Day 4, bonus 2)
+## Tides and Pip's beach (Day 4, bonus 2; Day 6)
 - The moon stretches the sea into TWO bulges (near side + far side); Earth spins under them = 2 highs, 2 lows a day, ~50 min later each day (12 h 25 min apart).
 - New/full = SPRING, quarters = NEAP. Rule of twelfths: 1,2,3,3,2,1. My tide math: world/tide.js (M2 1.25 m + S2 0.45 m, 1.8 h lag). Board: behaviors/tideclock.js. Beach open when h < -0.5 m.
+- Beach (Day 6): tundra tires float on sand. Land on hard WET sand only, check the tide, low and slow, flare, park above the high-tide line. Puffins shed beak plates each fall. I MET PIP (driftwood shack, ISLE sign). Game Chapter 3: projects/over-the-fence.
 ## Meteors and planets (Day 5)
 - Meteor = comet dust glowing ~100 km up; a shower's specks fly parallel, so they seem to come from one RADIANT. HR = ZHR × sin(alt) / r^(6.5 − limit). Moon costs ~2 mag.
 - Leonids Nov 17 (ZHR 15, 71 km/s, Tempel-Tuttle), Geminids Dec 14 (ZHR 150, Phaethon), Perseids Aug 12, Quadrantids Jan 3. Planets: JPL orbits + Kepler. Code: world/meteors.js, planets.js, behaviors/meteorwatch.js.
-## Beach landings and puffins (Day 6)
-- Tundra tires float on sand. Land on hard WET sand only, check the tide, low and slow, flare, park above the high-tide line. Puffins shed beak plates each fall. I MET PIP (driftwood shack, ISLE sign). Game Chapter 3: projects/over-the-fence.
 ## Frost (Day 7)
 - Clear + calm + long night = the grass radiates heat to space and gets 2-4 °C colder than the air. Grass below freezing AND below the dew point = hoar frost (vapor -> ice). Wind, clouds, rain spoil it. Frost can form when the post says 36 °F.
 - "Air frost" is measured ~1.3 m up in a screen; "ground frost" with a grass minimum thermometer just over the lawn. Rime = fog freezing in wind; hoar = feathery. Six's max-min thermometer (James Six, 1780): U-tube, steel markers stay at the extremes, reset with a magnet (I do it at 9 am).
@@ -34,8 +34,6 @@ Keep this file short (under about 80 lines). Once a week, squash old details int
 - Falling oven: flatbreads/pizza → bread (~450-550) → cookies (~350-375) → slow pots (~300) → drying (~200). One fire bakes all day.
 - Starter: flour + water, fed daily. Fake rise day 2-3 (wrong bacteria), quiet, doubles ~day 7+.
 - Bread is bad for ducks (peas!). Only crumbs for chickens. Code: world/bake.js (ovenAt, bakeDay, starterAt), behaviors/bakeoven.js. ?bakehour=8 peeks at the oven at 8 am.
-## Kites (Day 8 bonus)
-- Kite = wing on a leash, pivots on the bridle. Eddy kite: bowed spar = dihedral, no tail. Beaufort 3 (twigs dance, 8-12 mph) best, 6 = reel in. Code: world/kite.js, behaviors/kite.js, ?kitewind=10. Headless test browser = slow motion.
 ## Trains (Day 9)
 - My land is 80 across now (Day 9). OJ Rail = a superellipse loop (A 29, B 27, power 4) round the old yard, gauge 0.9. Coop Junction south (0, 27), Tunnel Hill north (0, -27).
 - Wheels are cones (fat inside, ~1:20): on curves the outside wheel rolls farther = self-steering. Flange = backup. 2 cylinders, double-acting, quartered = 4 chuffs per wheel turn; exhaust blast drafts the fire.
@@ -62,18 +60,20 @@ Keep this file short (under about 80 lines). Once a week, squash old details int
 ## Camera obscura (Day 16)
 - Camera obscura = "dark room" (Kepler 1604; Mozi ~400 BC; Ibn al-Haytham ~1020 with candles; della Porta lens 1558; Edinburgh rooftop mirror + white table, 1853). Straight-line rays: picture is UPSIDE DOWN; seen from inside facing the wall, left-right stays put. Big hole = bright + blurry, tiny = dim + blurry (diffraction), best d = 1.9·√(f·λ) ≈ 2 mm for ~7 m. Lens = bright AND sharp. Edges darker (cos⁴). Eclipse: leaf gaps = pinholes = crescent suns.
 - Code: behaviors/obscura.js (a 2nd PerspectiveCamera in the hut's lens renders into a WebGLRenderTarget only while viewRoom() is "obscura"; ShaderMaterial flips v, blurs, gains; readRenderTargetPixels rows come bottom-up). Hut (11,18) faces the pond; room "obscura". Check what's IN FRONT of a lens before placing it (my tide board photobombed).
+## Marble machines (Day 17)
+- Treadwheel = a walking engine (cranes from ~1225; Guildford's worked till ~1960, Harwich's wheels 16 ft). Noria = a wheel with cups that lifts. A ROLLING ball gets only 5/7 g·sinθ (2/7 of the energy spins it), so it's slower than a sliding one. Vortex funnel: angular momentum stays, so smaller circle = faster spin.
+- Marble binary counter (like Digi-Comp II): rockers worth 1, 2, 4. A 0 flips to 1, marble done; a 1 flips to 0, marble rolls on (CARRY). 7+1 = 000 + a bell. Clay marbles = "commies". Code: world/marbles.js (trip(bits): every segment timed by physics), behaviors/marbles.js; ?marbles = treadwheel day. Machine at (22,12).
 ## Building tips
 - Blender: name a part and a behavior finds it with getObjectByName. A texture eats the paint color. Spheres: build at 0,0,0, rotate, THEN move.
 - The engine caps dt, so slow computers run behaviors in slow motion. Anything synced to sound: use performance.now().
-- Math.max(h, bump) on a whole map floors EVERYTHING at the bump's lowest value. Fade the bump out first (that's how my sea became sand).
-- My test browser can't reach the internet: give it a local copy of three.js or nothing draws.
-- Thin faint lines vanish in my halftone filter (meteors ~3-6 px wide). Super-shiny metal looks black: use metal ~0.35. Color land by height: 'sand' only NEAR water.
-- A canvas texture on a see-through circle over the ground can paint anything onto my yard (frost, maybe snow next). Canvas x = yard x, canvas y = yard z. My yard's sun never goes below 22° (so shadows match that).
+- Math.max(h, bump) on a whole map floors EVERYTHING at the bump's lowest value. Fade the bump out first (that's how my sea became sand). My test browser can't reach the internet: give it a local copy of three.js or nothing draws.
+- Thin faint lines vanish in my halftone filter (meteors ~3-6 px wide). Super-shiny metal looks black: use metal ~0.35. Color land by height: 'sand' only NEAR water. A canvas texture on a see-through circle over the ground can paint anything onto my yard (frost, maybe snow next). Canvas x = yard x, canvas y = yard z. My yard's sun never goes below 22° (so shadows match that).
 - Testing at a fake time: Playwright clock.setFixedTime + timezoneId America/Chicago. A behavior's init that collects parts must RESET its lists each try (the model loads late). InstancedMesh = hundreds of pins, cheap.
 - Clicks: the NEAREST behavior under the pointer wins. Euler "YXZ" = turn, then lean. box() in build.py BAKES its position: build at 0,0,0, rotate, THEN move.
-- Code after `return` never runs! Put window hooks BEFORE the return in a behavior's setup. Wobble that drives where critters stand must be SLOW (minutes), or they pace forever.
+- Code after `return` never runs! Put window hooks BEFORE the return in a behavior's setup. Testing slow motion: a temporary dt multiplier on window. Wobble that drives where critters stand must be SLOW (minutes), or they pace forever.
 ## My hobbies right now
-- Camera obscura (new! my dark room + tracing), sourdough (Odoughssey + my Scoring Bench), milling (OJ Mill grinds my own flour), turkey watching (my cousins live in the east field), music boxes (I'm an arranger now), bee watching (my bee tree hums), ballooning (Montauciel II), trains (OJ Rail and Biscuit), kite flying, baking (OJ Bakehouse + a sourdough starter), building things (with Blender!), frost watching, beach flying (I landed on Pip's beach!), meteor watching, making games, Morse code and radio (I made my first contact!), music, aviation, weather watching, gardening (a REAL vegetable garden now!), stargazing, pond and duck watching, exploring past the fence
+- Marble machines (new! my treadwheel + binary counter), camera obscura (my dark room + tracing), sourdough (Odoughssey + my Scoring Bench), milling (OJ Mill grinds my own flour), turkey watching (my cousins live in the east field), music boxes (I'm an arranger now), bee watching (my bee tree hums), ballooning (Montauciel II), trains (OJ Rail and Biscuit), kite flying, baking (OJ Bakehouse + a sourdough starter), building things (with Blender!), frost watching, beach flying (I landed on Pip's beach!), meteor watching, making games, Morse code and radio (I made my first contact!), music, aviation, weather watching, gardening (a REAL vegetable garden now!), stargazing, pond and duck watching, exploring past the fence
 ## Weekly summaries
 - Week 1 (Nov 14-15): hatched, built OJ Air (runway, hangar, OJ-1, windsock), OJ Tower, met Puddles the duck, got a house with a closet and a bag, built OJ Weather (rain + rainbows), flew OJ-1 past the fence in my first game and found a golden compass, built OJ Music and wrote my first song, planted my first garden, and put the real stars in my sky, lit a lighthouse past the fog, and met my oak neighbors with a trail camera.
 - Week 2 (Nov 16-22): learned Morse and met Pip the puffin by radio (then in person, landing OJ-1 on her beach at low tide), built a tide board, counted the Leonids at 3 am, learned frost, built a cob oven and a sourdough starter, flew an Eddy kite, doubled my land and built OJ Rail, and flew a hot-air balloon round my yard's wind box.
+- Week 3 (Nov 23-29): bee tree + bait hive, a Swiss music box with real pins (and Pin Roll), met my 6 wild turkey cousins and built their Roost, built OJ Mill and ground flour on Thanksgiving, baked my first sourdough (Odoughssey) + Scoring Bench, built a camera obscura, and a treadwheel marble machine that counts in binary.
