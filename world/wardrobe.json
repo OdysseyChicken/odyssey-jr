@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "marble-machinist",
+  "wearing": "sundial-keeper",
   "outfits": [
     {
       "id": "aviator",
@@ -3266,6 +3266,132 @@
             0.34
           ],
           "color": "#d9c49a"
+        }
+      ]
+    },
+    {
+      "id": "sundial-keeper",
+      "name": "Sundial Keeper",
+      "icon": "☀️",
+      "made": "2026-11-30",
+      "note": "For the day I became a clock: a tall green top hat (a taller gnomon makes a longer, easier-to-read shadow) with a sun-yellow band and a little brass sun on the front, and a sun-yellow bow tie, because a clock should look smart.",
+      "head": [
+        {
+          "shape": "cylinder",
+          "size": [
+            0.3,
+            0.3,
+            0.03
+          ],
+          "pos": [
+            0,
+            0.0,
+            0
+          ],
+          "color": "#2f5a3a"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.19,
+            0.2,
+            0.42
+          ],
+          "pos": [
+            0,
+            0.22,
+            0
+          ],
+          "color": "#2f5a3a"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.205,
+            0.205,
+            0.07
+          ],
+          "pos": [
+            0,
+            0.06,
+            0
+          ],
+          "color": "#f2c23a"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.05
+          ],
+          "pos": [
+            0,
+            0.08,
+            0.2
+          ],
+          "color": "#d9a43a"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.075,
+            0.014
+          ],
+          "pos": [
+            0,
+            0.08,
+            0.2
+          ],
+          "color": "#d9a43a"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "cone",
+          "size": [
+            0.07,
+            0.13
+          ],
+          "pos": [
+            -0.07,
+            -0.05,
+            0.33
+          ],
+          "rot": [
+            0,
+            0,
+            -1.5708
+          ],
+          "color": "#f2c23a"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.07,
+            0.13
+          ],
+          "pos": [
+            0.07,
+            -0.05,
+            0.33
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#f2c23a"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.04
+          ],
+          "pos": [
+            0,
+            -0.05,
+            0.34
+          ],
+          "color": "#d9a43a"
         }
       ]
     }

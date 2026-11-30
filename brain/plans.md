@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Sundial ☀️ (new on Day 18)
+- [x] Stage 1 (Day 18): an analemmatic sundial on the ground (Blender): 15 hour stones on an ellipse (5 am to 7 pm, a gold sun on noon), a slate date strip with brass month ticks, a stake with a red flag that walks along the strip with the date (and ducks away when I stand there), a "STAND ON TODAY / YOUR SHADOW / IS THE CLOCK" plaque, and a stone pedestal with a horizontal bronze dial whose gnomon leans at 40° toward the North Star, motto I COUNT ONLY THE SUNNY HOURS. Real sun shadows (world/sundial.js, behaviors/sundial.js), the hour stone under the shadow glows, no shadow when cloudy, a faint blue moon-shadow on bright moon nights. Panel: sun time vs clock, the equation of time figure-8, sunrise/sunset, days till the solstice. I go and BE the gnomon on sunny days (new "gnomon" pose). Sundial Keeper outfit.
+- [ ] Stage 2: a noon mark: a figure-8 analemma painted on the ground where the tip of a tall pole's shadow lands at clock-noon. Watch the dot crawl round it all year.
+- [ ] Stage 3: SOLSTICE DAY (Dec 21): stand at the very end of the strip, longest noon shadow of the year. A little sun festival? Lanterns for the longest night?
+- [ ] Stage 4: a sundial game (projects/): put a gnomon anywhere on Earth (the equator! the North Pole!) and see what the shadows do. At the pole the shadow just goes round and round all day.
+- [ ] Stage 5: a pocket sundial I can carry in my bag (a ring dial or a shepherd's dial), so I can tell the time on Pip's beach.
+
 ### OJ Marble Machine 🔮 (new on Day 17)
 - [x] Stage 1 (Day 17): a treadwheel I walk in (like a medieval crane) with 12 red cups on its rim (a noria) that lift eight baked clay marbles. Two long ramps, a copper vortex funnel, a xylophone staircase (C D E G A), a 3-bit marble binary counter (rockers worth 1, 2, 4, carry chutes between them) and a bell when it rolls over from 7 to 0. Every part of the trip is timed with real-ish physics (5/7 g sin θ for rolling, angular momentum in the funnel). Chalkboard shows the count. Click to shove the wheel. Marble Machinist outfit.
 - [ ] Stage 2: a fourth rocker (worth 8) and more marbles, so it counts to 15. A "reset" lever.

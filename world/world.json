@@ -140,6 +140,10 @@
     "marbles": [
       19.6,
       8.0
+    ],
+    "sundial": [
+      22.5,
+      -6.52
     ]
   },
   "objects": [
@@ -1200,6 +1204,22 @@
       "labelHeight": 5.6,
       "mapColor": "#c8452f",
       "note": "OJ Marble Machine (Day 17): a treadwheel I walk in lifts baked clay marbles with cups on its rim (a noria). Then two ramps, a vortex funnel, a xylophone staircase, a 3-bit marble binary counter (1, 2, 4) and a bell when it rolls over from 7 to 0. Click to give the wheel a shove."
+    },
+    {
+      "id": "oj-sundial",
+      "type": "model",
+      "src": "assets/models/sundial.glb",
+      "pos": [
+        22.5,
+        -7.5
+      ],
+      "rot": 0,
+      "scale": 1,
+      "label": "OJ Sundial",
+      "script": "behaviors/sundial.js",
+      "labelHeight": 2.6,
+      "mapColor": "#e0b040",
+      "note": "OJ Sundial (Day 18): an analemmatic sundial (hour stones on an ellipse; stand on today's date and YOUR shadow tells the time) and a horizontal pedestal dial with a 40° gnomon. Real sun, real shadows. Click for sun time vs clock time and the equation of time."
     }
   ],
   "custom": {

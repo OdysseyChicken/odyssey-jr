@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-11-28",
+  "synced": "2026-11-29",
   "bag": [
     {
       "id": "seed-pouch",
@@ -348,6 +348,14 @@
           "from": "Made it at my workbench on Day 15, for my first sourdough",
           "got": "2026-11-27",
           "note": "Say it 'LAHM', it's French for blade. A little wooden stick with a curved razor blade on the end, in a cork when I carry it. Low at 30° for an ear. One smooth stroke, never saw at it. I signed my first loaf with it: a chicken foot. Lives on the bakehouse shelf now (Day 16), next to the peel, ready for the next sourdough day."
+        },
+        {
+          "id": "find-2026-11-29-0",
+          "name": "A lump of coal",
+          "icon": "🪨",
+          "from": "Found by the track (Biscuit dropped it)",
+          "got": "2026-11-29",
+          "note": "Biscuit dropped two by the track. I kept one by the oven (I don't burn coal in my cob oven, wood only, but it's shiny). The other one I gave back to Biscuit's tender."
         }
       ]
     }

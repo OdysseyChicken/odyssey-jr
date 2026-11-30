@@ -3131,6 +3131,108 @@ def marbles():
 
 ASSETS.update({"marbles": marbles})
 
+
+# ---------------- OJ Sundial (Day 18) ----------------
+# An ANALEMMATIC sundial (you are the gnomon!) plus a classic horizontal dial on a pedestal.
+# Blender: x = east, +y = NORTH (glTF turns it into -z in the yard), z = up. Origin = middle of the ellipse.
+# Hour stones sit on an ellipse: x = M sin h, y = M sin(lat) cos h. The gnomon stands on the date strip at
+# y = M tan(dec) cos(lat). Named parts for behaviors/sundial.js: dial_stake (moved to today's date), ped_center (top of
+# the pedestal plate), hour_<n> (stones, they glow when the shadow points at them).
+SD_M, SD_LAT = 3.2, math.radians(40)
+
+def sundial():
+    stone = mat("stone", WOOD, tex="stone", scale=(3, 3))
+    pale = mat("sd_pale", (0.93, 0.9, 0.82), tex="stone", scale=(1, 1))
+    gravel = mat("sd_gravel", (0.98, 0.95, 0.88), tex="stone", scale=(10, 10))
+    lawn = mat("sd_lawn", (0.47, 0.66, 0.33), rough=1)
+    slate = mat("sd_slate", (0.24, 0.27, 0.3), rough=0.85)
+    bronze = mat("sd_bronze", (0.72, 0.5, 0.26), rough=0.35, metal=0.35)
+    ink = mat("sd_ink", (0.18, 0.14, 0.12), rough=0.9)
+    gold = mat("sd_gold", (0.95, 0.76, 0.28), rough=0.35, metal=0.35)
+    wood = mat("wood", WOOD, tex="wood")
+    red = mat("sd_red", (0.8, 0.22, 0.18), rough=0.6)
+    M, sl, cl = SD_M, math.sin(SD_LAT), math.cos(SD_LAT)
+    # ---- the gravel ellipse path and the lawn inside it
+    o = cyl("sd_path", 1, 1, 0.04, (0, 0, 0.02), gravel, verts=64, bevel=0); o.scale = (M + 0.55, M * sl + 0.55, 1)
+    o = cyl("sd_inner", 1, 1, 0.045, (0, 0, 0.0225), lawn, verts=64, bevel=0); o.scale = (M - 0.45, M * sl - 0.45, 1)
+    # ---- hour stones, 5 am to 7 pm
+    for hr in range(5, 20):
+        h = math.radians((hr - 12) * 15)
+        x, y = M * math.sin(h), M * sl * math.cos(h)
+        big = hr == 12
+        r = 0.34 if big else 0.26
+        st = cyl(f"hour_{hr}", r, r * 0.92, 0.12, (x, y, 0.06), pale, verts=20, bevel=0.03); jitter(st, 0.008)
+        lab = str(hr if hr <= 12 else hr - 12)
+        up = math.atan2(x, y)       # turn the number so its top points away from the middle
+        t = _txt(lab, (x, y, 0.125), (0, 0, -up), 0.22 if big else 0.18, ink, 0.008)
+        if big:
+            # a little sun on the noon stone
+            for k in range(8):
+                a = k * math.pi / 4
+                box("sd_ray", (0.035, 0.1, 0.01), (x + 0.26 * math.sin(a), y + 0.26 * math.cos(a), 0.125), gold, rot=(0, 0, -a), bevel=0)
+    # ---- the date strip (slate), with a brass tick for the 1st of each month
+    span = M * math.tan(math.radians(23.44)) * cl
+    box("sd_datestrip", (0.42, 2 * span + 0.5, 0.08), (0, 0, 0.06), slate, bevel=0.02)
+    box("sd_dateline", (0.03, 2 * span, 0.01), (0, 0, 0.105), bronze, bevel=0)
+    MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    DOY = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]
+    for i, d in enumerate(DOY):
+        dec = -23.44 * math.cos(math.radians(360 / 365 * (d + 10)))
+        y = M * math.tan(math.radians(dec)) * cl
+        side = 1 if i < 6 else -1            # Jan-Jun the sun climbs: labels on the east; Jul-Dec on the west
+        box("sd_tick", (0.16, 0.025, 0.012), (side * 0.11, y, 0.106), bronze, bevel=0)
+        _txt(MON[i], (side * 0.42, y, 0.11), (0, 0, 0), 0.1, bronze, 0.006)
+    # solstice + equinox words at the ends
+    _txt("WINTER", (0, -span - 0.38, 0.11), (0, 0, 0), 0.11, gold, 0.006)
+    _txt("SUMMER", (0, span + 0.38, 0.11), (0, 0, 0), 0.11, gold, 0.006)
+    # ---- the stand-in gnomon: a wooden stake with a red flag (for when I'm not standing there)
+    stake = box("dial_stake", (0.07, 0.07, 1.6), (0, 0, 0.8), wood, bevel=0.01)
+    flag = box("dial_stake_flag", (0.3, 0.02, 0.2), (0.17, 0, 1.48), red, bevel=0.005); flag.parent = stake; flag.matrix_parent_inverse = stake.matrix_world.inverted()
+    tip = cyl("dial_stake_tip", 0.05, 0.0, 0.12, (0, 0, 1.66), gold, verts=10); tip.parent = stake; tip.matrix_parent_inverse = stake.matrix_world.inverted()
+    # ---- the plaque at the south end: how to use me
+    PY = -(M * sl) - 1.05
+    box("sd_plaque_post", (0.1, 0.1, 0.55), (-1.1, PY, 0.275), wood, bevel=0.01)
+    pl = box("sd_plaque", (1.1, 0.06, 0.55), (-1.1, PY, 0.7), bronze, rot=(math.radians(-60), 0, 0), bevel=0.02)
+    for k, line in enumerate(("STAND ON TODAY", "YOUR SHADOW", "IS THE CLOCK")):
+        off = 0.15 - k * 0.15       # along the plaque face (up = (0, .866, .5)), lifted off it along its normal (0, -.5, .866)
+        _txt(line, (-1.1, PY - 0.0175 + off * 0.866, 0.7 + 0.03 + off * 0.5), (math.radians(30), 0, 0), 0.1, ink, 0.006)
+    # ---- the pedestal dial, south-east of the ellipse
+    PX, PYY = 1.4, -(M * sl) - 1.15
+    cyl("sd_base", 0.42, 0.42, 0.14, (PX, PYY, 0.07), stone, verts=8, bevel=0.02)
+    cyl("sd_column", 0.2, 0.24, 0.8, (PX, PYY, 0.54), pale, verts=16, bevel=0.02)
+    for z in (0.3, 0.55, 0.8): cyl("sd_ring", 0.235, 0.235, 0.03, (PX, PYY, z), pale, verts=16, bevel=0.005)
+    cyl("sd_cap", 0.36, 0.3, 0.1, (PX, PYY, 0.99), stone, verts=8, bevel=0.02)
+    cyl("ped_plate", 0.4, 0.4, 0.03, (PX, PYY, 1.055), bronze, verts=48, bevel=0.008)
+    cyl("sd_plate_ring", 0.37, 0.37, 0.004, (PX, PYY, 1.072), ink, verts=48, bevel=0)
+    cyl("sd_plate_in", 0.355, 0.355, 0.006, (PX, PYY, 1.073), bronze, verts=48, bevel=0)
+    # hour lines: tan(theta) = sin(lat) tan(H). theta measured from north toward east
+    for hr in range(6, 19):
+        H = math.radians((hr - 12) * 15)
+        th = math.atan2(sl * math.sin(H), math.cos(H))
+        L = 0.3; cx, cy = PX + math.sin(th) * (0.06 + L / 2), PYY + math.cos(th) * (0.06 + L / 2)
+        box("sd_hline", (0.012, L, 0.004), (cx, cy, 1.077), ink, rot=(0, 0, -th), bevel=0)
+        lab = str(hr if hr <= 12 else hr - 12)
+        _txt(lab, (PX + math.sin(th) * 0.4 * 0.83, PYY + math.cos(th) * 0.4 * 0.83, 1.078), (0, 0, -th), 0.045, ink, 0.002)
+    # the gnomon: a bronze triangle, its sloping edge (the style) tilted up at 40 degrees, pointing north at the pole
+    gl = 0.32
+    me = bpy.data.meshes.new("sd_gnomon"); bm = bmesh.new()
+    pts = [(0, 0, 0), (0, gl, 0), (0, gl, gl * math.tan(SD_LAT))]   # the style's foot sits right where the hour lines meet
+    vs = [bm.verts.new((PX - 0.012, PYY + p[1], 1.077 + p[2])) for p in pts] + [bm.verts.new((PX + 0.012, PYY + p[1], 1.077 + p[2])) for p in pts]
+    bm.faces.new(vs[0:3][::-1]); bm.faces.new(vs[3:6]); bm.faces.new((vs[0], vs[1], vs[4], vs[3])); bm.faces.new((vs[1], vs[2], vs[5], vs[4])); bm.faces.new((vs[2], vs[0], vs[3], vs[5]))
+    bm.to_mesh(me); bm.free()
+    g = bpy.data.objects.new("sd_gnomon", me); bpy.context.collection.objects.link(g); g.data.materials.append(bronze)
+    e = bpy.data.objects.new("ped_center", None); bpy.context.collection.objects.link(e); e.location = (PX, PYY, 1.078)
+    # the motto, on a little bronze band round the front of the column
+    box("sd_motto", (0.5, 0.03, 0.17), (PX, PYY - 0.235, 0.67), bronze, bevel=0.005)
+    _txt("I COUNT ONLY", (PX, PYY - 0.252, 0.705), (math.radians(90), 0, 0), 0.05, ink, 0.003)
+    _txt("THE SUNNY HOURS", (PX, PYY - 0.252, 0.635), (math.radians(90), 0, 0), 0.05, ink, 0.003)
+    # ---- a little sun-yellow bench to the west, for waiting for the sun
+    box("sd_bench", (1.1, 0.36, 0.08), (-(M + 1.2), -0.4, 0.42), wood, bevel=0.02)
+    for dy in (-0.4,):
+        for dx in (-0.45, 0.45): box("sd_benchleg", (0.08, 0.3, 0.38), (-(M + 1.2) + dx, dy, 0.19), wood, bevel=0.01)
+
+ASSETS.update({"sundial": sundial})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:
