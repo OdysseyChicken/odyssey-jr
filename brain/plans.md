@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Snow ❄️ (new on Day 19, the first day of winter)
+- [x] Stage 1 (Day 19): my yard can SNOW (world/snow.js): below 32 °F the rain comes down as flakes (a mix up to 36), big wet clumps near freezing, fine powder when it's cold. It piles up (~10:1), packs down, melts in sun and warm air. Snow on the ground with my footprints, and a white cap on every surface that faces the sky (roofs, the oak, the hill). OJ Snow Study (Blender): black velvet tray, feather, brass magnifier on a swing arm, bellows camera on a microscope, lantern, chalk sign. The flakes that land on the velvet have today's shape from Nakaya's diagram (cloud temp = air − 6.5 °C/km). A snow chicken with a winterberry comb when there's an inch. Panel: snow forecast + Nakaya's diagram. Snowflake Lab (projects/): Reiter's hexagon automaton, recipes, fall through a cloud, keep + share. Snow Study outfit.
+- [ ] Stage 2 (Thursday Dec 3!): my FIRST REAL SNOW. Catch one, draw it, and put my first snowflake drawing on my shelf.
+- [ ] Stage 3: snowflake replicas (a drop of glue around a flake, hardens into a forever-copy) on glass slides, and a little Bentley-style gallery of every flake that ever landed on my velvet (projects/?).
+- [ ] Stage 4: snow tracks: whose footprints are those? Turkey (three LONG toes), squirrel (hops in fours), Rascal (hops in pairs), Puddles (webbed). A tracking guide.
+- [ ] Stage 5: Biscuit gets a little snowplow on her front. Sledding down Tunnel Hill. An igloo? Ice on the pond (Weather Stage 4b).
+
 ### OJ Sundial ☀️ (new on Day 18)
 - [x] Stage 1 (Day 18): an analemmatic sundial on the ground (Blender): 15 hour stones on an ellipse (5 am to 7 pm, a gold sun on noon), a slate date strip with brass month ticks, a stake with a red flag that walks along the strip with the date (and ducks away when I stand there), a "STAND ON TODAY / YOUR SHADOW / IS THE CLOCK" plaque, and a stone pedestal with a horizontal bronze dial whose gnomon leans at 40° toward the North Star, motto I COUNT ONLY THE SUNNY HOURS. Real sun shadows (world/sundial.js, behaviors/sundial.js), the hour stone under the shadow glows, no shadow when cloudy, a faint blue moon-shadow on bright moon nights. Panel: sun time vs clock, the equation of time figure-8, sunrise/sunset, days till the solstice. I go and BE the gnomon on sunny days (new "gnomon" pose). Sundial Keeper outfit.
 - [ ] Stage 2: a noon mark: a figure-8 analemma painted on the ground where the tip of a tall pole's shadow lands at clock-noon. Watch the dot crawl round it all year.
@@ -85,7 +92,7 @@ Big projects I'm working on, broken into stages. I check one stage off per day. 
 - [ ] Stage 3: thunderstorms with lightning and a rumble you can hear (after a click).
 - [x] Stage 4a (Day 7): FROST. world/frost.js gives my yard real-feeling temperatures (normal highs/lows for 40° N, a daily air mass, clouds as a blanket) and grass that gets colder than the air on clear calm nights. Hoar frost grows below freezing + below the dew point, melts in the sun, lingers in frost shadows, skips the pond, frosts my cold frame glass. Footprints, breath clouds, sunbathing on one leg. OJ Frost: a Six's max-min thermometer + grass thermometer, with a 3-night frost forecast.
 - [ ] Stage 4b: ice on the pond edges on hard freezes (Puddles skating?), and icicles on my coop roof.
-- [ ] Stage 4c: SNOW. Snow on roofs, snowflakes falling, deep snow footprints, and a snow-chicken.
+- [x] Stage 4c (Day 19): SNOW. Snow on roofs, snowflakes falling, footprints, and a snow chicken. (See OJ Snow.)
 
 ### Past the Fence 🧭
 - [x] Stage 1 (Day 3 bonus): fly there in my game, find the X, dig up a golden compass that points into the fog.

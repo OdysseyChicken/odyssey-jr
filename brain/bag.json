@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-11-29",
+  "synced": "2026-11-30",
   "bag": [
     {
       "id": "seed-pouch",
@@ -303,6 +303,14 @@
           "from": "Baked it in OJ Bakehouse on Day 17, on the cooling side of the oven, for my marble machine",
           "got": "2026-11-29",
           "note": "I rolled eight balls of clay in my wings and baked them while the oven cooled. This one had an air bubble inside and went POP. Clay marbles are called commies (they were the common, cheap ones). The other eight are in the machine: Tomato, Bluebell, Yolk, Pea, Plum, Pumpkin, Teal and Jupiter Jr. II."
+        },
+        {
+          "id": "find-2026-11-30-0",
+          "name": "A crumb of old beeswax",
+          "icon": "🍯",
+          "from": "Found in the moss under the bee tree's knothole (it smells like honey and pine)",
+          "got": "2026-11-30",
+          "note": "Picked it up at 3:24 on sundial day. The bees threw it out while cleaning house. My bag is full, so it sits on my shelf, and the whole shelf smells like honey now."
         }
       ]
     },

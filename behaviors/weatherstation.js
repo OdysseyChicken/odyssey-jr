@@ -2,10 +2,12 @@
 // drifting clouds, rain showers, puddles that fill and dry up, a rainbow after the rain,
 // a rooster weathervane that turns into the wind, a spinning cup anemometer and a rain gauge that fills up.
 // The weather itself comes from world/weather.js (the same for every visitor).
+// Day 19: when it's cold enough the rain comes down as SNOW instead (world/snow.js, drawn by behaviors/snow.js), so no rain streaks then.
+import { snowNow } from "../world/snow.js";
 export default function setup({ THREE, obj, scene, camera, say, weatherAt, openWeather, viewRoom, dress, wearing, outfits, sim }) {
   const vane = obj.getObjectByName("vane"), cups = obj.getObjectByName("anemometer"), level = obj.getObjectByName("rain_level");
   const vaneParentRot = () => obj.rotation.y; // the station may be turned; the vane must still point at the real wind
-  let w = weatherAt(new Date()), vaneDir = w.dir;
+  let w = weatherAt(new Date()), vaneDir = w.dir, snowFrac = snowNow(new Date()).frac;
 
   // ---- clouds: puffy groups of squashed spheres, drifting with the wind ----
   const cloudMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, transparent: true, opacity: 0.95 });
@@ -64,7 +66,7 @@ export default function setup({ THREE, obj, scene, camera, say, weatherAt, openW
   const hasRainGear = (outfits ?? []).some(o => o.id === "rainy-day");
   return {
     update(dt, t) {
-      if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) w = weatherAt(new Date()); // refresh twice a second
+      if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) { w = weatherAt(new Date()); if (Math.floor(t / 10) !== Math.floor((t - dt) / 10)) snowFrac = snowNow(new Date()).frac; } // refresh twice a second
       const outside = viewRoom() === "outside";
       // the wind blows FROM w.dir, so things drift the opposite way. dir 0 = from north (-z).
       wind.set(-Math.sin(w.dir), 0, Math.cos(w.dir)).multiplyScalar(0.3 + w.wind * 2.2);
@@ -90,7 +92,7 @@ export default function setup({ THREE, obj, scene, camera, say, weatherAt, openW
       });
 
       // rain falls around the camera's focus, slanted by the wind
-      rainMat.opacity += ((outside ? w.rain * 0.55 : 0) - rainMat.opacity) * Math.min(1, dt * 2);
+      rainMat.opacity += ((outside ? w.rain * 0.55 * (1 - snowFrac) : 0) - rainMat.opacity) * Math.min(1, dt * 2);
       rain.visible = rainMat.opacity > 0.01;
       if (rain.visible) {
         const c = scene.userData.focus ?? new THREE.Vector3();
@@ -107,8 +109,8 @@ export default function setup({ THREE, obj, scene, camera, say, weatherAt, openW
       }
 
       // puddles: fill in the rain, dry slowly in sun and wind
-      wet = Math.max(0, Math.min(1, wet + (w.rain > 0 ? w.rain * 0.05 : -(0.004 + w.wind * 0.004) * (1 - w.cloud * 0.6)) * dt));
-      if (w.rain > 0.3 && wet < 0.4) wet = 0.4; // after a page reload mid-shower
+      wet = Math.max(0, Math.min(1, wet + (w.rain * (1 - snowFrac) > 0 ? w.rain * (1 - snowFrac) * 0.05 : -(0.004 + w.wind * 0.004) * (1 - w.cloud * 0.6)) * dt));
+      if (w.rain * (1 - snowFrac) > 0.3 && wet < 0.4) wet = 0.4; // after a page reload mid-shower
       if (w.afterRain && wet === 0) wet = 0.5;
       puddles.forEach((m, i) => {
         const s = Math.max(0, wet * 1.2 - i * 0.04);
@@ -128,7 +130,7 @@ export default function setup({ THREE, obj, scene, camera, say, weatherAt, openW
 
       // when it really rains he puts on his yellow rain hat, and changes back when it stops
       const awakeOut = !sim || (sim.room === "outside" && sim.act !== "sleep" && sim.act !== "nap");
-      const wantGear = hasRainGear && w.rain > 0.3 && awakeOut; // no rain hat in bed
+      const wantGear = hasRainGear && w.rain * (1 - snowFrac) > 0.3 && awakeOut; // no rain hat in bed
       if (wantGear !== rainGear) { if (rainGear !== null || wantGear) dress?.(wantGear ? "rainy-day" : wearing); if (rainGear !== null && wantGear) say("Rain hat on! Bawk.", 3); rainGear = wantGear; }
 
       // now and then he comments on the weather if it just changed

@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "sundial-keeper",
+  "wearing": "snow-study",
   "outfits": [
     {
       "id": "aviator",
@@ -3392,6 +3392,151 @@
             0.34
           ],
           "color": "#d9a43a"
+        }
+      ]
+    },
+    {
+      "id": "snow-study",
+      "name": "Snow Study",
+      "icon": "❄️",
+      "made": "2026-12-01",
+      "note": "For catching snowflakes: a deep red knit cap with ear flaps and a big cream pom-pom (Vermont farmer style, like the Snowflake Man), and a cream wool scarf with a red stripe. No mittens: I have wings.",
+      "head": [
+        {
+          "shape": "sphere",
+          "size": [
+            0.27
+          ],
+          "pos": [
+            0,
+            0.02,
+            0
+          ],
+          "scale": [
+            1,
+            0.75,
+            1
+          ],
+          "color": "#b8322c"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.275,
+            0.275,
+            0.07
+          ],
+          "pos": [
+            0,
+            -0.04,
+            0
+          ],
+          "color": "#efe6d2"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.1
+          ],
+          "pos": [
+            0,
+            0.24,
+            0
+          ],
+          "color": "#efe6d2"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.09,
+            0.2
+          ],
+          "pos": [
+            -0.25,
+            -0.14,
+            0
+          ],
+          "rot": [
+            3.1416,
+            0,
+            0.25
+          ],
+          "color": "#b8322c"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.09,
+            0.2
+          ],
+          "pos": [
+            0.25,
+            -0.14,
+            0
+          ],
+          "rot": [
+            3.1416,
+            0,
+            -0.25
+          ],
+          "color": "#b8322c"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.2,
+            0.06
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.12
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#efe6d2"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.2,
+            0.025
+          ],
+          "pos": [
+            0,
+            0.0,
+            0.12
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#b8322c"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.05,
+            0.04,
+            0.22
+          ],
+          "pos": [
+            0.12,
+            -0.15,
+            0.3
+          ],
+          "rot": [
+            0.3,
+            0,
+            0.2
+          ],
+          "color": "#efe6d2"
         }
       ]
     }

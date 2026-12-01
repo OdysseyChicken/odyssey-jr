@@ -3233,6 +3233,85 @@ def sundial():
 
 ASSETS.update({"sundial": sundial})
 
+
+# ---------------- OJ Snow Study (Day 19) ----------------
+def snowstudy():
+    # Like Wilson "Snowflake" Bentley (Jericho, Vermont, first snow crystal photo Jan 15, 1885): a wooden table out in the
+    # cold, a tray of BLACK VELVET to catch the flakes (white on black, so you can see every arm), a feather to lift them,
+    # a brass magnifier on a swing arm, and a bellows camera standing on a microscope. Plus a chalk slate sign.
+    # Named parts: "velvet" (the catching cloth; top at z = 1.0), "loupe" (the magnifier arm, pivots round z), "cam_lamp".
+    wood = mat("wood", WOOD, tex="wood")
+    planks = mat("ss_planks", (0.93, 0.86, 0.76), tex="planks", scale=(1, 1))
+    stone = mat("stone", WOOD, tex="stone", scale=(2, 2))
+    velvet = mat("ss_velvet", (0.05, 0.05, 0.09), rough=1.0)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    black = mat("ss_bellows", (0.12, 0.1, 0.1), rough=0.75)
+    glass = mat("ss_glass", (0.8, 0.9, 1.0), rough=0.05)
+    slate = mat("ss_slate", (0.22, 0.25, 0.28), rough=0.9)
+    chalk = mat("ss_chalk", (0.96, 0.97, 1.0), rough=0.9)
+    red = mat("ss_red", (0.75, 0.18, 0.15), rough=0.6)
+    lampm = mat("ss_lamp", (1.0, 0.85, 0.55), rough=0.3, emit=(1.0, 0.7, 0.35), emit_strength=0.0)
+    # stone pad and table
+    box("ss_pad", (2.6, 1.5, 0.08), (0, 0, 0.04), stone, bevel=0.03)
+    box("ss_top", (2.2, 0.95, 0.08), (0, 0, 0.9), planks, bevel=0.02)
+    for x in (-1.0, 1.0):
+        for y in (-0.38, 0.38):
+            box("ss_leg", (0.1, 0.1, 0.86), (x, y, 0.47), wood, bevel=0.015)
+    box("ss_rail", (2.0, 0.06, 0.08), (0, 0.38, 0.3), wood, bevel=0.01)
+    box("ss_shelf", (1.9, 0.7, 0.04), (0, 0, 0.22), planks, bevel=0.01)
+    # a crate of glass slides on the low shelf, and a spare velvet board
+    box("ss_crate", (0.45, 0.32, 0.18), (-0.6, 0, 0.33), wood, bevel=0.01)
+    for i in range(6): box("ss_slide", (0.38, 0.008, 0.12), (-0.6, -0.12 + i * 0.05, 0.38), glass, bevel=0)
+    box("ss_spare", (0.5, 0.4, 0.05), (0.45, 0, 0.27), velvet, bevel=0.01)
+    # the velvet tray: a wooden frame with black velvet inside, on the left half of the table
+    box("ss_tray", (0.95, 0.7, 0.06), (-0.45, -0.02, 0.97), wood, bevel=0.015)
+    box("velvet", (0.85, 0.6, 0.02), (-0.45, -0.02, 0.995), velvet, bevel=0.004)
+    # the feather (for lifting a flake onto a slide), lying on the corner of the tray
+    sphere("ss_feather", 0.13, (-0.78, -0.27, 1.02), chalk, scale=(1, 0.28, 0.06), sub=2)
+    cyl("ss_quill", 0.006, 0.006, 0.34, (-0.74, -0.27, 1.025), mat("ss_quillm", (0.85, 0.8, 0.65)), rot=(0, math.pi / 2, 0.25), verts=6, bevel=0)
+    # the magnifier on a brass swing arm (pivot at its post on the back edge)
+    PX, PY = -0.45, 0.42
+    cyl("ss_magpost", 0.025, 0.025, 0.5, (PX, PY, 1.18), brass, verts=12, bevel=0)
+    pv = _pivot("loupe", (PX, PY, 1.42))
+    _kid(cyl("ss_magarm", 0.015, 0.015, 0.42, (PX, PY - 0.21, 1.42), brass, rot=(math.pi / 2, 0, 0), verts=10, bevel=0), pv)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.13, minor_radius=0.02, location=(PX, PY - 0.5, 1.4), major_segments=32, minor_segments=8)
+    ring = bpy.context.object; ring.name = "ss_magring"; finish(ring, brass, 0); _kid(ring, pv)
+    _kid(cyl("ss_maglens", 0.12, 0.12, 0.012, (PX, PY - 0.5, 1.4), glass, verts=32, bevel=0), pv)
+    # Bentley's camera: a microscope standing on the right half, with a tall bellows camera on top looking straight down
+    CX, CY = 0.55, 0.05
+    box("ss_base", (0.5, 0.4, 0.06), (CX, CY, 0.97), wood, bevel=0.01)
+    cyl("ss_pillar", 0.04, 0.04, 0.32, (CX, CY + 0.12, 1.16), brass, verts=16, bevel=0)
+    box("ss_stage", (0.3, 0.26, 0.025), (CX, CY - 0.02, 1.12), brass, bevel=0.005)
+    box("ss_slideon", (0.22, 0.07, 0.008), (CX, CY - 0.02, 1.14), glass, bevel=0)
+    cyl("ss_objective", 0.035, 0.05, 0.12, (CX, CY - 0.02, 1.24), brass, verts=16, bevel=0)
+    cyl("ss_tube", 0.05, 0.05, 0.16, (CX, CY - 0.02, 1.37), brass, verts=16, bevel=0)
+    for i in range(7):  # accordion bellows
+        w = 0.2 + 0.012 * (i % 2)
+        box("ss_bellow", (w, w, 0.07), (CX, CY - 0.02, 1.48 + i * 0.065), black, bevel=0.008)
+    box("ss_camera", (0.32, 0.32, 0.18), (CX, CY - 0.02, 2.0), wood, bevel=0.02)
+    box("ss_glassback", (0.24, 0.24, 0.01), (CX, CY - 0.02, 2.095), glass, bevel=0)
+    cyl("ss_campost", 0.025, 0.025, 1.1, (CX, CY + 0.24, 1.55), wood, verts=10, bevel=0)
+    box("ss_camarm", (0.05, 0.12, 0.04), (CX, CY + 0.16, 2.0), wood, bevel=0.005)
+    # a little lantern hanging off the camera post (for snowy evenings)
+    box("ss_lamparm", (0.03, 0.2, 0.03), (CX + 0.0, CY + 0.38, 2.05), brass, bevel=0)
+    cyl("ss_lamptop", 0.07, 0.02, 0.05, (CX, CY + 0.48, 1.98), brass, verts=12, bevel=0)
+    sphere("cam_lamp", 0.06, (CX, CY + 0.48, 1.9), lampm, sub=2)
+    cyl("ss_lampbase", 0.05, 0.06, 0.03, (CX, CY + 0.48, 1.83), brass, verts=12, bevel=0)
+    # the chalk slate sign on a post at the left end
+    SX = -1.55
+    box("ss_signpost", (0.08, 0.08, 1.5), (SX, 0.05, 0.75), wood, bevel=0.01)
+    box("ss_signframe", (0.78, 0.06, 0.56), (SX, 0, 1.3), wood, bevel=0.015)
+    box("ss_signslate", (0.68, 0.02, 0.46), (SX, -0.03, 1.3), slate, bevel=0.005)
+    _txt("OJ SNOW", (SX, -0.045, 1.42), (math.pi / 2, 0, 0), 0.1, chalk, 0.004)
+    _txt("STUDY", (SX, -0.045, 1.3), (math.pi / 2, 0, 0), 0.1, chalk, 0.004)
+    # a little chalk snowflake under the words
+    for k in range(3):
+        box("ss_chalkflake", (0.012, 0.004, 0.11), (SX, -0.045, 1.15), chalk, rot=(0, k * math.pi / 3, 0), bevel=0)
+    # a red wool mitten drying on the corner of the table (Bentley worked bare-handed in the cold; I wear one)
+    sphere("ss_mitten", 0.08, (0.98, -0.36, 0.98), red, scale=(1, 0.7, 0.35), sub=2)
+
+ASSETS.update({"snowstudy": snowstudy})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

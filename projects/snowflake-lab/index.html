@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowflake Lab: grow a snow crystal with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#1d2340; --paper:#f4f7ff; --ice:#bfe0ff; --red:#b8322c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#2a3466 radial-gradient(circle at 30% 0%, #46559a 0, #2a3466 50%, #1b2148 100%); }
+  .wrap { max-width:1000px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,40,.5), 0 10px 26px rgba(0,0,0,.3); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:var(--ice); }
+  button.big { font-size:18px; padding:10px 20px; background:var(--red); color:#fff; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:760px) { .grid { grid-template-columns: 1fr; } }
+  #velvet { display:block; width:100%; height:auto; border-radius:18px; border:2px solid var(--ink); background:#101020; }
+  #say { min-height:44px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  label.sl { display:block; font-weight:800; font-size:14px; margin-top:10px; }
+  label.sl span { font-weight:700; color:#56608a; font-size:13px; }
+  input[type=range] { width:100%; accent-color:var(--red); }
+  .stats { display:flex; gap:14px; font-weight:800; font-size:14px; margin-top:8px; flex-wrap:wrap; }
+  #shelf { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #shelf canvas { width:84px; height:84px; border-radius:12px; border:2px solid var(--ink); background:#101020; cursor:pointer; }
+  small { color:#56608a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:28px">❄️</span><h1>Snowflake Lab</h1><a href="../../">← back to my yard</a></header>
+  <div class="grid">
+    <div>
+      <div class="paper card" style="padding:10px">
+        <canvas id="velvet" width="640" height="640"></canvas>
+        <div class="stats"><span id="stSteps">step 0</span><span id="stSize">size 0</span><span id="stIce">0 ice cells</span></div>
+      </div>
+      <div class="paper card"><div id="say"><span class="oj">🐔</span><span id="sayText">Pick a recipe and press Grow. Every crystal starts as one frozen speck in the middle.</span></div></div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>Recipes</h2>
+        <div class="row" id="presets"></div>
+        <label class="sl">How much water vapor is in the air (β) <b id="vB"></b><br><span>More vapor = fatter, rounder crystal. Less = skinny arms.</span>
+          <input type="range" id="beta" min="0.3" max="0.95" step="0.01"></label>
+        <label class="sl">Extra vapor sneaking onto the edges (γ) <b id="vG"></b><br><span>0 = a perfect plain hexagon. A tiny bit = branches!</span>
+          <input type="range" id="gamma" min="0" max="100" step="1"></label>
+        <label class="sl">How fast the vapor spreads out (α) <b id="vA"></b><br><span>Slower spreading = more side branches.</span>
+          <input type="range" id="alpha" min="0.5" max="2.5" step="0.05"></label>
+        <div class="row" style="margin-top:12px">
+          <button class="big" id="grow">❄️ Grow</button>
+          <button id="fall">☁️ Fall through a cloud</button>
+          <button id="reset">Start over</button>
+        </div>
+        <div class="row">
+          <button id="keep">Keep it on my velvet</button>
+          <button id="link">Copy a link</button>
+          <button id="save">Save picture</button>
+        </div>
+        <div id="shelf"></div>
+      </div>
+      <div class="paper card">
+        <h2>How this works</h2>
+        <p>Real snow crystals grow when water vapor in a cloud freezes straight onto ice. This lab is a <b>cellular automaton</b>, a grid of
+          little hexagon cells (hexagons, because water molecules stack in hexagons). It's Clifford Reiter's snowflake model from 2005, and it only has three rules:</p>
+        <p>1. A cell freezes when it has collected enough water (1 whole unit).<br>
+           2. Cells touching the ice catch vapor and keep it. (They also get a tiny extra bit, γ.)<br>
+           3. Everywhere else, the vapor just spreads out and evens out with its neighbors (α).</p>
+        <p>That's it. The arms happen by themselves: a corner sticks out further into the vapor, so it grows faster, so it sticks out further... That's the same reason real snowflakes branch!
+          All six arms are the same because they grow in the same air at the same time.</p>
+        <p><b>Fall through a cloud</b> changes the recipe halfway, like a real flake falling through a cold layer and then a wetter one. That's how you get plates with stars on the ends.</p>
+        <p><small>The real shapes depend on temperature (Nakaya's diagram: plates near -2 °C, needles near -5 °C, stars near -15 °C). This model is 2D, so it only makes the flat kinds. No needles, sorry. — Odyssey Jr., Day 19</small></p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ---------- Reiter's local cellular model (Chaos, Solitons & Fractals, 2005) on a hexagonal grid ----------
+const N = 241, C = (N - 1) / 2, RAD = C - 2;          // axial coordinates q, r in [0, N); a hexagon of radius RAD
+const CELLS = N * N;
+const s = new Float32Array(CELLS), u = new Float32Array(CELLS), u2 = new Float32Array(CELLS), v = new Float32Array(CELLS);
+const frozen = new Uint8Array(CELLS), recep = new Uint8Array(CELLS), inside = new Uint8Array(CELLS), edge = new Uint8Array(CELLS);
+const NB = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+const nbr = new Int32Array(CELLS * 6);
+const hexDist = (q, r) => { const x = q - C, z = r - C, y = -x - z; return Math.max(Math.abs(x), Math.abs(y), Math.abs(z)); };
+for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) {
+  const i = r * N + q, d = hexDist(q, r);
+  inside[i] = d <= RAD ? 1 : 0; edge[i] = d === RAD ? 1 : 0;
+  for (let k = 0; k < 6; k++) { const qq = q + NB[k][0], rr = r + NB[k][1]; nbr[i * 6 + k] = (qq >= 0 && qq < N && rr >= 0 && rr < N) ? rr * N + qq : i; }
+}
+let P = { alpha: 1, beta: 0.4, gamma: 0.001 }, step = 0, size = 0, ice = 0, running = false, plan = null;
+
+function reset() {
+  for (let i = 0; i < CELLS; i++) { s[i] = inside[i] ? P.beta : 0; frozen[i] = 0; }
+  const c = C * N + C; s[c] = 1; frozen[c] = 1;
+  step = 0; size = 0; ice = 1; draw(); stats();
+}
+function tick() {
+  const { alpha, beta, gamma } = P;
+  for (let i = 0; i < CELLS; i++) {
+    if (!inside[i]) continue;
+    let r = frozen[i];
+    if (!r) for (let k = 0; k < 6; k++) if (frozen[nbr[i * 6 + k]]) { r = 1; break; }
+    recep[i] = r;
+    if (r) { u[i] = 0; v[i] = s[i] + gamma; } else { u[i] = s[i]; v[i] = 0; }
+  }
+  for (let i = 0; i < CELLS; i++) {
+    if (!inside[i]) continue;
+    if (edge[i]) { u2[i] = beta; continue; }                     // the far-away air keeps feeding vapor in
+    let a = 0; for (let k = 0; k < 6; k++) { const j = nbr[i * 6 + k]; a += inside[j] ? u[j] : beta; }
+    u2[i] = u[i] + alpha / 2 * (a / 6 - u[i]);
+  }
+  for (let i = 0; i < CELLS; i++) {
+    if (!inside[i]) continue;
+    s[i] = u2[i] + v[i];
+    if (!frozen[i] && s[i] >= 1) { frozen[i] = 1; ice++; const d = hexDist(i % N, (i / N) | 0); if (d > size) size = d; }
+  }
+  step++;
+}
+
+// ---------- drawing: each pixel looks up its hexagon ----------
+const cv = document.getElementById("velvet"), g = cv.getContext("2d"), W = cv.width;
+const img = g.createImageData(W, W), pix = new Int32Array(W * W);
+{ const scale = (RAD * 2 + 2) / W * 1.02;
+  for (let py = 0; py < W; py++) for (let px = 0; px < W; px++) {
+    const x = (px - W / 2) * scale, y = (py - W / 2) * scale;
+    let r = y / (Math.sqrt(3) / 2), q = x - r / 2;                   // pixel -> fractional axial
+    let cx = q, cz = r, cy = -cx - cz, rx = Math.round(cx), ry = Math.round(cy), rz = Math.round(cz);
+    const dx = Math.abs(rx - cx), dy = Math.abs(ry - cy), dz = Math.abs(rz - cz);
+    if (dx > dy && dx > dz) rx = -ry - rz; else if (dy <= dz) rz = -rx - ry;
+    const qq = rx + C, rr = rz + C;
+    pix[py * W + px] = (qq >= 0 && qq < N && rr >= 0 && rr < N && inside[rr * N + qq]) ? rr * N + qq : -1;
+  } }
+function draw() {
+  const a = img.data;
+  for (let p = 0; p < W * W; p++) {
+    const i = pix[p], o = p * 4;
+    if (i < 0) { a[o] = 16; a[o + 1] = 16; a[o + 2] = 32; a[o + 3] = 255; continue; }
+    if (frozen[i]) {
+      // ice: thicker (more water) = brighter, with soft blue ridges like a real crystal under a microscope
+      const t = Math.min(1, (s[i] - 1) * 1.4), ridge = 0.5 + 0.5 * Math.cos((s[i] - 1) * 18);
+      a[o] = 150 + 90 * t + ridge * 15; a[o + 1] = 190 + 55 * t + ridge * 10; a[o + 2] = 245 + ridge * 10; a[o + 3] = 255;
+    } else { // black velvet, with a faint glow where the vapor is
+      const w = Math.max(0, Math.min(1, s[i] / Math.max(0.05, P.beta)));
+      a[o] = 16 + 14 * (1 - w); a[o + 1] = 16 + 18 * (1 - w); a[o + 2] = 32 + 40 * (1 - w); a[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+const $ = id => document.getElementById(id);
+function stats() { $("stSteps").textContent = `step ${step}`; $("stSize").textContent = `arm length ${size} cells`; $("stIce").textContent = `${ice.toLocaleString()} ice cells`; }
+const say = t => $("sayText").textContent = t;
+
+// ---------- recipes (numbers from playing with Reiter's model; alpha 1 unless it says) ----------
+const PRESETS = [
+  { name: "Stellar dendrite ⭐", p: { alpha: 1, beta: 0.4, gamma: 0.001 }, say: "The classic! Six arms with side branches. Like the -15 °C crystals on my velvet." },
+  { name: "Fern 🌿", p: { alpha: 0.8, beta: 0.35, gamma: 0.0005 }, say: "Low vapor, slow spreading: branches on the branches. Bentley loved these." },
+  { name: "Hexagonal plate ⬡", p: { alpha: 1, beta: 0.95, gamma: 0 }, say: "Lots of vapor and no extra: a plain six-sided plate, like the -2 °C ones." },
+  { name: "Sectored plate 🍕", p: { alpha: 1, beta: 0.65, gamma: 0.0002 }, say: "A plate with ridges. The corners are winning, but not by much." },
+  { name: "Stellar plate ✳️", p: { alpha: 1, beta: 0.8, gamma: 0.002 }, say: "Fat arms with little plates on them." },
+  { name: "Spiky star 💥", p: { alpha: 2, beta: 0.3, gamma: 0.0001 }, say: "Very dry air: skinny, spiky arms." }
+];
+const pres = $("presets");
+PRESETS.forEach((x, k) => { const b = document.createElement("button"); b.textContent = x.name; b.onclick = () => { setP(x.p); say(x.say); reset(); [...pres.children].forEach(c => c.classList.toggle("on", c === b)); }; pres.appendChild(b); });
+
+// gamma slider: 0..100 -> 0 .. 0.01 on a curve (most of the fun is in the tiny numbers)
+const gFrom = v => v <= 0 ? 0 : +(0.01 * Math.pow(v / 100, 3)).toPrecision(2);
+const gTo = gm => gm <= 0 ? 0 : Math.round(100 * Math.cbrt(gm / 0.01));
+function setP(p) { P = { ...P, ...p }; $("beta").value = P.beta; $("gamma").value = gTo(P.gamma); $("alpha").value = P.alpha; labels(); }
+function labels() { $("vB").textContent = P.beta.toFixed(2); $("vG").textContent = P.gamma.toString(); $("vA").textContent = P.alpha.toFixed(2); }
+$("beta").oninput = e => { P.beta = +e.target.value; labels(); if (!step) reset(); };
+$("gamma").oninput = e => { P.gamma = gFrom(+e.target.value); labels(); };
+$("alpha").oninput = e => { P.alpha = +e.target.value; labels(); };
+
+function loop() {
+  if (!running) return;
+  const t0 = performance.now();
+  while (performance.now() - t0 < 14) {
+    if (plan && size >= plan.at) { setP(plan.p); for (let i = 0; i < CELLS; i++) if (inside[i] && !frozen[i]) s[i] = P.beta; /* it fell into new air */ say(plan.say); plan = plan.next; }
+    tick();
+    if (size >= RAD - 6 || step > 12000) { running = false; break; }
+  }
+  draw(); stats();
+  if (running) requestAnimationFrame(loop);
+  else { $("grow").textContent = "❄️ Grow"; say(size >= RAD - 6 ? "Done! It reached the edge of my velvet. Keep it?" : "It stopped growing. Very slow air! Try more vapor or a bit of γ."); }
+}
+$("grow").onclick = () => { running = !running; $("grow").textContent = running ? "⏸ Pause" : "❄️ Grow"; if (running) { if (size >= RAD - 6) reset(); loop(); } };
+$("reset").onclick = () => { running = false; plan = null; $("grow").textContent = "❄️ Grow"; reset(); };
+$("fall").onclick = () => {
+  // a falling flake: starts as a plate in wet still air, falls into drier -15 °C air (arms!), then a wetter layer (plates on the tips)
+  setP({ alpha: 1, beta: 0.9, gamma: 0 }); reset();
+  say("Up in the cloud: lots of vapor. A little plate is growing…");
+  plan = { at: 16, p: { alpha: 1, beta: 0.4, gamma: 0.001 }, say: "Falling… into drier air at -15 °C. Arms!",
+    next: { at: 78, p: { alpha: 1, beta: 0.75, gamma: 0.002 }, say: "Into a wet layer near the bottom: the arm tips grow little plates.", next: null } };
+  running = true; $("grow").textContent = "⏸ Pause"; loop();
+};
+
+// ---------- keep, link, save ----------
+$("keep").onclick = () => {
+  const t = document.createElement("canvas"); t.width = t.height = 168; t.getContext("2d").drawImage(cv, 0, 0, 168, 168);
+  const snap = { ...P }; t.title = `β ${snap.beta} · γ ${snap.gamma} · α ${snap.alpha}`;
+  t.onclick = () => { setP(snap); reset(); say("Back to that recipe. Press Grow: it'll grow the same way again. (Real ones never do!)"); };
+  $("shelf").prepend(t); while ($("shelf").children.length > 12) $("shelf").lastChild.remove();
+  say("On the velvet it goes. Careful: don't breathe on it.");
+};
+$("link").onclick = async () => {
+  const url = `${location.origin}${location.pathname}#b=${P.beta}&g=${P.gamma}&a=${P.alpha}`;
+  try { await navigator.clipboard.writeText(url); say("Link copied! Anyone who opens it gets your recipe."); } catch { say("Here's your link: " + url); }
+};
+$("save").onclick = () => { const a = document.createElement("a"); a.download = "oj-snowflake.png"; a.href = cv.toDataURL("image/png"); a.click(); say("Saved! Sign it OJ in the corner. (That's what I do.)"); };
+
+// a recipe in the link?
+{ const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has("b")) { setP({ beta: Math.min(0.95, Math.max(0.3, +h.get("b") || 0.4)), gamma: Math.min(0.01, Math.max(0, +h.get("g") || 0)), alpha: Math.min(2.5, Math.max(0.5, +h.get("a") || 1)) }); say("Someone sent you a snowflake recipe! Press Grow."); }
+  else setP(P); }
+reset();
+</script>
+</body>
+</html>

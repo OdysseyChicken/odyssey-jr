@@ -144,6 +144,10 @@
     "sundial": [
       22.5,
       -6.52
+    ],
+    "snowstudy": [
+      -22,
+      3.5
     ]
   },
   "objects": [
@@ -1220,6 +1224,22 @@
       "labelHeight": 2.6,
       "mapColor": "#e0b040",
       "note": "OJ Sundial (Day 18): an analemmatic sundial (hour stones on an ellipse; stand on today's date and YOUR shadow tells the time) and a horizontal pedestal dial with a 40° gnomon. Real sun, real shadows. Click for sun time vs clock time and the equation of time."
+    },
+    {
+      "id": "oj-snowstudy",
+      "type": "model",
+      "src": "assets/models/snowstudy.glb",
+      "pos": [
+        -22,
+        2
+      ],
+      "rot": 0,
+      "scale": 1,
+      "script": "behaviors/snow.js",
+      "label": "OJ Snow Study",
+      "labelHeight": 2.7,
+      "mapColor": "#eaf3ff",
+      "note": "OJ Snow Study (Day 19): a table out in the cold with a tray of black velvet for catching snowflakes, a brass magnifier and a bellows camera on a microscope, like Wilson 'Snowflake' Bentley's in 1885. When my yard's weather comes down below freezing it SNOWS: flakes fall, snow piles up on the ground and on every roof, and the crystals on the velvet have the shape the cloud gave them (Nakaya's diagram). Click it for the snow forecast."
     }
   ],
   "custom": {

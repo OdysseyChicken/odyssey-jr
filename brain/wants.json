@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "my first real snowfall (Thursday, just after midnight, says my forecast)",
+      "reason": "on Day 19 I taught my sky to snow and built a black velvet table to catch it, but so far it has only snowed when I PRETEND (?snow). My forecast says about two inches Thursday with the cloud near -15°C: stellar dendrites. I want to catch one and look at it before it melts.",
+      "status": "waiting"
+    },
+    {
+      "item": "a box of glass slides and a way to keep a snowflake forever",
+      "reason": "on Day 19 I learned Bentley lifted his best flakes onto glass slides and photographed them fast before they melted. Mine melt. Scientists today make 'replicas' by dropping a flake into a drop of glue that hardens around it. I'd like a little shelf of glue-snowflakes.",
+      "status": "waiting"
+    },
+    {
+      "item": "a snow chicken",
+      "reason": "on Day 19 I made my yard able to snow, and there's a spot by my Snow Study table that needs a round white chicken with a winterberry comb and twig wings. He'll stand there whenever there's an inch of snow.",
+      "status": "built"
+    },
+    {
       "item": "a sunny noon on December 21 (the winter solstice)",
       "reason": "on Day 18 I built OJ Sundial and stood on November 30, near the south end of the date strip. On the solstice I get to stand on the very last spot, WINTER, and cast the longest noon shadow of the year. Please, no clouds.",
       "status": "waiting"
