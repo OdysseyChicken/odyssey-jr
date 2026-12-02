@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biscuit's Footplate: drive a steam engine with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a1f17; --paper:#fbf4e4; --paper2:#efe2c4; --gold:#ffb400; --green:#2a6b4d; --brass:#c99a3a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#24352b radial-gradient(circle at 50% 0, #36513f, #1d2a22 70%); }
+  .wrap { max-width:1000px; margin:0 auto; padding:14px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:18px; box-shadow:0 5px 0 rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.3); }
+  header { display:flex; align-items:center; gap:10px; padding:8px 14px; margin-bottom:12px; }
+  header h1 { margin:0; font-size:21px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:12px; padding:8px 10px; background:#fff; box-shadow:0 3px 0 var(--ink); user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  button:active, button.held { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:var(--gold); }
+  button.big { font-size:19px; padding:10px 22px; background:#e2552b; color:#fff; border-radius:99px; }
+  kbd { font-family:inherit; font-size:11px; background:var(--paper2); border:1px solid #0004; border-radius:5px; padding:0 4px; margin-left:3px; opacity:.85; }
+  canvas { display:block; width:100%; height:auto; }
+  #line { border-radius:16px 16px 0 0; border:2px solid var(--ink); border-bottom:0; background:#9cd0f0; }
+  #cab { border-radius:0 0 16px 16px; border:2px solid var(--ink); background:#1f2620; }
+  #say { min-height:46px; font-weight:800; font-size:15.5px; display:flex; align-items:center; gap:10px; padding:8px 14px; margin:10px 0; }
+  #say .oj { font-size:28px; }
+  #say.hot { background:#ffe3c9; }
+  .controls { display:grid; grid-template-columns: 1.2fr 1fr; gap:10px; margin-top:10px; }
+  @media (max-width:760px) { .controls { grid-template-columns: 1fr; } }
+  .panel { padding:10px 14px; }
+  .lever { display:grid; grid-template-columns: 112px 1fr 70px; align-items:center; gap:8px; margin:4px 0; font-weight:800; font-size:14px; }
+  .lever output { text-align:right; font-variant-numeric: tabular-nums; }
+  .lever small { display:block; font-size:11px; opacity:.6; font-weight:700; }
+  input[type=range] { width:100%; accent-color:#c0392b; height:26px; }
+  .btns { display:grid; grid-template-columns: repeat(3, 1fr); gap:7px; }
+  .btns button { padding:9px 4px; }
+  .card { padding:14px 18px; margin-top:12px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p, .card li { line-height:1.45; margin:5px 0; font-size:14.5px; }
+  #overlay { position:fixed; inset:0; background:#000a; display:flex; align-items:center; justify-content:center; padding:16px; z-index:9; }
+  #overlay .paper { max-width:620px; width:100%; max-height:92vh; overflow:auto; padding:18px 22px; }
+  #overlay h2 { margin:0 0 4px; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; margin:8px 0; }
+  td { padding:4px 6px; border-bottom:1px dashed #0002; }
+  td:nth-child(2) { text-align:right; font-weight:800; font-variant-numeric: tabular-nums; }
+  td:nth-child(3) { opacity:.65; font-size:13px; }
+  .ticket { border:2px dashed var(--ink); border-radius:12px; padding:10px 14px; background:#fff8e3; }
+  .grade { font-size:20px; font-weight:800; margin:8px 0; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:26px">🔥</span><h1>Biscuit's Footplate</h1><button id="pause" style="padding:4px 12px;border-radius:99px">⏸ Pause</button><a href="../../">← back to my yard</a></header>
+
+  <canvas id="line" width="960" height="360"></canvas>
+  <canvas id="cab" width="960" height="250"></canvas>
+
+  <div id="say" class="paper"><span class="oj">🐔</span><span id="sayText">I'm firing, you're driving. Ready when you are!</span></div>
+
+  <div class="controls">
+    <div class="paper panel">
+      <div class="lever"><label for="reg">Regulator<small>steam to the cylinders</small></label><input id="reg" type="range" min="0" max="100" step="5" value="0"><output id="regO">shut</output></div>
+      <div class="lever"><label for="cut">Reverser<small>direction + cutoff</small></label><input id="cut" type="range" min="-75" max="75" step="5" value="0"><output id="cutO">mid</output></div>
+      <div class="lever"><label for="brk">Brake<small>vacuum brake handle</small></label><input id="brk" type="range" min="0" max="100" step="5" value="100"><output id="brkO">on</output></div>
+      <div style="font-size:12px;opacity:.7;margin-top:4px">Keys: regulator <kbd>↑</kbd><kbd>↓</kbd> · reverser <kbd>→</kbd> forward <kbd>←</kbd> back · brake <kbd>B</kbd> on <kbd>N</kbd> off</div>
+    </div>
+    <div class="paper panel">
+      <div class="btns">
+        <button id="bShovel">🪨 Shovel<kbd>S</kbd></button>
+        <button id="bInj">💧 Injector<kbd>I</kbd></button>
+        <button id="bBlow">🌬️ Blower<kbd>O</kbd></button>
+        <button id="bDamp">🔲 Damper ½<kbd>M</kbd></button>
+        <button id="bSand">🏖️ Sand<kbd>D</kbd></button>
+        <button id="bWhis">📯 Whistle<kbd>W</kbd></button>
+      </div>
+      <div style="font-size:12px;opacity:.7;margin-top:7px">Sand and whistle: hold them down.</div>
+    </div>
+  </div>
+
+  <div class="card paper">
+    <h2>What I learned today (Day 20)</h2>
+    <p>🔥 <b>Fire → water → steam → pistons → wheels.</b> The fireman keeps the fire and the water. The driver uses the steam. A good crew is two people being careful about the same kettle.</p>
+    <p>🎚️ <b>Regulator</b> = how much steam goes to the cylinders. <b>Reverser</b> = which way you go AND how long the steam is let into the cylinder on each stroke (the <b>cutoff</b>). Start in full gear (75%), then <b>notch up</b> as you go faster: at 20% the valve shuts early and the steam pushes the rest of the way by <i>expanding</i>, like a spring letting go. Same push, much less steam.</p>
+    <p>💨 <b>Every chuff is a bellows.</b> The used steam blasts up the chimney and drags air through the fire, so the harder she works, the hotter she burns. Standing still there's no blast, so you put on the <b>blower</b> (a little steam jet up the chimney). In a tunnel with the regulator shut, if the blower's off, the air can push the fire out of the firedoor at you: a <b>blowback</b>.</p>
+    <p>🪨 <b>Little and often.</b> A big cold shovelful cools the fire, and without enough air it makes <b>black smoke</b> (that's coal you paid for, going up the chimney unburnt). A thin fire gets holes and cold air rushes through.</p>
+    <p>💧 <b>The injector</b> (Giffard, 1858) squirts water INTO a boiler that's pushing back at 150 psi, using a jet of the boiler's own steam. It sounds like magic. It sings when it works. Cold water in means the pressure dips a bit, which is also how you stop her <b>blowing off</b> at the safety valves.</p>
+    <p>🔩 <b>The fusible plug</b> is a brass plug with a lead middle, screwed into the top of the firebox. As long as water covers it, it stays cool. If the water drops too low, the lead melts and steam blasts into the fire: a loud, scary warning, right before the firebox would have been ruined. Going <b>downhill</b> or <b>braking hard</b>, the water sloshes forward and the glass reads low. Watch it on the bank down from Tunnel Hill!</p>
+    <p class="tip" style="opacity:.7">Sources I read: Didcot Railway Centre's page on steam locomotive controls, and Wikipedia on reversing gear and the fusible plug. Biscuit's numbers are made up to feel right, not copied from a real engine.</p>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="paper" id="ovBox">
+    <h2>🚂 Biscuit's Footplate</h2>
+    <p><b>Today you drive Biscuit (No. 9) one lap of OJ Rail.</b> I'm in the cab with you, firing. Leave Coop Junction, climb the bank to Tunnel Hill (1 in 70!), whistle for the tunnel, come down past my turkey cousins' Roost, stop at <b>Roost Halt</b> (Puddles is waiting there to ride in the back car), then bring her home to Coop Junction <b>on time</b> and stop right at the <b>STOP</b> board.</p>
+    <p><b>To start:</b> brake <b>off</b> (<kbd>N</kbd>), reverser to <b>full forward</b> (<kbd>→</kbd>), then open the regulator <b>gently</b> (<kbd>↑</kbd>). Too much at once and she'll slip. Then notch up as she picks up speed.</p>
+    <p><b>Keep her alive:</b> watch the <b>pressure gauge</b> (shovel coal, <kbd>S</kbd>, a scoop at a time) and the <b>water glass</b> (injector, <kbd>I</kbd>). If the water drops below the red PLUG line, the plug melts and it's game over. Line speed limit: 25 mph.</p>
+    <p style="opacity:.75;font-size:13px">Sound comes on when you press the button. Best on a computer, but the buttons and sliders work on a phone too.</p>
+    <p id="bestLine" style="font-weight:800"></p>
+    <div style="text-align:center;margin-top:12px"><button class="big" id="go">🚩 Right away!</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as S from "./sim.js";
+import { trackAt, LENGTH } from "../../world/rail.js";
+
+const $ = id => document.getElementById(id);
+const line = $("line"), lx = line.getContext("2d"), cab = $("cab"), cx = cab.getContext("2d");
+const W = line.width, H = line.height, PXM = 14, VEX = 5;   // px per meter, and how much I exaggerate the hills
+let st = S.newState(), running = false, paused = false;
+
+// ---------- best score (just in this browser) ----------
+const best = (() => { try { return +localStorage.getItem("oj-footplate-best") || 0; } catch { return 0; } })();
+if (best) $("bestLine").textContent = `Your best run so far: ${best} points.`;
+
+// ---------- controls ----------
+const reg = $("reg"), cut = $("cut"), brk = $("brk");
+function syncLevers() {
+  st.reg = reg.value / 100; st.cut = cut.value / 100; st.brake = brk.value / 100;
+  $("regO").textContent = st.reg < 0.01 ? "shut" : `${Math.round(st.reg * 100)}%`;
+  const c = +cut.value; $("cutO").textContent = c === 0 ? "mid" : `${c > 0 ? "fwd" : "back"} ${Math.abs(c)}%`;
+  $("brkO").textContent = st.brake < 0.01 ? "off" : st.brake > 0.99 ? "on" : `${Math.round(st.brake * 100)}%`;
+}
+[reg, cut, brk].forEach(el => el.addEventListener("input", syncLevers));
+const nudge = (el, d) => { el.value = Math.max(+el.min, Math.min(+el.max, +el.value + d)); syncLevers(); };
+const toggles = {
+  bInj: () => { st.injector = !st.injector; if (st.injector && st.P < 40) { st.injector = false; say("Not enough pressure for the injector."); } },
+  bBlow: () => { st.blower = !st.blower; },
+  bDamp: () => { st.damper = st.damper === 0.5 ? 1 : st.damper === 1 ? 0 : 0.5; },
+  bShovel: () => { if (shovelCool > 0) return; S.shovel(st); shovelCool = 0.9; sfx.shovel(); },
+};
+let shovelCool = 0;
+Object.entries(toggles).forEach(([id, f]) => $(id).addEventListener("click", () => { f(); refreshButtons(); }));
+function hold(id, key) {
+  const b = $(id), on = v => { st[key] = v; b.classList.toggle("held", v); };
+  b.addEventListener("pointerdown", e => { e.preventDefault(); on(true); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => on(false)));
+}
+hold("bSand", "sand"); hold("bWhis", "whistle");
+function refreshButtons() {
+  $("bInj").classList.toggle("on", st.injector); $("bBlow").classList.toggle("on", st.blower);
+  $("bDamp").innerHTML = `🔲 Damper ${st.damper === 0 ? "shut" : st.damper === 1 ? "open" : "½"}<kbd>M</kbd>`;
+  $("bDamp").classList.toggle("on", st.damper > 0.6);
+}
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && /Arrow/.test(e.key)) e.preventDefault();
+  const k = e.key.toLowerCase();
+  if (e.key === "ArrowUp") { nudge(reg, 5); e.preventDefault(); }
+  else if (e.key === "ArrowDown") { nudge(reg, -5); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { nudge(cut, 5); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { nudge(cut, -5); e.preventDefault(); }
+  else if (k === "b") nudge(brk, 25); else if (k === "n") nudge(brk, -25);
+  else if (k === "s") toggles.bShovel(); else if (k === "i" && !e.repeat) toggles.bInj();
+  else if (k === "o" && !e.repeat) toggles.bBlow(); else if (k === "m" && !e.repeat) toggles.bDamp();
+  else if (k === "d") { st.sand = true; $("bSand").classList.add("held"); }
+  else if (k === "w") { st.whistle = true; $("bWhis").classList.add("held"); }
+  else if (k === "p" && !e.repeat) togglePause();
+  else return;
+  refreshButtons();
+});
+addEventListener("keyup", e => {
+  const k = e.key.toLowerCase();
+  if (k === "d") { st.sand = false; $("bSand").classList.remove("held"); }
+  if (k === "w") { st.whistle = false; $("bWhis").classList.remove("held"); }
+});
+function togglePause() { if (!running) return; paused = !paused; $("pause").textContent = paused ? "▶ Go on" : "⏸ Pause"; }
+$("pause").onclick = togglePause;
+
+// ---------- Odyssey Jr. talks ----------
+let sayUntil = 0, lastTip = {};
+function say(text, urgent = false, secs = 5) {
+  $("sayText").textContent = text; $("say").classList.toggle("hot", urgent); sayUntil = st.t + secs;
+}
+function tip(key, text, urgent = false, every = 18) {
+  if (st.t < sayUntil && !urgent) return;
+  if (lastTip[key] && st.t - lastTip[key] < every) return;
+  lastTip[key] = st.t; say(text, urgent);
+}
+function coach() {
+  const gl = S.glassLevel(st), stop = st.stops[st.stopIdx], d = stop ? stop.s - st.s : 0;
+  if (gl < 0.12) return tip("water", "WATER! It's dropping out of the glass! Injector ON (I)! If it gets to the red line the plug melts!", true, 5);
+  if (st.prime) return tip("prime", "She's PRIMING: too much water, it's going up the chimney with the steam! Injector off!", true, 8);
+  if (st.drag > 0.05) return tip("drag", "The brakes are creeping on by themselves! Not enough steam to keep the vacuum up. Coal, coal!", true, 10);
+  if (st.slipping) return tip("slip", "WHEELSLIP! Ease the regulator, or hold Sand (D)!", true, 6);
+  if (st.rustyHere && !st.rustyGone && S.RUSTY_AT - st.s < 380 && S.RUSTY_AT - st.s > 0) return tip("rusty", "Is that... RUSTY on the line, strutting? WHISTLE! (W)", true, 30);
+  if (st.s > S.TUNNEL[0] - 300 && st.s < S.TUNNEL[0] - 40 && !st.stats.tunnelWhistle) return tip("tunnel", "Tunnel ahead! Whistle for it: long, long, short, long. (Hold W.)", false, 30);
+  if (st.s > S.TUNNEL[0] - 60 && st.s < S.TUNNEL[1] && st.reg < 0.02 && !st.blower) return tip("blow", "Regulator's shut in the tunnel: blower ON (O), or the fire comes out at us!", true, 8);
+  if (Math.abs(st.v) > S.LINE_LIMIT + 0.3) return tip("fast", "Too fast! Line limit is 25 mph. My comb is flapping.", true, 8);
+  if (st.valve) return tip("valve", "She's blowing off! All that steam, wasted. Injector on, or shut the damper (M).", false, 14);
+  if (st.black > 0.6) return tip("black", "Black smoke! That was too much coal at once. Little and often. Blower on helps it catch.", false, 14);
+  if (gl < 0.3) return tip("water2", "Water's getting low in the glass. Time for the injector (I).", false, 12);
+  if (st.bed + st.green < 2.2) return tip("thin", "The fire's going thin. Holes in the fire let cold air in. A scoop, please! (S)", false, 12);
+  if (st.P < 100) return tip("press", "Pressure's falling. A scoop of coal, and notch up (←) so she uses less steam.", false, 14);
+  if (Math.abs(st.cut) > 0.5 && st.v > 7 && st.reg > 0.2) return tip("notch", "Notch her up! At speed you don't need full gear. Short cutoff, the steam expands and works for free. (←)", false, 20);
+  if (stop && d < 420 && d > 150 && st.v > 3) return tip("near" + stop.id, stop.id === "halt" ? "Roost Halt's coming up! Puddles is waiting. Brake early: vacuum brakes take a moment to bite." : "Coop Junction ahead! Stop right at the STOP board.", false, 60);
+  if (stop && !stop._arr && Math.abs(st.v) < 0.05 && d > 14 && d < 300 && st.t > 5) return tip("short", "Bit short! Ease her up to the STOP board.", false, 10);
+}
+function handleEvents() {
+  for (const e of st.events.splice(0)) {
+    if (e.type === "blowback") { say(e.text, true, 7); sfx.whoosh(); flash = 1; }
+    else if (e.type === "rusty") say(e.text, e.text.startsWith("RUSTY"), 6);
+    else if (e.type === "arrive" && e.text === "halt") { say("Roost Halt! Puddles is hopping into the back car. Quack! Hold her still for the doors…", false, 8); puddlesBoard = st.t; }
+    else if (e.type === "ready" && e.text === "halt") { say("Right away! Puddles is in. Off we go: next stop, home!", false, 5); sfx.guard(); }
+    else if (e.type === "overshoot") say(`We overshot ${e.text}! Shut off, stop, put the reverser BACK past the middle, and set back gently.`, true, 8);
+    else if (e.type === "plug") { say(e.text, true, 99); sfx.whoosh(); finish(); }
+    else if (e.type === "done") finish();
+    else if (e.type === "say") say(e.text, true, 6);
+  }
+}
+
+// ---------- sound (made with WebAudio, only after you press the button) ----------
+const sfx = { chuff() {}, shovel() {}, whoosh() {}, guard() {}, update() {} };
+function startAudio() {
+  let ac; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  const master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+  const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const burst = (dur, f, q, vol, type = "bandpass") => {
+    const src = ac.createBufferSource(); src.buffer = noise; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(master); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  };
+  const loop = (f, type, q) => { const src = ac.createBufferSource(); src.buffer = noise; src.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(master); src.start(); return g; };
+  const hiss = loop(3500, "highpass", 0.7), roar = loop(220, "lowpass", 0.8);
+  const wg = ac.createGain(); wg.gain.value = 0; const wf = ac.createBiquadFilter(); wf.type = "lowpass"; wf.frequency.value = 2200; wf.connect(wg); wg.connect(master);
+  [554, 659, 831].forEach(f => { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; const g = ac.createGain(); g.gain.value = 0.06; o.connect(g); g.connect(wf); o.start(); });
+  const sing = ac.createOscillator(); sing.frequency.value = 1320; const sg = ac.createGain(); sg.gain.value = 0; sing.connect(sg); sg.connect(master); sing.start();
+  sfx.chuff = vol => burst(0.13, 700 + Math.random() * 300, 0.9, 0.15 + vol * 0.5);
+  sfx.shovel = () => { burst(0.18, 900, 0.6, 0.35, "lowpass"); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = 340; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g); g.connect(master); o.start(t + 0.12); o.stop(t + 0.5); };
+  sfx.whoosh = () => burst(1.4, 300, 0.4, 0.8, "lowpass");
+  sfx.guard = () => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = "square"; o.frequency.value = 2400; g.gain.setValueAtTime(0, t); [0, 0.12, 0.24].forEach(d => { g.gain.setValueAtTime(0.05, t + d); g.gain.setValueAtTime(0, t + d + 0.08); }); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4); };
+  sfx.update = () => {
+    const t = ac.currentTime;
+    hiss.gain.setTargetAtTime(st.valve ? 0.22 : st.blower ? 0.03 : 0.005, t, 0.1);
+    roar.gain.setTargetAtTime(Math.min(0.5, st.heat * 0.25 + Math.abs(st.v) * 0.012), t, 0.3);
+    wg.gain.setTargetAtTime(st.whistle && st.P > 20 ? 0.9 : 0, t, 0.03);
+    sg.gain.setTargetAtTime(st.injector ? 0.025 : 0, t, 0.1);
+    master.gain.setTargetAtTime(paused || !running ? 0 : 0.5, t, 0.1);
+  };
+}
+
+// ---------- the scene ----------
+const parts = [];   // smoke and steam puffs, in world meters
+let flash = 0, puddlesBoard = -1, rustyFly = -1;
+const wrapS = (p, s) => { let d = p - s; while (d > S.LOOP / 2) d -= S.LOOP; while (d < -S.LOOP / 2) d += S.LOOP; return s + d; };
+const groundY = s => 250 - (S.heightAt(Math.max(0, Math.min(S.LOOP, s))) - S.heightAt(Math.max(0, Math.min(S.LOOP, st.s)))) * VEX * 1.4;
+const X = s => 600 + (s - st.s) * PXM;
+const slopeAng = s => -Math.atan(S.gradeAt(Math.max(1, Math.min(S.LOOP - 1, s))) * VEX * 1.4 / PXM);
+let hour = new Date().getHours() + new Date().getMinutes() / 60;
+const night = hour < 7 || hour > 17.3, dusk = !night && (hour < 8 || hour > 16.3);
+
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function drawSky() {
+  const g = lx.createLinearGradient(0, 0, 0, H);
+  if (night) { g.addColorStop(0, "#0e1838"); g.addColorStop(1, "#2c3d63"); }
+  else if (dusk) { g.addColorStop(0, "#6d8fc4"); g.addColorStop(0.7, "#f3b47a"); g.addColorStop(1, "#f6d39a"); }
+  else { g.addColorStop(0, "#77b6e6"); g.addColorStop(1, "#d7eef7"); }
+  lx.fillStyle = g; lx.fillRect(0, 0, W, H);
+  if (night) { lx.fillStyle = "#fff"; for (let i = 0; i < 70; i++) { const x = (i * 137.5 - st.s * 0.3) % W, y = (i * 61) % 160; lx.globalAlpha = 0.4 + (i % 3) * 0.2; lx.fillRect((x + W) % W, y, 2, 2); } lx.globalAlpha = 1; }
+  // far hills (slow parallax) and the Tall Hills
+  for (const [k, col, amp, yb] of [[0.08, night ? "#26364a" : "#9cc5a6", 40, 190], [0.2, night ? "#20302a" : "#7fb57d", 28, 215]]) {
+    lx.fillStyle = col; lx.beginPath(); lx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 12) { const u = (x + st.s * PXM * k) / 140; lx.lineTo(x, yb - amp * (0.6 * Math.sin(u) + 0.4 * Math.sin(u * 2.3 + 1)) - (groundY(st.s) - 250) * k); }
+    lx.lineTo(W, H); lx.fill();
+  }
+}
+function tree(x, y, s, kind) {
+  if (kind) { lx.fillStyle = night ? "#183020" : "#2f6b3f"; lx.beginPath(); lx.moveTo(x, y - 70 * s); lx.lineTo(x - 22 * s, y); lx.lineTo(x + 22 * s, y); lx.fill(); }
+  else { lx.fillStyle = "#6b4626"; lx.fillRect(x - 3 * s, y - 30 * s, 6 * s, 30 * s); lx.fillStyle = night ? "#1f3a24" : "#4f8f45"; lx.beginPath(); lx.arc(x, y - 40 * s, 22 * s, 0, 7); lx.arc(x - 14 * s, y - 30 * s, 15 * s, 0, 7); lx.arc(x + 14 * s, y - 30 * s, 15 * s, 0, 7); lx.fill(); }
+}
+function drawGround() {
+  // mid trees
+  for (let i = Math.floor((st.s - 60) / 23); i < (st.s + 60) / 23; i++) {
+    const s = i * 23 + ((i * 7919) % 11), x = X(s);
+    const inHill = s > S.LOOP * 0.4 && s < S.LOOP * 0.6;
+    if (((i * 31) % 5) < 2 || inHill) continue;
+    tree(x, groundY(s) - 26, 0.8 + ((i * 13) % 5) * 0.08, (i % 3) === 0);
+  }
+  // grass and the bank
+  lx.fillStyle = night ? "#2b4a2c" : "#7cbf5a"; lx.beginPath(); lx.moveTo(-10, H);
+  for (let x = -10; x <= W + 10; x += 10) lx.lineTo(x, groundY(st.s + (x - 600) / PXM) + 6);
+  lx.lineTo(W + 10, H); lx.fill();
+  lx.fillStyle = night ? "#3a3530" : "#9a8a76"; lx.beginPath();
+  for (let x = -10; x <= W + 10; x += 10) lx.lineTo(x, groundY(st.s + (x - 600) / PXM) + 2);
+  for (let x = W + 10; x >= -10; x -= 10) lx.lineTo(x, groundY(st.s + (x - 600) / PXM) + 14);
+  lx.fill();
+  // sleepers and rails
+  lx.fillStyle = "#5a3d25";
+  for (let s = Math.floor((st.s - 50) / 0.9) * 0.9; s < st.s + 30; s += 0.9) { const x = X(s); lx.fillRect(x - 4, groundY(s) - 1, 8, 6); }
+  lx.strokeStyle = "#555b60"; lx.lineWidth = 3; lx.beginPath();
+  for (let x = -10; x <= W + 10; x += 8) lx.lineTo(x, groundY(st.s + (x - 600) / PXM) - 1);
+  lx.stroke();
+  // a little fence and flowers in front, between me and you
+  const fy = s => groundY(s) + 64;
+  lx.strokeStyle = night ? "#5a4a3a" : "#a07a52"; lx.lineWidth = 4;
+  lx.beginPath(); for (let x = -10; x <= W + 10; x += 10) lx.lineTo(x, fy(st.s + (x - 600) / PXM) - 22); lx.stroke();
+  for (let s = Math.floor((st.s - 50) / 3.5) * 3.5; s < st.s + 30; s += 3.5) {
+    const x = X(s), y = fy(s); lx.fillStyle = night ? "#5a4a3a" : "#a07a52"; lx.fillRect(x - 3, y - 32, 6, 34);
+    const k = Math.round(s / 3.5);
+    if (k % 3 === 0) { lx.fillStyle = ["#f4d03f", "#e74c3c", "#f5f0e6", "#c39bd3"][((k % 4) + 4) % 4]; for (let j = 0; j < 3; j++) { lx.beginPath(); lx.arc(x + 12 + j * 7, y + 8 - (j % 2) * 5, 3.5, 0, 7); lx.fill(); } }
+  }
+}
+function post(s, label, up, level) {
+  const x = X(s), y = groundY(s) + 4;
+  if (x < -40 || x > W + 40) return;
+  lx.fillStyle = "#fff"; lx.strokeStyle = "#222"; lx.lineWidth = 1.5;
+  lx.fillRect(x - 2, y - 34, 4, 34);
+  lx.save(); lx.translate(x, y - 32); lx.rotate(level ? 0 : up ? -0.3 : 0.3); rr(lx, -20, -6, 40, 12, 3); lx.fill(); lx.stroke(); lx.restore();
+  lx.fillStyle = "#222"; lx.font = "800 10px Nunito"; lx.textAlign = "center"; lx.fillText(label, x, y - 44);
+}
+function stopBoard(s) {
+  const x = X(s), y = groundY(s) + 4; if (x < -40 || x > W + 40) return;
+  lx.fillStyle = "#333"; lx.fillRect(x - 2, y - 46, 4, 46);
+  lx.fillStyle = "#c0392b"; rr(lx, x - 17, y - 66, 34, 22, 4); lx.fill(); lx.fillStyle = "#fff"; lx.font = "800 12px Nunito"; lx.textAlign = "center"; lx.fillText("STOP", x, y - 51);
+}
+function platform(s0, s1, h = 10) {
+  const x0 = X(s0), x1 = X(s1); if (x1 < -20 || x0 > W + 20) return;
+  lx.fillStyle = "#b9a98d"; lx.beginPath(); lx.moveTo(x0, groundY(s0) - 2); lx.lineTo(x1, groundY(s1) - 2); lx.lineTo(x1, groundY(s1) - 2 - h); lx.lineTo(x0, groundY(s0) - 2 - h); lx.fill();
+  lx.fillStyle = "#efe7d2"; lx.fillRect(x0, Math.min(groundY(s0), groundY(s1)) - 2 - h, x1 - x0, 3);
+}
+function sign(x, y, text, w = 130) {
+  lx.fillStyle = "#efe6cf"; lx.fillRect(x - w / 2 + 6, y, 4, 40); lx.fillRect(x + w / 2 - 10, y, 4, 40);
+  lx.fillStyle = "#2a6b4d"; rr(lx, x - w / 2 - 3, y - 25, w + 6, 28, 5); lx.fill();
+  lx.fillStyle = "#f6efdc"; rr(lx, x - w / 2, y - 22, w, 22, 4); lx.fill();
+  lx.fillStyle = "#2a6b4d"; lx.font = "800 13px Nunito"; lx.textAlign = "center"; lx.fillText(text, x, y - 6);
+}
+function duck(x, y, flip = 1) {
+  lx.save(); lx.translate(x, y); lx.scale(flip, 1);
+  lx.fillStyle = "#8a6a4a"; lx.beginPath(); lx.ellipse(0, -9, 12, 8, 0, 0, 7); lx.fill();
+  lx.fillStyle = "#2e7d4f"; lx.beginPath(); lx.arc(9, -19, 6, 0, 7); lx.fill();
+  lx.fillStyle = "#f0a830"; lx.fillRect(14, -19, 7, 3);
+  lx.fillStyle = "#fff"; lx.fillRect(4, -15, 9, 2);
+  lx.restore();
+}
+function turkey(x, y, strut, t) {
+  lx.save(); lx.translate(x, y);
+  if (strut) { lx.fillStyle = "#5a3a22"; lx.beginPath(); lx.arc(-6, -18, 20, Math.PI, 0); lx.fill(); lx.strokeStyle = "#d9b98a"; lx.lineWidth = 2; lx.beginPath(); lx.arc(-6, -18, 19, Math.PI, 0); lx.stroke(); }
+  lx.fillStyle = "#3a2a1e"; lx.beginPath(); lx.ellipse(0, -12, 13, 10, 0, 0, 7); lx.fill();
+  lx.fillStyle = "#8aa6d6"; lx.beginPath(); lx.arc(10, -24 + Math.sin(t * 6) * 1.5, 5, 0, 7); lx.fill();
+  lx.fillStyle = "#d33"; lx.fillRect(12, -22, 3, 8);
+  lx.strokeStyle = "#c8962c"; lx.lineWidth = 2; lx.beginPath(); lx.moveTo(-3, -2); lx.lineTo(-3, 4); lx.moveTo(4, -2); lx.lineTo(4, 4); lx.stroke();
+  lx.restore();
+}
+function drawPlaces(t) {
+  const sAt = f => wrapS(f * S.LOOP, st.s);
+  // Coop Junction (around s = 0 and s = LOOP)
+  for (const base of [0, S.LOOP]) {
+    const b = wrapS(base, st.s); if (Math.abs(b - st.s) > 140) continue;
+    platform(b - 48, b + 6);
+    const x = X(b - 26), y = groundY(b - 26) - 12;
+    lx.fillStyle = "#e4cfa9"; lx.fillRect(x - 50, y - 50, 100, 50); lx.fillStyle = "#b5473a"; lx.beginPath(); lx.moveTo(x - 62, y - 48); lx.lineTo(x + 62, y - 48); lx.lineTo(x + 50, y - 70); lx.lineTo(x - 50, y - 70); lx.fill();
+    lx.fillStyle = "#6b4a2a"; lx.fillRect(x - 12, y - 32, 24, 32); lx.fillStyle = night ? "#ffd27a" : "#9bc3d6"; lx.fillRect(x - 40, y - 36, 18, 14); lx.fillRect(x + 22, y - 36, 18, 14);
+    lx.fillStyle = "#111"; lx.beginPath(); lx.arc(x, y - 58, 8, 0, 7); lx.fill(); lx.fillStyle = "#f6efdc"; lx.beginPath(); lx.arc(x, y - 58, 6.5, 0, 7); lx.fill();
+    const d = new Date(); lx.strokeStyle = "#111"; lx.lineWidth = 1.5; lx.beginPath(); lx.moveTo(x, y - 58); lx.lineTo(x + 4 * Math.sin(d.getHours() / 6 * Math.PI), y - 58 - 4 * Math.cos(d.getHours() / 6 * Math.PI)); lx.moveTo(x, y - 58); lx.lineTo(x + 6 * Math.sin(d.getMinutes() / 30 * Math.PI), y - 58 - 6 * Math.cos(d.getMinutes() / 30 * Math.PI)); lx.stroke();
+    sign(X(b - 6), groundY(b - 6) - 50, "COOP JUNCTION");
+    // water tower behind the platform end
+    const wx = X(b - 56), wy = groundY(b - 56);
+    lx.fillStyle = "#5a3d25"; for (const dx of [-18, 18]) lx.fillRect(wx + dx - 2, wy - 70, 4, 70);
+    lx.fillStyle = "#8a6648"; rr(lx, wx - 26, wy - 108, 52, 40, 4); lx.fill(); lx.fillStyle = "#333"; lx.fillRect(wx - 26, wy - 96, 52, 3); lx.fillRect(wx - 26, wy - 80, 52, 3);
+    lx.fillStyle = "#6b3a2a"; lx.beginPath(); lx.moveTo(wx - 30, wy - 108); lx.lineTo(wx, wy - 126); lx.lineTo(wx + 30, wy - 108); lx.fill();
+    stopBoard(b);
+  }
+  // Montauciel II on the balloon field
+  { const s = sAt(0.085), x = X(s), y = groundY(s) - 40; if (x > -80 && x < W + 80) {
+    lx.fillStyle = "#c8362c"; lx.beginPath(); lx.ellipse(x, y - 60, 32, 38, 0, 0, 7); lx.fill(); lx.fillStyle = "#f2e6c9"; lx.fillRect(x - 32, y - 66, 64, 9);
+    lx.fillStyle = "#7a5230"; lx.fillRect(x - 8, y - 14, 16, 12); lx.strokeStyle = "#555"; lx.lineWidth = 1; lx.beginPath(); lx.moveTo(x - 14, y - 26); lx.lineTo(x - 8, y - 14); lx.moveTo(x + 14, y - 26); lx.lineTo(x + 8, y - 14); lx.stroke(); } }
+  // OJ Mill, sails turning
+  { const s = sAt(0.345), x = X(s), y = groundY(s) - 14; if (x > -120 && x < W + 120) {
+    lx.fillStyle = "#efe9de"; lx.beginPath(); lx.moveTo(x - 24, y); lx.lineTo(x - 16, y - 100); lx.lineTo(x + 16, y - 100); lx.lineTo(x + 24, y); lx.fill();
+    lx.fillStyle = "#5c4636"; lx.beginPath(); lx.ellipse(x, y - 102, 20, 13, 0, Math.PI, 0); lx.fill(); lx.fillStyle = "#6b4a2a"; lx.fillRect(x - 6, y - 22, 12, 22);
+    lx.save(); lx.translate(x + 2, y - 104); lx.rotate(t * 0.8);
+    for (let k = 0; k < 4; k++) { lx.rotate(Math.PI / 2); lx.fillStyle = "#6b4a2a"; lx.fillRect(-2, 0, 4, 64); lx.fillStyle = "#f4ecd8"; lx.fillRect(2, 12, 12, 50); }
+    lx.restore(); lx.fillStyle = "#333"; lx.beginPath(); lx.arc(x + 2, y - 104, 4, 0, 7); lx.fill(); } }
+  // gradient posts
+  S.gradients.forEach(g => post(wrapS(g.s + 8, st.s), g.label, g.up, g.level));
+  // the Roost: a giant bare white oak, with cousins under it
+  { const s = sAt(0.66), x = X(s), y = groundY(s) - 20; if (x > -160 && x < W + 160) {
+    lx.strokeStyle = night ? "#9a948a" : "#d9d2c4"; lx.lineCap = "round";
+    const br = (x0, y0, a, len, w, d) => { if (d > 5) return; const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len; lx.lineWidth = w; lx.beginPath(); lx.moveTo(x0, y0); lx.lineTo(x1, y1); lx.stroke(); br(x1, y1, a - 0.45, len * 0.72, w * 0.66, d + 1); br(x1, y1, a + 0.4, len * 0.7, w * 0.66, d + 1); };
+    br(x, y, -Math.PI / 2, 60, 12, 0); lx.lineCap = "butt";
+    if (!night) for (let k = 0; k < 3; k++) turkey(x - 50 + k * 34, groundY(s) - 22, false, t + k);
+    lx.fillStyle = "#3a2a1e"; if (night) for (let k = 0; k < 4; k++) { lx.beginPath(); lx.ellipse(x - 40 + k * 26, y - 92 + (k % 2) * 16, 7, 5, 0, 0, 7); lx.fill(); } } }
+  // Rusty on the line!
+  if (st.rustyHere) {
+    const s = S.RUSTY_AT, x = X(s), y = groundY(s) - 1;
+    if (!st.rustyGone) turkey(x, y, true, t);
+    else { if (rustyFly < 0) rustyFly = t; const k = t - rustyFly; if (k < 3) { lx.save(); lx.globalAlpha = Math.max(0, 1 - k / 3); turkey(x + k * 60, y - k * 50, false, t * 3); lx.restore(); } }
+  }
+  // Roost Halt: plank platform, nameboard, request stop sign, signal, and Puddles waiting
+  { const hs = st.stops[0].s, s = wrapS(hs, st.s); if (Math.abs(s - st.s) < 140) {
+    platform(s - 46, s + 4, 8);
+    sign(X(s - 14), groundY(s - 14) - 44, "ROOST HALT", 110);
+    const rx = X(s - 30), ry = groundY(s - 30) - 10;
+    lx.fillStyle = "#efe6cf"; lx.fillRect(rx - 2, ry - 40, 4, 40); lx.fillStyle = "#c0392b"; lx.beginPath(); lx.arc(rx, ry - 46, 12, 0, 7); lx.fill(); lx.fillStyle = "#fff"; lx.font = "800 6.5px Nunito"; lx.textAlign = "center"; lx.fillText("REQUEST", rx, ry - 47); lx.fillText("STOP", rx, ry - 40);
+    // signal before the halt: arm drops when we're coming
+    const sx = X(s - 120), sy = groundY(s - 120);
+    if (sx > -40 && sx < W + 40) { lx.fillStyle = "#f2f2ee"; lx.fillRect(sx - 2, sy - 90, 4, 90); lx.save(); lx.translate(sx - 2, sy - 80); lx.rotate(st.s > s - 700 && st.s < s ? 0.6 : 0); lx.fillStyle = "#c0392b"; lx.fillRect(-34, -4, 34, 8); lx.fillStyle = "#fff"; lx.fillRect(-28, -4, 5, 8); lx.restore(); }
+    if (puddlesBoard < 0) duck(X(s - 39), groundY(s - 39) - 10 + (Math.sin(t * 3) > 0.9 ? -3 : 0));
+    stopBoard(s);
+  } }
+  // OJ Tower in the background with its beacon
+  { const s = sAt(0.78), x = X(s) * 1, y = groundY(s) - 30; if (x > -60 && x < W + 60) {
+    lx.fillStyle = "#c9c2b4"; lx.fillRect(x - 10, y - 110, 20, 110); lx.fillStyle = "#6fa6c4"; lx.fillRect(x - 18, y - 132, 36, 22); lx.fillStyle = "#b5473a"; lx.fillRect(x - 21, y - 138, 42, 7);
+    lx.fillStyle = Math.sin(t * 3) > 0 ? "#7cff8a" : "#fff27a"; lx.beginPath(); lx.arc(x, y - 143, 4, 0, 7); lx.fill(); } }
+}
+function drawHill() {
+  const a = S.LOOP * 0.40, b = S.LOOP * 0.60;
+  if (X(b) < -50 || X(a) > W + 50) return;
+  const hillTop = s => { const f = (s - a) / (b - a); return groundY(s) - Math.sin(Math.PI * Math.max(0, Math.min(1, f))) ** 0.7 * 170; };
+  const [t0, t1] = S.TUNNEL;
+  // the hill, covering the line between the two portals
+  lx.fillStyle = night ? "#29452b" : "#6fb556"; lx.beginPath();
+  lx.moveTo(X(a), groundY(a) + 14);
+  for (let s = a; s <= b; s += 3) lx.lineTo(X(s), hillTop(s));
+  for (let s = b; s >= a; s -= 6) lx.lineTo(X(s), groundY(s) + 14);
+  lx.closePath(); lx.fill();
+  // stone portals, with the dark mouth of the tunnel
+  for (const ps of [t0, t1]) { const x = X(ps), y = groundY(ps);
+    lx.fillStyle = "#9a948a"; rr(lx, x - 30, y - 78, 60, 80, 6); lx.fill();
+    lx.fillStyle = "#1a1612"; lx.beginPath(); lx.moveTo(x - 20, y + 2); lx.lineTo(x - 20, y - 44); lx.arc(x, y - 44, 20, Math.PI, 0); lx.lineTo(x + 20, y + 2); lx.fill(); }
+  // pines on top
+  for (let s = a + 40; s < b - 40; s += 37) tree(X(s), hillTop(s) + 8, 0.9, 1);
+}
+const engS = () => st.s - 3.5;
+const inTunnel = () => engS() > S.TUNNEL[0] && engS() < S.TUNNEL[1];
+// Biscuit and her two cars
+function vehicle(s, fn) {
+  const x = X(s), y = groundY(s), a = slopeAng(s);
+  lx.save(); lx.translate(x, y - 2); lx.rotate(a); fn(); lx.restore();
+}
+function wheel(x, y, r, ang) {
+  lx.fillStyle = "#222"; lx.beginPath(); lx.arc(x, y, r, 0, 7); lx.fill(); lx.fillStyle = "#b5352b"; lx.beginPath(); lx.arc(x, y, r - 3, 0, 7); lx.fill();
+  lx.strokeStyle = "#222"; lx.lineWidth = 2; for (let k = 0; k < 8; k++) { const q = ang + k * Math.PI / 4; lx.beginPath(); lx.moveTo(x, y); lx.lineTo(x + Math.cos(q) * (r - 3), y + Math.sin(q) * (r - 3)); lx.stroke(); }
+  lx.fillStyle = "#d8b048"; lx.beginPath(); lx.arc(x, y, 3, 0, 7); lx.fill();
+}
+function drawTrain(t) {
+  const ang = st.wheelAng;
+  // cars (behind the engine)
+  [[st.s - 13.5, 1], [st.s - 21.5, 2]].forEach(([s, n]) => vehicle(s, () => {
+    lx.fillStyle = "#2a6b4d"; rr(lx, -46, -34, 92, 22, 5); lx.fill(); lx.fillStyle = "#e9dcbc"; lx.fillRect(-46, -30, 92, 3);
+    lx.fillStyle = "#333"; lx.fillRect(-48, -14, 96, 5);
+    for (const dx of [-40, 40]) lx.fillRect(dx - 1.5, -70, 3, 38);
+    for (let k = 0; k < 6; k++) { lx.fillStyle = k % 2 ? "#f2ecdc" : "#c0392b"; lx.fillRect(-48 + k * 16, -76, 16, 8); }
+    wheel(-28, -6, 8, ang * 1.6); wheel(28, -6, 8, ang * 1.6);
+    if (n === 2 && puddlesBoard > 0) duck(6, -32, 1);
+    if (n === 1) { // passengers: a sleepy scarecrow? no: a stack of mail sacks and a jar of Odoughssey
+      lx.fillStyle = "#cdb995"; lx.beginPath(); lx.ellipse(-18, -36, 12, 9, 0, 0, 7); lx.fill(); lx.fillStyle = "#e8e0cc"; lx.fillRect(14, -48, 12, 14); lx.fillStyle = "#c9b58e"; lx.fillRect(14, -42, 12, 8);
+    }
+  }));
+  // Biscuit
+  vehicle(st.s - 3.5, () => {
+    const bob = Math.sin(ang * 2) * (Math.abs(st.v) > 0.3 ? 0.8 : 0);
+    lx.translate(0, bob);
+    lx.fillStyle = "#222"; lx.fillRect(-52, -18, 104, 8);                    // frame
+    lx.fillStyle = "#b5352b"; lx.fillRect(48, -20, 8, 10); lx.fillRect(-56, -20, 8, 10); // buffer beams
+    lx.fillStyle = "#333"; for (const dx of [58, -58]) { lx.fillRect(dx - 3, -18, 6, 4); }
+    lx.fillStyle = "#2f7a54"; rr(lx, -10, -50, 58, 32, 10); lx.fill();       // boiler + tanks
+    lx.fillStyle = "#256445"; rr(lx, -6, -44, 48, 26, 4); lx.fill();          // side tank
+    lx.fillStyle = "#d8b048"; lx.fillRect(-6, -45, 48, 2.5); lx.fillRect(-6, -21, 48, 2.5);
+    lx.fillStyle = "#f2ecdc"; lx.font = "800 10px Nunito"; lx.textAlign = "center"; lx.fillText("BISCUIT", 18, -28);
+    lx.fillStyle = "#222"; lx.fillRect(36, -70, 10, 22); lx.fillRect(33, -72, 16, 4);  // chimney
+    lx.fillStyle = "#d8b048"; rr(lx, 14, -60, 12, 12, 6); lx.fill();          // brass dome
+    lx.fillStyle = "#d8b048"; lx.fillRect(2, -58, 4, 8);                      // safety valves
+    // headlamp
+    lx.fillStyle = "#222"; lx.fillRect(48, -36, 6, 8); lx.fillStyle = (night || st.s > S.TUNNEL[0] - 30 && st.s < S.TUNNEL[1] + 10) ? "#fff2a8" : "#ddd"; lx.fillRect(52, -35, 3, 6);
+    // cab
+    lx.fillStyle = "#2f7a54"; rr(lx, -50, -74, 40, 56, 5); lx.fill();
+    lx.fillStyle = "#1e3a2a"; rr(lx, -44, -66, 28, 22, 6); lx.fill();
+    lx.fillStyle = "#222"; rr(lx, -54, -80, 48, 8, 4); lx.fill();
+    // Odyssey Jr. in the cab window (with his fireman cap)
+    lx.fillStyle = "#fff"; lx.beginPath(); lx.arc(-28, -52, 9, 0, 7); lx.fill();
+    lx.fillStyle = "#e0453a"; lx.beginPath(); lx.arc(-29, -62, 3, 0, 7); lx.arc(-25, -63, 3, 0, 7); lx.fill();
+    lx.fillStyle = "#1c1c1c"; lx.fillRect(-37, -62, 18, 5); lx.fillRect(-21, -59, 7, 2);
+    lx.fillStyle = "#f0a830"; lx.beginPath(); lx.moveTo(-20, -52); lx.lineTo(-14, -50); lx.lineTo(-20, -48); lx.fill();
+    lx.fillStyle = "#111"; lx.beginPath(); lx.arc(-23, -54, 1.5, 0, 7); lx.fill();
+    // firebox glow under the cab when the door's open (when I've just fired)
+    if (shovelCool > 0) { lx.fillStyle = "rgba(255,150,40,.6)"; lx.fillRect(-48, -22, 34, 4); }
+    // wheels and coupling rod
+    wheel(-28, -9, 13, ang); wheel(22, -9, 13, ang);
+    const ox = Math.cos(ang) * 7, oy = Math.sin(ang) * 7;
+    lx.strokeStyle = "#9aa0a6"; lx.lineWidth = 4; lx.beginPath(); lx.moveTo(-28 + ox, -9 + oy); lx.lineTo(22 + ox, -9 + oy); lx.stroke();
+    lx.lineWidth = 3; lx.beginPath(); lx.moveTo(22 + ox, -9 + oy); lx.lineTo(50, -14); lx.stroke();       // connecting rod to the cylinder
+    lx.fillStyle = "#333"; rr(lx, 42, -22, 16, 12, 3); lx.fill();
+    if (st.sand) { lx.fillStyle = "#d9c08a"; for (let k = 0; k < 6; k++) lx.fillRect(28 + Math.random() * 6, -2 + Math.random() * 3, 2, 2); }
+  });
+}
+function chimneyPos() { const s = st.s - 3.5 + 41 / PXM; return { s, y: groundY(st.s - 3.5) - 76 }; }
+function addPuffs(dt, t) {
+  const c = chimneyPos();
+  for (let k = 0; k < (st.newChuffs || 0); k++) parts.push({ s: c.s, y: c.y, vs: st.v * 0.2, vy: -40 - st.reg * 30, r: 6, life: 2.6, max: 2.6, dark: st.black, steam: false });
+  if (Math.random() < dt * (2 + st.heat * 2)) parts.push({ s: c.s, y: c.y, vs: st.v * 0.6, vy: -22, r: 5, life: 2, max: 2, dark: st.black * 0.8, steam: false });
+  if (st.valve) parts.push({ s: st.s - 3.5 + 4 / PXM - 0.3, y: groundY(st.s - 3.5) - 62, vs: st.v * 0.8, vy: -90, r: 3, life: 0.7, max: 0.7, steam: true });
+  if (st.whistle && st.P > 20) parts.push({ s: st.s - 3.5 - 10 / PXM, y: groundY(st.s - 3.5) - 84, vs: st.v * 0.8, vy: -60, r: 3, life: 0.6, max: 0.6, steam: true });
+  if (st.injector && Math.random() < dt * 6) parts.push({ s: st.s - 6.5, y: groundY(st.s) - 8, vs: st.v, vy: 30, r: 2, life: 0.4, max: 0.4, steam: true });
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } p.s += p.vs * dt; p.vs *= 0.98; p.y += p.vy * dt; p.vy *= 0.97; p.r += dt * (p.steam ? 14 : 12); }
+  if (parts.length > 400) parts.splice(0, parts.length - 400);
+}
+function drawPuffs() {
+  for (const p of parts) {
+    const a = Math.max(0, p.life / p.max), x = X(p.s);
+    if (p.steam) lx.fillStyle = `rgba(255,255,255,${a * 0.7})`;
+    else { const g = Math.round(200 - p.dark * 170); lx.fillStyle = `rgba(${g},${g},${g + 6},${a * 0.6})`; }
+    lx.beginPath(); lx.arc(x, p.y, p.r, 0, 7); lx.fill();
+  }
+}
+function drawTunnelDark() {
+  const [t0, t1] = S.TUNNEL, eng = st.s - 3.5;
+  const inside = Math.max(0, Math.min(1, (eng - t0) / 8, (t1 - eng) / 8));
+  if (inside <= 0) return;
+  lx.fillStyle = `rgba(10,8,6,${0.8 * inside})`; lx.fillRect(0, 0, W, H);
+  const hx = X(st.s), hy = groundY(st.s) - 34, g = lx.createRadialGradient(hx + 40, hy, 4, hx + 60, hy, 160);
+  g.addColorStop(0, `rgba(255,240,180,${0.5 * inside})`); g.addColorStop(1, "rgba(255,240,180,0)"); lx.fillStyle = g; lx.fillRect(hx - 40, hy - 160, 360, 320);
+  if (st.heat > 0) { lx.fillStyle = `rgba(255,130,30,${0.25 * inside})`; lx.fillRect(X(st.s - 7) - 20, hy - 30, 40, 40); }
+}
+function hud() {
+  const mph = Math.abs(st.v) * 2.237, stop = st.stops[st.stopIdx];
+  lx.fillStyle = "rgba(251,244,228,.92)"; rr(lx, 10, 10, 250, 54, 12); lx.fill(); lx.strokeStyle = "#2a1f17"; lx.lineWidth = 2; lx.stroke();
+  lx.fillStyle = "#2a1f17"; lx.textAlign = "left"; lx.font = "800 15px Nunito";
+  lx.fillText(`⏱ ${mmss(st.t)}   ${mph.toFixed(0)} mph${st.cut < -0.05 ? " (backing)" : ""}`, 22, 32);
+  lx.font = "700 13px Nunito";
+  if (stop) { const d = stop.s - st.s; lx.fillText(`${stop.name}: ${d > 0 ? Math.round(d) + " m" : Math.round(-d) + " m PAST"} · due ${mmss(stop.booked)}`, 22, 52); }
+  const g = S.gradeAt(st.s);
+  lx.fillStyle = "rgba(251,244,228,.92)"; rr(lx, W - 130, 10, 120, 30, 10); lx.fill(); lx.stroke(); lx.fillStyle = "#2a1f17"; lx.textAlign = "center"; lx.font = "800 13px Nunito";
+  lx.fillText(Math.abs(g) < 1e-4 ? "level" : `${g > 0 ? "↗ up" : "↘ down"} 1 in ${Math.round(1 / Math.abs(g))}`, W - 70, 30);
+  if (flash > 0) { lx.fillStyle = `rgba(255,120,20,${flash * 0.5})`; lx.fillRect(0, 0, W, H); }
+}
+const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+
+// ---------- the backhead (my side of the cab) ----------
+function dial(x, y, r, val, max, red, label, unit, ticks) {
+  cx.fillStyle = "#b08a3c"; cx.beginPath(); cx.arc(x, y, r + 7, 0, 7); cx.fill();
+  cx.fillStyle = "#f5eedd"; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill();
+  const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25, ang = v => A0 + (A1 - A0) * Math.min(1, Math.max(0, v / max));
+  cx.strokeStyle = "#c0392b"; cx.lineWidth = 6; cx.beginPath(); cx.arc(x, y, r - 8, ang(red), A1); cx.stroke();
+  cx.strokeStyle = "#2a1f17"; cx.fillStyle = "#2a1f17"; cx.font = "800 11px Nunito"; cx.textAlign = "center";
+  for (let v = 0; v <= max; v += ticks) { const a = ang(v); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4)); cx.lineTo(x + Math.cos(a) * (r - 14), y + Math.sin(a) * (r - 14)); cx.stroke(); cx.fillText(v, x + Math.cos(a) * (r - 26), y + Math.sin(a) * (r - 26) + 4); }
+  cx.font = "800 12px Nunito"; cx.fillText(label, x, y + r * 0.42); cx.font = "700 10px Nunito"; cx.fillText(unit, x, y + r * 0.42 + 13);
+  const a = ang(val); cx.strokeStyle = "#111"; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * (r - 10), y + Math.sin(a) * (r - 10)); cx.stroke();
+  cx.fillStyle = "#b08a3c"; cx.beginPath(); cx.arc(x, y, 6, 0, 7); cx.fill();
+}
+function lamp(x, y, on, text, col = "#ffcf4a") {
+  cx.fillStyle = on ? col : "#3a3a33"; cx.beginPath(); cx.arc(x, y, 7, 0, 7); cx.fill();
+  cx.fillStyle = on ? "#f5eedd" : "#8a8a7a"; cx.font = "800 11px Nunito"; cx.textAlign = "left"; cx.fillText(text, x + 12, y + 4);
+}
+function drawCab(t) {
+  const Wc = cab.width, Hc = cab.height;
+  const g = cx.createLinearGradient(0, 0, 0, Hc); g.addColorStop(0, "#2b332b"); g.addColorStop(1, "#151a15"); cx.fillStyle = g; cx.fillRect(0, 0, Wc, Hc);
+  // the boiler backhead plate with rivets
+  cx.fillStyle = "#232823"; cx.beginPath(); cx.ellipse(470, 250, 440, 230, 0, Math.PI, 0); cx.fill();
+  cx.fillStyle = "#4a5048"; for (let a = 0.1; a < Math.PI - 0.05; a += 0.08) { cx.beginPath(); cx.arc(470 - Math.cos(a) * 425, 250 - Math.sin(a) * 216, 2, 0, 7); cx.fill(); }
+  dial(118, 118, 84, st.P, 200, 150, "BOILER", "psi", 25);
+  // water gauge glass
+  const gx = 248, gt = 34, gb = 214, gl = S.glassLevel(st), lvl = Math.max(-0.35, Math.min(1.15, gl));
+  cx.fillStyle = "#b08a3c"; cx.fillRect(gx - 16, gt - 14, 32, 10); cx.fillRect(gx - 16, gb + 4, 32, 10);
+  cx.fillStyle = "#cfe3ea"; cx.fillRect(gx - 9, gt - 4, 18, gb - gt + 8);
+  const yOf = v => gb - v * (gb - gt);
+  if (lvl > 0) { cx.fillStyle = "#3d8fd6"; const y = Math.max(gt, yOf(lvl)); cx.fillRect(gx - 9, y, 18, gb - y + 4); cx.fillStyle = "#ffffff99"; cx.fillRect(gx - 9, y, 18, 2); }
+  cx.fillStyle = "#ffffff55"; cx.fillRect(gx - 6, gt, 3, gb - gt);
+  cx.strokeStyle = "#e74c3c"; cx.lineWidth = 2; cx.setLineDash([4, 3]); cx.beginPath(); cx.moveTo(gx - 22, gb + 22); cx.lineTo(gx + 22, gb + 22); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = "#f5eedd"; cx.font = "800 11px Nunito"; cx.textAlign = "center"; cx.fillText("WATER", gx, gt - 20); cx.fillStyle = "#ff8a7a"; cx.fillText("PLUG", gx, gb + 36);
+  if (gl < 0) { cx.fillStyle = Math.sin(t * 12) > 0 ? "#ff5a4a" : "#7a2a22"; cx.fillText("OUT OF SIGHT!", gx, gb + 48); }
+  // the firebox door (open a crack, so I can see the fire)
+  const fx = 340, fy = 92, fw = 170, fh = 118;
+  cx.fillStyle = "#121212"; rr(cx, fx - 8, fy - 8, fw + 16, fh + 16, 14); cx.fill();
+  const heat = Math.min(1, st.heat / 1.3);
+  const fg = cx.createRadialGradient(fx + fw / 2, fy + fh, 10, fx + fw / 2, fy + fh / 2, fw * 0.8);
+  fg.addColorStop(0, `rgb(255,${Math.round(150 + heat * 100)},${Math.round(40 + heat * 160)})`); fg.addColorStop(0.5, `rgb(${Math.round(160 + heat * 90)},${Math.round(50 + heat * 70)},10)`); fg.addColorStop(1, "#1a0a04");
+  cx.fillStyle = fg; rr(cx, fx, fy, fw, fh, 10); cx.fill();
+  // the fire bed and fresh coal
+  const bedH = Math.min(fh - 10, st.bed * 9);
+  cx.fillStyle = `rgba(255,${Math.round(120 + heat * 100)},40,.9)`;
+  cx.beginPath(); cx.moveTo(fx, fy + fh); for (let x = 0; x <= fw; x += 10) cx.lineTo(fx + x, fy + fh - bedH - Math.sin(x * 0.3 + t * 4) * 3 - (st.bed < 1.6 && (x / 10) % 3 === 0 ? -bedH * 0.8 : 0)); cx.lineTo(fx + fw, fy + fh); cx.fill();
+  cx.fillStyle = "#1c1c1c"; for (let k = 0; k < Math.min(40, st.green * 6); k++) { const x = fx + 10 + ((k * 37) % (fw - 20)), y = fy + fh - bedH - 4 - ((k * 13) % 10); cx.beginPath(); cx.arc(x, y, 4, 0, 7); cx.fill(); }
+  // flames
+  for (let k = 0; k < 7; k++) { const x = fx + 14 + k * 24, h = (10 + heat * 30) * (0.6 + 0.4 * Math.sin(t * 9 + k * 2)); cx.fillStyle = `rgba(255,${200 + k * 5},90,${0.35 + heat * 0.4})`; cx.beginPath(); cx.moveTo(x - 8, fy + fh - bedH); cx.quadraticCurveTo(x, fy + fh - bedH - h * 2, x + 8, fy + fh - bedH); cx.fill(); }
+  cx.fillStyle = "#2a2a2a"; rr(cx, fx - 10, fy - 30, fw + 20, 24, 6); cx.fill(); cx.fillStyle = "#c99a3a"; cx.font = "800 12px Nunito"; cx.textAlign = "center"; cx.fillText(`FIRE · ${st.black > 0.6 ? "BLACK SMOKE" : st.bed + st.green < 2.2 ? "GOING THIN" : st.bed > 8 ? "TOO THICK" : "good and bright"}`, fx + fw / 2, fy - 14);
+  dial(632, 118, 76, Math.abs(st.v) * 2.237, 35, 25, "SPEED", "mph", 5);
+  // lamps
+  lamp(726, 30, st.injector, "INJECTOR", "#6ad0ff"); lamp(726, 52, st.blower, "BLOWER"); lamp(726, 74, st.valve, "SAFETY VALVES", "#ffffff");
+  lamp(726, 96, st.slipping, "SLIP!", "#ff5a4a"); lamp(726, 118, st.prime, "PRIMING", "#ff5a4a"); lamp(726, 140, st.drag > 0.05, "BRAKES DRAGGING", "#ff5a4a");
+  // vacuum brake gauge as a small bar
+  cx.fillStyle = "#f5eedd"; cx.font = "800 11px Nunito"; cx.textAlign = "left"; cx.fillText("BRAKES", 726, 172);
+  cx.fillStyle = "#3a3a33"; cx.fillRect(726, 178, 100, 10); cx.fillStyle = "#e74c3c"; cx.fillRect(726, 178, 100 * st.brakeOn, 10);
+  cx.fillText(`COAL USED: ${st.stats.scoops}`, 726, 210);
+  // the map of OJ Rail, with Biscuit's dot
+  const mx = 900, my = 112, sc = 1.55;
+  cx.strokeStyle = "#8a8a7a"; cx.lineWidth = 3; cx.beginPath();
+  for (let k = 0; k <= 80; k++) { const p = trackAt(k / 80 * LENGTH); cx.lineTo(mx + p.x * sc, my + p.z * sc); } cx.stroke();
+  const [t0, t1] = S.TUNNEL; cx.strokeStyle = "#5a5a50"; cx.lineWidth = 6; cx.beginPath();
+  for (let s = t0; s <= t1; s += 10) { const p = trackAt(s / S.LOOP * LENGTH); cx.lineTo(mx + p.x * sc, my + p.z * sc); } cx.stroke();
+  const dot = (s, col, r) => { const p = trackAt(((s % S.LOOP) + S.LOOP) % S.LOOP / S.LOOP * LENGTH); cx.fillStyle = col; cx.beginPath(); cx.arc(mx + p.x * sc, my + p.z * sc, r, 0, 7); cx.fill(); };
+  dot(0, "#f5eedd", 4); dot(st.stops[0].s, "#7cd17a", 4); dot(Math.max(0, st.s), "#ffcf4a", 5.5);
+  cx.fillStyle = "#f5eedd"; cx.font = "700 10px Nunito"; cx.textAlign = "center"; cx.fillText("OJ RAIL", mx, my + 60);
+}
+
+// ---------- the main loop ----------
+let lastT = performance.now(), chuffAcc = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const t = now / 1000;
+  if (running && !paused) {
+    for (let k = 0; k < 2; k++) S.step(st, dt / 2);
+    shovelCool = Math.max(0, shovelCool - dt); flash = Math.max(0, flash - dt);
+    if (st.newChuffs) sfx.chuff(Math.min(1, st.reg * Math.abs(st.cut) * 2));
+    handleEvents(); coach(); addPuffs(dt, t);
+    if (st.t > sayUntil + 4 && Math.random() < dt * 0.05) say(idle[Math.floor(Math.random() * idle.length)]);
+  } else if (!running) addPuffs(dt, t);
+  sfx.update();
+  drawSky(); drawGround(); drawPlaces(t); drawTrain(t);
+  if (!inTunnel()) { // outside: the hill hides whatever part of the train is still in the tunnel
+    drawHill(); const x0 = X(S.TUNNEL[0]), x1 = X(S.TUNNEL[1]);
+    lx.save(); lx.beginPath(); lx.rect(-10, 0, Math.max(-10, x0 + 20) + 10, H); lx.rect(x1 - 20, 0, W + 60 - x1, H); lx.clip(); drawTrain(t); lx.restore();
+  }
+  drawPuffs(); drawTunnelDark(); hud();
+  drawCab(t);
+  requestAnimationFrame(frame);
+}
+const idle = ["Chuff chuff chuff chuff. Four a turn!", "Look at the sheep-wool clouds. Wait, that's our smoke.", "Biscuit, you're doing great.", "Grey smoke, steady needle, water in the glass. That's a happy engine.", "I'm watching the fire, you're watching the road. Teamwork!", "A good fireman sees what the driver's going to do next. I'm trying.", "My feathers smell like coal smoke now. Puddles is going to notice."];
+
+function finish() {
+  running = false;
+  const r = S.score(st);
+  let newBest = false; try { if (r.total > best) { localStorage.setItem("oj-footplate-best", r.total); newBest = r.total > 0; } } catch {}
+  $("ovBox").innerHTML = `<h2>${st.plug ? "🔩 The plug went!" : "🎫 Driver's ticket"}</h2>
+    <div class="ticket">
+      <div style="font-weight:800">OJ RAIL · BISCUIT No. 9 · ${new Date().toLocaleDateString()}</div>
+      <div style="opacity:.7;font-size:13px">Coop Junction → Tunnel Hill → Roost Halt → Coop Junction · ${mmss(st.t)} · fireman: Odyssey Jr.</div>
+      <table>${r.lines.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td><td>${l[2] || ""}</td></tr>`).join("")}</table>
+      <div class="grade">${r.total} points · ${r.grade}${newBest ? " · new best!" : ""}</div>
+    </div>
+    <p>${st.plug ? "The lead plug did its job: it melted so the firebox didn't. Real crews had to drop the fire and wait for a rescue engine. Keep the water in the glass, especially on the way DOWN from Tunnel Hill (the water sloshes forward)." : r.total >= 900 ? "Bawk! That was beautiful driving. Puddles says quack, which I think means 'top link'." : "Puddles got home safe, and so did I. Want to go again? Try notching up earlier and firing a scoop at a time."}</p>
+    <div style="text-align:center"><button class="big" id="again">🚂 Drive again</button></div>`;
+  $("overlay").classList.remove("hide");
+  $("again").onclick = () => { st = S.newState(); parts.length = 0; puddlesBoard = -1; rustyFly = -1; lastTip = {}; reg.value = 0; cut.value = 0; brk.value = 100; syncLevers(); refreshButtons(); $("overlay").classList.add("hide"); running = true; say("Back at Coop Junction. Brake off, full forward, regulator gently. Right away!"); };
+}
+$("go").onclick = () => { startAudio(); $("overlay").classList.add("hide"); running = true; syncLevers(); refreshButtons(); say("Right away! Brake off (N), reverser full forward (→), then open the regulator GENTLY (↑)."); };
+syncLevers(); refreshButtons();
+window.footplate = { state: () => st };   // handy for peeking from the console
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

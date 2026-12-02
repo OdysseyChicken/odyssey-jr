@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "snow-study",
+  "wearing": "footplate-fireman",
   "outfits": [
     {
       "id": "aviator",
@@ -3537,6 +3537,189 @@
             0.2
           ],
           "color": "#efe6d2"
+        }
+      ]
+    },
+    {
+      "id": "footplate-fireman",
+      "name": "Footplate Fireman",
+      "icon": "🔥",
+      "made": "2026-12-02",
+      "note": "For firing Biscuit: a black greasetop cap (the shiny peak goes soft and floppy from years of steam, real firemen wore them like that), clear goggles pushed up on top for tunnels, and a sooty orange neckerchief to wipe my beak with. Coal dust is included at no extra charge.",
+      "head": [
+        {
+          "shape": "cylinder",
+          "size": [
+            0.24,
+            0.25,
+            0.13
+          ],
+          "pos": [
+            0,
+            0.03,
+            0
+          ],
+          "color": "#1d1d22"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.25
+          ],
+          "pos": [
+            0,
+            0.08,
+            0
+          ],
+          "scale": [
+            1,
+            0.35,
+            1
+          ],
+          "color": "#23232a"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.2,
+            0.2,
+            0.025
+          ],
+          "pos": [
+            0,
+            -0.03,
+            0.17
+          ],
+          "scale": [
+            1,
+            1,
+            0.6
+          ],
+          "color": "#0d0d10"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.075,
+            0.022
+          ],
+          "pos": [
+            -0.085,
+            0.13,
+            0.11
+          ],
+          "rot": [
+            1.2,
+            0,
+            0
+          ],
+          "color": "#c9a24a"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.075,
+            0.022
+          ],
+          "pos": [
+            0.085,
+            0.13,
+            0.11
+          ],
+          "rot": [
+            1.2,
+            0,
+            0
+          ],
+          "color": "#c9a24a"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.07,
+            0.07,
+            0.01
+          ],
+          "pos": [
+            -0.085,
+            0.13,
+            0.11
+          ],
+          "rot": [
+            1.2,
+            0,
+            0
+          ],
+          "color": "#cfe8f0"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.07,
+            0.07,
+            0.01
+          ],
+          "pos": [
+            0.085,
+            0.13,
+            0.11
+          ],
+          "rot": [
+            1.2,
+            0,
+            0
+          ],
+          "color": "#cfe8f0"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.045
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.12
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#d9692b"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.1,
+            0.18
+          ],
+          "pos": [
+            0,
+            -0.12,
+            0.28
+          ],
+          "rot": [
+            3.1416,
+            0,
+            0
+          ],
+          "color": "#d9692b"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.03
+          ],
+          "pos": [
+            0.08,
+            -0.04,
+            0.27
+          ],
+          "color": "#3a3a3a"
         }
       ]
     }

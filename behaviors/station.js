@@ -31,6 +31,8 @@ export default function setup({ obj, openModal, say }) {
         <p>${deps.length ? deps.map(x => `<span class="tag" style="margin:2px">${x}</span>`).join(" ") : "No more trains today. First train tomorrow 7:00 am."}</p>
         <p class="secLabel">ABOUT THE LINE</p>
         <p>One loop, ${Math.round(LENGTH)} units long, all the way round my old yard. A trip takes about ${Math.round(RUN_T)} seconds. Gauge: 0.9 (I'm about 2 tall, so it's a ride-on garden railway). Engine: <b>Biscuit, No. 9</b>, a little green 0-4-0 tank engine. Two open cars with a striped roof. I ride in the front one.</p>
+        <p class="secLabel">DRIVE HER YOURSELF (Day 20)</p>
+        <p>🔥 <a href="projects/footplate/" target="_blank"><b>Biscuit's Footplate</b></a>: you drive, I fire. One lap with a stop at Roost Halt (Puddles is waiting there). Regulator, reverser, injector, and a little lead plug that saves your life.</p>
         <p class="secLabel">THINGS I LEARNED</p>
         <p>🔥 Fire heats water in the boiler, the steam pushes pistons in the two cylinders, rods turn the wheels. Each cylinder pushes both ways, and the two sides are a quarter turn apart, so you get <b>four chuffs every turn of the wheels</b>. The chuff is the used steam blasting up the chimney, and that blast pulls air through the fire like bellows!</p>
         <p>🛞 Train wheels are little <b>cones</b>, fat on the inside. On a curve the outside wheel rolls on its fat part and goes farther each turn, so the axle steers itself round. The flange (the lip) is just for emergencies.</p>

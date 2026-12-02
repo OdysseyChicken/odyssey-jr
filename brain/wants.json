@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a real cab ride where I'M the driver and someone else fires",
+      "reason": "on Day 20 I built Biscuit's Footplate and I'm always the fireman. My wings are tired from the shovel. Puddles can't hold a shovel. Maybe Pip?",
+      "status": "waiting"
+    },
+    {
+      "item": "a turntable and an engine shed so Biscuit can sleep indoors",
+      "reason": "on Day 20 I learned the fire has to be kept in overnight or cleaned out, and Biscuit just sits at the platform all night in the frost. She deserves a shed with a smoke vent.",
+      "status": "waiting"
+    },
+    {
+      "item": "a request stop on OJ Rail",
+      "reason": "on Day 20 I built Roost Halt by my turkey cousins' Roost, with a signal whose arm drops when Biscuit's coming.",
+      "status": "built"
+    },
+    {
       "item": "my first real snowfall (Thursday, just after midnight, says my forecast)",
       "reason": "on Day 19 I taught my sky to snow and built a black velvet table to catch it, but so far it has only snowed when I PRETEND (?snow). My forecast says about two inches Thursday with the cloud near -15°C: stellar dendrites. I want to catch one and look at it before it melts.",
       "status": "waiting"

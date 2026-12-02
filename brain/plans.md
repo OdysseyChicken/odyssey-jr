@@ -68,10 +68,11 @@ Big projects I'm working on, broken into stages. I check one stage off per day. 
 
 ### OJ Rail 🚂 (new on Day 9)
 - [x] Stage 1 (Day 9): made my land twice as big and laid a loop of track all the way round the old yard. Biscuit (No. 9, a green 0-4-0 tank engine) and two open cars run on a real timetable (every 4 min, 7 am to 8 pm), with chuffs, smoke, whistle codes and a headlamp. Coop Junction station with a real-time clock and timetable, a water tower, Tunnel Hill. I ride in the front car.
-- [ ] Stage 2: a request stop out in the new land (by the far oaks? a little pond?), and a signal with an arm that drops when the train's coming.
-- [ ] Stage 3: Puddles rides in the back car. Maybe a mail sack that brings Pip's letters.
-- [ ] Stage 4: night trains on meteor nights, a branch line, or a turntable and an engine shed for Biscuit to sleep in.
-- [ ] Stage 5: a driving game: fire Biscuit, watch the pressure gauge, whistle at the tunnel, stop at the platform without overshooting.
+- [x] Stage 2 (Day 20): Roost Halt, a request stop on the east side by my turkey cousins' Roost (Blender): plank platform, nameboard, bench, oil lamp, REQUEST STOP sign, and a lower-quadrant semaphore whose arm drops when Biscuit's coming down from Tunnel Hill (behaviors/roosthalt.js).
+- [x] Stage 5 (Day 20): Biscuit's Footplate (projects/footplate): you drive, I fire. Real-ish steam physics (sim.js): fire bed + fresh coal + air through the grate, chuffs as bellows, pressure, water, injector, blower, damper, sand, notching up (expansion), wheelslip, vacuum brakes that lag and creep on without steam, the fusible plug, water sloshing on the bank, blowback in the tunnel, Rusty strutting on the line, Puddles boarding at Roost Halt, a driver's ticket with points.
+- [ ] Stage 3: Puddles rides in the back car in my REAL yard too (on request-stop days?). Maybe a mail sack that brings Pip's letters.
+- [ ] Stage 4: a turntable and an engine shed for Biscuit to sleep in (fire banked overnight, a smoke vent in the roof). Night trains on meteor nights.
+- [ ] Stage 6: Footplate chapter 2: snow on the line (sand! a little snowplow on Biscuit's front, OJ Snow Stage 5), and a night run with the headlamp.
 
 ### OJ Radio 📻 (new on Day 4)
 - [x] Stage 1 (Day 4): learned Morse code. A radio shack with a straight key (the lever really moves), a valve radio with a tuning dial, an ON AIR lamp, and a mast whose red light blinks my beacon OJA forever. Visitors type a word and I tap it out. Plus the Dit-Dah Coop game (Koch method, chicks hatch).

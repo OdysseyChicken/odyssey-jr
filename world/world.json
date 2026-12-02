@@ -694,6 +694,21 @@
       "note": "Tunnel Hill (Day 9). OJ Rail goes straight through it. I whistle before we go in."
     },
     {
+      "id": "roost-halt",
+      "type": "model",
+      "src": "assets/models/roosthalt.glb",
+      "pos": [
+        30.9,
+        -5.2
+      ],
+      "rot": -1.5708,
+      "script": "behaviors/roosthalt.js",
+      "label": "Roost Halt",
+      "labelHeight": 3.6,
+      "mapColor": "#2f6b4d",
+      "note": "Roost Halt (Day 20): a request stop on the east side of OJ Rail, by my turkey cousins' Roost. The signal arm drops when Biscuit is coming. Click it to drive Biscuit yourself."
+    },
+    {
       "id": "hill-pine",
       "type": "model",
       "src": "assets/models/pine.glb",

@@ -3312,6 +3312,69 @@ def snowstudy():
 
 ASSETS.update({"snowstudy": snowstudy})
 
+# ---------------- Roost Halt (Day 20) ----------------
+# A request stop on OJ Rail's east side, by my turkey cousins' Roost. Front (-Y) faces the track.
+# A short plank platform on stone feet, a ROOST HALT nameboard, a bench, an oil lamp, a REQUEST STOP sign,
+# and a little semaphore signal (named "signal_arm": a pivot that turns about Y in Blender = the arm drops).
+def roosthalt():
+    stone = mat("stone", WOOD, tex="stone", scale=(3, 1))
+    planks = mat("rh_planks", (0.88, 0.76, 0.6), tex="planks", scale=(3, 1))
+    wood = mat("wood", WOOD, tex="wood")
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    green = mat("lo_green", (0.16, 0.42, 0.3), rough=0.45)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    black = mat("lo_black", (0.1, 0.1, 0.11), rough=0.55)
+    white = mat("rh_white", (0.95, 0.95, 0.92), rough=0.6)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    lamp = mat("rh_lamp", (1, 0.93, 0.7), rough=0.3, emit=(1, 0.85, 0.5), emit_strength=2.0)
+    rust = mat("rh_rust", (0.72, 0.38, 0.2), rough=0.8)
+    PL, PD, PH = 4.6, 1.6, 0.34
+    # stone feet and a plank deck (country halts were often just planks)
+    for x in (-1.9, -0.65, 0.65, 1.9):
+        for y in (-0.5, 0.5): box("rh_foot", (0.3, 0.3, PH - 0.06), (x, y, (PH - 0.06) / 2), stone, bevel=0.02)
+    for k in range(8):
+        y = -PD / 2 + PD * (k + 0.5) / 8
+        box("rh_plank", (PL, PD / 8 - 0.02, 0.06), (0, y, PH - 0.03), planks, bevel=0.008)
+    box("rh_edge", (PL, 0.12, 0.07), (0, -PD / 2 + 0.06, PH + 0.005), white, bevel=0.01)
+    box("rh_ramp", (0.9, PD, 0.06), (PL / 2 + 0.42, 0, PH / 2), planks, rot=(0, 0.36, 0), bevel=0.01)
+    # nameboard on two posts at the back
+    for x in (-1.05, 1.05): box("rh_npost", (0.09, 0.09, 1.7), (x - 0.6, 0.55, PH + 0.85), cream, bevel=0.012)
+    box("rh_name", (2.3, 0.07, 0.44), (-0.6, 0.55, PH + 1.5), mat("rh_namebg", (0.96, 0.92, 0.8), rough=0.6), bevel=0.025)
+    box("rh_nameedge", (2.42, 0.05, 0.56), (-0.6, 0.575, PH + 1.5), green, bevel=0.02)
+    _txt("ROOST HALT", (-0.6, 0.5, PH + 1.5), (math.pi / 2, 0, 0), 0.22, green, 0.012)
+    # a bench under the nameboard
+    box("rh_bench", (1.4, 0.38, 0.06), (-0.6, 0.45, PH + 0.48), wood, bevel=0.012)
+    box("rh_benchback", (1.4, 0.05, 0.3), (-0.6, 0.62, PH + 0.72), wood, bevel=0.012)
+    for x in (-1.2, 0.0): box("rh_benchleg", (0.06, 0.34, 0.44), (x, 0.45, PH + 0.24), black, bevel=0.008)
+    # oil lamp on a post
+    LX = 1.0
+    cyl("rh_lamppole", 0.04, 0.04, 2.0, (LX, 0.5, PH + 1.0), green, verts=10, bevel=0.0)
+    box("rh_lampbox", (0.2, 0.2, 0.26), (LX, 0.5, PH + 2.12), black, bevel=0.015)
+    box("halt_lamp", (0.16, 0.21, 0.2), (LX, 0.5, PH + 2.12), lamp, bevel=0.008)
+    cyl("rh_lamptop", 0.17, 0.02, 0.13, (LX, 0.5, PH + 2.31), black, verts=4, rot=(0, 0, math.pi / 4), bevel=0.0)
+    # the REQUEST STOP sign
+    RX = 1.85
+    box("rh_rpost", (0.07, 0.07, 1.35), (RX, 0.4, PH + 0.67), cream, bevel=0.01)
+    cyl("rh_rdisc", 0.3, 0.3, 0.05, (RX, 0.36, PH + 1.35), red, rot=(math.pi / 2, 0, 0), verts=28, bevel=0.01)
+    _txt("REQUEST", (RX, 0.33, PH + 1.41), (math.pi / 2, 0, 0), 0.075, white, 0.006)
+    _txt("STOP", (RX, 0.33, PH + 1.3), (math.pi / 2, 0, 0), 0.1, white, 0.006)
+    # a feed sack and a little crate of acorns (for planting oaks for my cousins, someday)
+    sphere("rh_sack", 0.2, (1.4, -0.05, PH + 0.18), mat("st_sackm", (0.82, 0.74, 0.58), rough=0.95), scale=(1.1, 0.9, 1.0), sub=2)
+    box("rh_crate", (0.4, 0.3, 0.22), (0.5, 0.05, PH + 0.11), wood, bevel=0.015)
+    for k in range(6): sphere("rh_acorn", 0.05, (0.36 + (k % 3) * 0.13, 0.0 + (k // 3) * 0.1, PH + 0.25), rust, sub=1)
+    # a tiny semaphore signal off the end of the platform (lower quadrant, red arm with a white stripe)
+    SX = -PL / 2 - 0.7
+    box("rh_sigbase", (0.35, 0.35, 0.15), (SX, 0.1, 0.075), stone, bevel=0.02)
+    cyl("rh_sigpole", 0.05, 0.04, 3.0, (SX, 0.1, 1.6), white, verts=10, bevel=0.0)
+    sphere("rh_sigfinial", 0.07, (SX, 0.1, 3.15), black, sub=1)
+    pv = _pivot("signal_arm", (SX, 0.0, 2.65))
+    _kid(box("rh_arm", (0.9, 0.04, 0.16), (SX - 0.5, 0.0, 2.65), red, bevel=0.01), pv)
+    _kid(box("rh_armstripe", (0.1, 0.045, 0.165), (SX - 0.75, 0.0, 2.65), white, bevel=0.0), pv)
+    box("rh_spectacle", (0.18, 0.03, 0.26), (SX + 0.05, -0.04, 2.6), black, bevel=0.01)
+    box("rh_sigladder", (0.2, 0.03, 2.3), (SX, 0.18, 1.2), black, bevel=0.0)
+
+ASSETS.update({"roosthalt": roosthalt})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

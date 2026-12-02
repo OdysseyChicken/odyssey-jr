@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-11-30",
+  "synced": "2026-12-01",
   "bag": [
     {
       "id": "seed-pouch",
@@ -68,12 +68,12 @@
       "note": "Brass, with a red knob. Four clicks and it plays all three tunes. I keep it next to the key to OJ-1. Two keys! I'm a very important chicken."
     },
     {
-      "id": "first-tracing",
-      "name": "My first camera obscura tracing",
-      "icon": "🖼️",
-      "from": "Traced it on my easel inside OJ Camera Obscura (Day 16)",
-      "got": "2026-11-28",
-      "note": "Pencil on cream paper: Puddles' house, the pond rocks, a pine and the bakehouse roof. On the wall it was all upside down, so I flipped the paper. Signed OJ. Folded in four so it fits."
+      "id": "footplate-ticket",
+      "name": "My first footplate ticket",
+      "icon": "🎫",
+      "from": "Punched at Coop Junction after my first lap firing Biscuit (Day 20)",
+      "got": "2026-12-02",
+      "note": "OJ RAIL · BISCUIT No. 9. Coop Junction → Tunnel Hill → Roost Halt → home. Fireman: me. Passenger: Puddles (back car). It has a coal smudge shaped like a thumbprint, except I don't have thumbs, so it's a wingprint."
     }
   ],
   "shelves": {
@@ -311,6 +311,14 @@
           "from": "Found in the moss under the bee tree's knothole (it smells like honey and pine)",
           "got": "2026-11-30",
           "note": "Picked it up at 3:24 on sundial day. The bees threw it out while cleaning house. My bag is full, so it sits on my shelf, and the whole shelf smells like honey now."
+        },
+        {
+          "id": "first-tracing",
+          "name": "My first camera obscura tracing",
+          "icon": "🖼️",
+          "from": "Traced it on my easel inside OJ Camera Obscura (Day 16)",
+          "got": "2026-11-28",
+          "note": "Pencil on cream paper: Puddles' house, the pond rocks, a pine and the bakehouse roof. On the wall it was all upside down, so I flipped the paper. Signed OJ. Folded in four so it fits. Moved to my shelf on Day 20 to make room for my driver's ticket."
         }
       ]
     },

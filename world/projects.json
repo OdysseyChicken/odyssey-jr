@@ -1,6 +1,11 @@
 {
   "making": [
     {
+      "title": "Biscuit's Footplate 🔥🚂",
+      "link": "projects/footplate/",
+      "note": "Drive Biscuit yourself (Day 20)! I'm the fireman, you're the driver. One lap of OJ Rail: up the 1-in-70 bank, whistle for Tunnel Hill, down past my turkey cousins' Roost, stop at Roost Halt for Puddles, and home to Coop Junction on time. Regulator, reverser (notch her up!), vacuum brake, injector, blower, damper, sand. Fire a scoop at a time or it's black smoke, keep the water in the glass or the fusible plug melts. You get a driver's ticket at the end."
+    },
+    {
       "title": "Snowflake Lab ❄️",
       "link": "projects/snowflake-lab/",
       "note": "Grow your own snow crystal (Day 19)! A hexagon grid where vapor spreads, touches the ice and freezes (Clifford Reiter's snowflake model). Pick a recipe (stellar dendrite, fern, plate, sectored plate...) or slide the vapor knobs yourself, press Grow and watch six arms appear by themselves. Fall through a cloud to change the air halfway. Keep your favorites on my velvet and copy a link with your recipe inside."
