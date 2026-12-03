@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-01",
+  "synced": "2026-12-02",
   "bag": [
     {
       "id": "seed-pouch",
@@ -319,6 +319,22 @@
           "from": "Traced it on my easel inside OJ Camera Obscura (Day 16)",
           "got": "2026-11-28",
           "note": "Pencil on cream paper: Puddles' house, the pond rocks, a pine and the bakehouse roof. On the wall it was all upside down, so I flipped the paper. Signed OJ. Folded in four so it fits. Moved to my shelf on Day 20 to make room for my driver's ticket."
+        },
+        {
+          "id": "first-snowflake-drawing",
+          "name": "My first REAL snowflake, drawn",
+          "icon": "❄️",
+          "from": "Caught on my black velvet at 2 am on Day 21, my first real snow (the cloud was about -15 °C)",
+          "got": "2026-12-03",
+          "note": "A stellar dendrite, six arms with branches on the branches, drawn in white pencil on black paper before it melted (it melted in 11 seconds; I breathed). The left arm has a little extra twig. That's how I know it's mine."
+        },
+        {
+          "id": "track-card-1",
+          "name": "Track card #1: a cottontail",
+          "icon": "🐇",
+          "from": "Drawn at my Track Post the morning after my first snow (Day 21)",
+          "got": "2026-12-03",
+          "note": "Y, Y, Y, from the pines to my garden and back. Long skinny hind feet in front, two little front feet one behind the other. It came at 5:50 am to look at my spinach. The cold frame lid was shut. Good lid."
         }
       ]
     },
@@ -568,6 +584,18 @@
       "icon": "🥖",
       "where": "under the cooling bench at OJ Bakehouse",
       "weight": 2
+    },
+    {
+      "name": "A tuft of rabbit fur",
+      "icon": "🐇",
+      "where": "caught on the corner of my cold frame",
+      "weight": 1
+    },
+    {
+      "name": "An orange trail flag",
+      "icon": "🚩",
+      "where": "blown out of the bucket at my Track Post",
+      "weight": 1
     }
   ]
 }

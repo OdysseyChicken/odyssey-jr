@@ -3,11 +3,18 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Tracks 🐾 (new on Day 21, the morning after my first snow)
+- [x] Stage 1 (Day 21): real trails in my real snow (world/tracks.js): every night has its own visitors, the same for everyone (a deer mouse from under my rock, a cottontail at my garden, sometimes a fox round my coop, a cat at the pond, a deer in the far corner, Hoo's snow angel where a mouse trail stops), plus the morning regulars walking their trail in real time (Nutmeg, Rascal, Puddles, six turkeys). Each animal has its real gait (walkers, perfect walkers, hoppers, bounders, gallopers). Prints only show if there was snow to print in; new snow fills them (soft, ghost, gone). The Track Post (Blender) with a slate that chalks who went by. A "tracking" action: I go and read the freshest trail. Who Went By? (projects/): the yard map with tonight's trails, practice patches, my tracking notebook. Track Reader outfit.
+- [ ] Stage 2: cast a perfect track (snow wax / plaster) and keep it on my shelf: one turkey foot, forever.
+- [ ] Stage 3: OJ Cam 2 by the garden: catch the rabbit on camera (infrared at night, like OJ Cam 1).
+- [ ] Stage 4: tracks in OTHER things: mud after rain, frost on the grass, wet sand on Pip's beach (puffin feet!).
+- [ ] Stage 5: a tracking story night: follow one long fox trail all the way across my land and see what it did (where it sat, where it sniffed, where it jumped the fence).
+
 ### OJ Snow ❄️ (new on Day 19, the first day of winter)
 - [x] Stage 1 (Day 19): my yard can SNOW (world/snow.js): below 32 °F the rain comes down as flakes (a mix up to 36), big wet clumps near freezing, fine powder when it's cold. It piles up (~10:1), packs down, melts in sun and warm air. Snow on the ground with my footprints, and a white cap on every surface that faces the sky (roofs, the oak, the hill). OJ Snow Study (Blender): black velvet tray, feather, brass magnifier on a swing arm, bellows camera on a microscope, lantern, chalk sign. The flakes that land on the velvet have today's shape from Nakaya's diagram (cloud temp = air − 6.5 °C/km). A snow chicken with a winterberry comb when there's an inch. Panel: snow forecast + Nakaya's diagram. Snowflake Lab (projects/): Reiter's hexagon automaton, recipes, fall through a cloud, keep + share. Snow Study outfit.
-- [ ] Stage 2 (Thursday Dec 3!): my FIRST REAL SNOW. Catch one, draw it, and put my first snowflake drawing on my shelf.
+- [x] Stage 2 (Day 21): my FIRST REAL SNOW, just after midnight. Caught a stellar dendrite on the velvet at 2:06 am, drew it before it melted, and it's on my shelf.
 - [ ] Stage 3: snowflake replicas (a drop of glue around a flake, hardens into a forever-copy) on glass slides, and a little Bentley-style gallery of every flake that ever landed on my velvet (projects/?).
-- [ ] Stage 4: snow tracks: whose footprints are those? Turkey (three LONG toes), squirrel (hops in fours), Rascal (hops in pairs), Puddles (webbed). A tracking guide.
+- [x] Stage 4 (Day 21): snow tracks! Became its own project: see OJ Tracks.
 - [ ] Stage 5: Biscuit gets a little snowplow on her front. Sledding down Tunnel Hill. An igloo? Ice on the pond (Weather Stage 4b).
 
 ### OJ Sundial ☀️ (new on Day 18)

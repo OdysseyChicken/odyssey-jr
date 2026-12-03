@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Went By? Read the snow with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#24304a; --paper:#fbfaf5; --snow:#eef3fb; --red:#b8322c; --pine:#2f5b45; --muted:#5d6886; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#c9d6e8 linear-gradient(180deg, #9fb3d1 0, #dfe7f2 45%, #f3f6fb 100%); }
+  .wrap { max-width:1000px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(30,40,70,.45), 0 10px 26px rgba(0,0,0,.15); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.big { font-size:17px; padding:9px 18px; background:var(--red); color:#fff; }
+  button.right { background:#c8f0b8; } button.wrong { background:#ffc9c2; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs button.on { background:#ffe7a8; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:760px) { .grid { grid-template-columns: 1fr; } }
+  canvas.snow { display:block; width:100%; height:auto; border-radius:16px; border:2px solid var(--ink); background:var(--snow); touch-action:manipulation; }
+  #say { min-height:44px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  .reveal { display:none; padding:12px 14px; border-radius:14px; background:#fff; border:2px dashed var(--ink); margin-top:10px; line-height:1.45; font-size:14.5px; }
+  .reveal b.n { font-size:18px; }
+  .stats { display:flex; gap:14px; font-weight:800; font-size:14px; flex-wrap:wrap; }
+  .guide { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+  .guide .g { border:2px solid var(--ink); border-radius:14px; padding:10px; background:#fff; font-size:13.5px; line-height:1.4; }
+  .guide canvas { width:100%; height:70px; background:var(--snow); border-radius:10px; display:block; margin-bottom:6px; }
+  small, .muted { color:var(--muted); }
+  #mapNote { font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:30px">🐾</span><h1>Who Went By?</h1><a href="../../">← back to my yard</a></header>
+
+  <div class="paper card">
+    <div id="say"><span class="oj">🐔</span><span id="sayText">My first real snow fell last night. And this morning the whole yard was covered in FOOTPRINTS. Not all of them mine. Help me work out who went by!</span></div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabYard" class="on">🏡 Last night in my yard</button>
+    <button id="tabPractice">❄️ Practice patch (10 rounds)</button>
+    <button id="tabGuide">📖 My tracking notebook</button>
+  </div>
+
+  <section id="yard">
+    <div class="grid">
+      <div class="paper card">
+        <h2>My yard after the snow</h2>
+        <canvas id="map" class="snow" width="640" height="640"></canvas>
+        <p id="mapNote" class="muted">Every orange flag is a trail. Tap one to kneel down and look closely.</p>
+      </div>
+      <div class="paper card">
+        <h2 id="zTitle">Pick a flag</h2>
+        <canvas id="zoom" class="snow" width="720" height="460"></canvas>
+        <div class="row" id="zChoices"></div>
+        <div class="row"><button id="zMeasure" disabled>📏 Measure</button><span id="zMeasureOut" class="muted"></span></div>
+        <div class="reveal" id="zReveal"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practice" style="display:none">
+    <div class="paper card">
+      <div class="stats"><span id="pRound">Round 1 of 10</span><span id="pScore">Score: 0</span><span id="pStreak"></span></div>
+      <canvas id="pz" class="snow" width="900" height="460" style="margin-top:10px"></canvas>
+      <div class="row" id="pChoices"></div>
+      <div class="row"><button id="pMeasure">📏 Measure</button><span id="pMeasureOut" class="muted"></span></div>
+      <div class="reveal" id="pReveal"></div>
+      <div class="row"><button id="pNext" class="big" style="display:none">Next patch →</button></div>
+    </div>
+  </section>
+
+  <section id="guideS" style="display:none">
+    <div class="paper card">
+      <h2>How to read a trail</h2>
+      <p><b>1. Look at the PATTERN before the prints.</b> From far away you can't see toes, but you can see how they're grouped.
+        <b>Singles in a line</b> = a walker (one foot, then the other). <b>Pairs side by side</b> = a hopper: tree birds hop with both feet together.
+        <b>Groups of four</b> = a bounder or galloper: the big hind feet swing round the front ones and land IN FRONT of them.</p>
+      <p><b>2. Then the prints.</b> Count toes. Claws or no claws (foxes and dogs show claw dots, cats pull theirs in). Webs. A split heart (hooves).</p>
+      <p><b>3. Then measure.</b> Print length, stride (step to step), straddle (how wide the whole trail is). A turkey print is as long as my whole body is wide.</p>
+      <p><b>4. Then ask: when?</b> Sharp edges = fresh. Soft, rounded edges = old, or snowed on. Where does it start and stop? Squirrel trails start and end at trees. A mouse trail that just stops... look for wings.</p>
+      <div class="guide" id="guide"></div>
+      <p class="muted" style="margin-top:10px">What I read to learn this: Audubon's beginner's guide to bird tracks in snow, the US Fish &amp; Wildlife Service's "Snow Tracks" page (straddle, register, draglines, gallopers), and lots of pictures of owl "snow angels". Sizes are typical ones, in inches; real animals vary.</p>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { ANIMALS, GUESSABLE, drawPrint, drawTrail, trailPrints, nightTrails, trailState, IN, rng } from "../../world/tracks.js";
+import { snowAt } from "../../world/snow.js";
+
+const $ = id => document.getElementById(id);
+const say = t => $("sayText").textContent = t;
+const fmtT = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const INK = "rgba(84,108,158,0.92)";
+const CONFUSE = { squirrel: ["rabbit", "mouse"], rabbit: ["squirrel", "mouse"], mouse: ["squirrel", "rabbit", "jay"], fox: ["cat", "deer", "chicken"], cat: ["fox", "mouse"], deer: ["fox", "turkey"], turkey: ["chicken", "duck"], chicken: ["turkey", "jay", "duck"], duck: ["chicken", "turkey"], jay: ["chicken", "mouse"], owl: ["turkey", "deer"] };
+const shuffle = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function choicesFor(kind) {
+  const pool = shuffle(CONFUSE[kind] ?? []).slice(0, 2);
+  for (const k of shuffle(GUESSABLE)) if (pool.length < 3 && k !== kind && !pool.includes(k)) pool.push(k);
+  return shuffle([kind, ...pool]);
+}
+
+// ---------- drawing a close-up patch of snow ----------
+function snowBg(g, W, H, seed) {
+  const r = rng("bg" + seed);
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#f7faff"); gr.addColorStop(1, "#e3ebf7");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "190,205,230" : "255,255,255"},${0.25 + r() * 0.4})`; g.beginPath(); g.arc(r() * W, r() * H, 1 + r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,0.9)"; g.fillRect(r() * W, r() * H, 1.5, 1.5); } // sparkles
+}
+function ruler(g, W, H, ppi, show) {
+  if (!show) return;
+  const inches = Math.floor((W - 40) / ppi), step = ppi < 6 ? 12 : ppi < 12 ? 6 : 1;
+  g.save(); g.fillStyle = "rgba(255,213,70,0.95)"; g.strokeStyle = "#3a3320"; g.lineWidth = 1.5;
+  g.fillRect(20, H - 34, inches * ppi, 22); g.strokeRect(20, H - 34, inches * ppi, 22);
+  g.fillStyle = "#3a3320"; g.font = "bold 12px Nunito, sans-serif"; g.textAlign = "center";
+  for (let i = 0; i <= inches; i++) {
+    const x = 20 + i * ppi, big = i % 12 === 0, mid = i % 6 === 0;
+    if (ppi >= 6 || mid) { g.beginPath(); g.moveTo(x, H - 34); g.lineTo(x, H - 34 + (big ? 14 : mid ? 10 : 6)); g.stroke(); }
+    if (i % step === 0 && i && (ppi >= 14 || mid)) g.fillText(i + "″", x, H - 16);
+  }
+  g.restore();
+}
+// draw a trail's prints that fall inside a window around point c (inches), with a soft "dent in the snow" look
+function drawPatch(canvas, trail, c, ppi, opts = {}) {
+  const g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  snowBg(g, W, H, opts.seed ?? "x");
+  g.save(); g.translate(W / 2 - c.x * ppi, H / 2 - c.y * ppi);
+  const soft = opts.soft ?? 0;
+  g.filter = soft > 0.1 ? `blur(${(soft * 2.2).toFixed(1)}px)` : "none";
+  // light rim on the far side, shadow inside: makes them look pressed IN
+  g.save(); g.translate(1.5, 1.5); drawTrail(g, trail, ppi, "rgba(255,255,255,0.95)"); g.restore();
+  drawTrail(g, trail, ppi, opts.ink ?? INK);
+  g.restore(); g.filter = "none";
+  ruler(g, W, H, ppi, opts.ruler !== false);
+}
+
+// ---------- the measure button ----------
+function measureText(kind) {
+  const A = ANIMALS[kind];
+  if (kind === "owl") return "No feet to measure! The wing marks are about " + A.len + " inches from tip to tip.";
+  const hop = ["squirrel", "rabbit", "mouse"].includes(kind) ? "groups of four, about " : ["jay"].includes(kind) ? "pairs, about " : "steps about ";
+  return `Biggest print ≈ ${A.len} in long · ${hop}${Math.round(kind === "jay" || ["squirrel", "rabbit", "mouse"].includes(kind) ? A.stride : A.stride / 2)} in apart · trail ≈ ${A.straddle} in wide`;
+}
+
+// ---------- shared guess flow ----------
+function guessUI(box, kind, onDone) {
+  box.innerHTML = "";
+  for (const k of choicesFor(kind)) {
+    const b = document.createElement("button"); b.textContent = `${ANIMALS[k].icon} ${ANIMALS[k].name}`; b.dataset.k = k;
+    b.onclick = () => { for (const x of box.children) { x.disabled = true; if (x.dataset.k === kind) x.classList.add("right"); } if (k !== kind) b.classList.add("wrong"); onDone(k === kind, k); };
+    box.appendChild(b);
+  }
+}
+function revealHTML(kind, extra = "") {
+  const A = ANIMALS[kind];
+  return `<b class="n">${A.icon} ${A.name}</b> <span class="muted">· ${A.group}</span><br>${A.tell}${A.note ? `<br><i>${A.note}</i>` : ""}${extra}`;
+}
+
+// ================= Last night in my yard =================
+const now = new Date();
+const today = nightTrails(now);
+const yardFlags = [];
+{ const seen = new Set();
+  for (const t of today) {
+    const st = trailState(t, now, snowAt);
+    const k = t.kind === "turkey" ? "turkey" : t.id;
+    if (seen.has(k)) continue; seen.add(k);
+    yardFlags.push({ t, st, done: false, all: t.kind === "turkey" ? today.filter(x => x.kind === "turkey") : [t] });
+  }
+}
+const mapC = $("map"), mg = mapC.getContext("2d"), MR = 40, mpx = v => (v + MR) / (2 * MR) * mapC.width;
+const LAND = [["🏠", -8, -7, "my coop"], ["🌳", -12, 2, "big oak"], ["💧", 9, 7, "pond"], ["🌾", -3, -7.6, "feeder"], ["🥬", 8.5, -6.8, "garden"], ["🌲", 13, -10, "pines"], ["🪨", -9, 9, "rock"], ["🌳", 31, -20, "the Roost"], ["🪧", -5.6, -1.2, "track post"], ["🔥", 3.5, -2.6, "oven"]];
+let picked = null;
+function drawMap() {
+  const W = mapC.width, g = mg;
+  snowBg(g, W, W, "map");
+  g.save(); g.beginPath(); g.arc(W / 2, W / 2, W / 2 - 4, 0, 7); g.strokeStyle = "#8a6a4a"; g.lineWidth = 4; g.setLineDash([3, 7]); g.stroke(); g.restore(); // my fence
+  // the railway loop (a superellipse round the old yard)
+  g.save(); g.strokeStyle = "rgba(110,90,70,0.35)"; g.lineWidth = 5; g.beginPath();
+  for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); const x = 29 * Math.sign(c) * Math.abs(c) ** 0.5, z = 27 * Math.sign(s) * Math.abs(s) ** 0.5; i ? g.lineTo(mpx(x), mpx(z)) : g.moveTo(mpx(x), mpx(z)); }
+  g.stroke(); g.restore();
+  g.font = "22px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const [e, x, z, n] of LAND) { g.fillText(e, mpx(x), mpx(z)); g.font = "bold 11px Nunito, sans-serif"; g.fillStyle = "#56608a"; g.fillText(n, mpx(x), mpx(z) + 17); g.fillStyle = "#000"; g.font = "22px serif"; }
+  // trails, as they looked at dawn (just dotted lines from up here: you have to kneel down to read them)
+  const s = mapC.width / (2 * MR);
+  yardFlags.forEach((f, i) => {
+    for (const t of f.all) {
+      g.save(); g.strokeStyle = f.done ? "rgba(60,90,150,0.75)" : "rgba(90,110,150,0.45)"; g.lineWidth = 2; g.setLineDash([2, 4]); g.beginPath();
+      t.path.forEach(([x, z], k) => k ? g.lineTo(mpx(x), mpx(z)) : g.moveTo(mpx(x), mpx(z))); g.stroke(); g.restore();
+    }
+    const p = f.t.path[Math.floor(f.t.path.length / 2)]; f.fx = mpx(p[0]); f.fy = mpx(p[1]);
+    g.save(); g.strokeStyle = "#222"; g.lineWidth = 2; g.beginPath(); g.moveTo(f.fx, f.fy); g.lineTo(f.fx, f.fy - 26); g.stroke();
+    g.fillStyle = f.done ? (f.right ? "#3f9a4a" : "#b8322c") : "#ff7a1a"; g.beginPath(); g.moveTo(f.fx, f.fy - 26); g.lineTo(f.fx + 20, f.fy - 20); g.lineTo(f.fx, f.fy - 13); g.fill();
+    g.fillStyle = "#222"; g.font = "bold 13px Nunito, sans-serif"; g.fillText(f.done ? ANIMALS[f.t.kind].icon : String(i + 1), f.fx + 10, f.fy - 34);
+    if (picked === f) { g.strokeStyle = "#ff7a1a"; g.lineWidth = 3; g.beginPath(); g.arc(f.fx, f.fy, 14, 0, 7); g.stroke(); }
+    g.restore();
+  });
+}
+function openFlag(f) {
+  picked = f; drawMap();
+  const t = f.t, A = ANIMALS[t.kind];
+  const ppi = t.kind === "owl" ? 9 : Math.max(3.2, Math.min(26, 48 / A.len, $("zoom").width / (A.stride * 2.4 + A.len * 3)));
+  const mid = t.kind === "owl" ? t.prints[0] : t.prints[Math.floor(t.prints.length * 0.5)];
+  // show the trail in inches (yard trails are stored in inches already)
+  const tt = { ...t, prints: t.prints.map(p => ({ ...p })) };
+  // the mouse + owl story: show the end of the mouse trail with the wings
+  let extra = [tt];
+  if (t.kind === "owl") { const m = today.find(x => x.kind === "mouse"); if (m) extra = [m, tt]; }
+  const c = t.kind === "owl" ? mid : { x: mid.x, y: mid.y };
+  const cv = $("zoom");
+  drawPatch(cv, { prints: extra.flatMap(x => x.prints), drag: extra.flatMap(x => x.drag ?? []) }, c, ppi, { seed: t.id, soft: f.done ? 0 : Math.max(0, (1 - Math.max(f.st.vis, 0.6)) * 1.5) });
+  $("zTitle").textContent = f.done ? `Trail ${yardFlags.indexOf(f) + 1}: ${A.icon} ${A.name}` : `Trail ${yardFlags.indexOf(f) + 1}: who made this?`;
+  $("zMeasure").disabled = false; $("zMeasureOut").textContent = "";
+  $("zMeasure").onclick = () => $("zMeasureOut").textContent = measureText(t.kind);
+  const when = `<br><span class="muted">Made around <b>${fmtT(t.t0)}</b>${t.kind === "turkey" ? " (all six, one after another)" : ""}. Right now it's <b>${f.st.word}</b>.</span>`;
+  if (f.done) { $("zChoices").innerHTML = ""; $("zReveal").style.display = "block"; $("zReveal").innerHTML = revealHTML(t.kind, `<br><br>📖 ${t.story}${when}`); return; }
+  $("zReveal").style.display = "none";
+  guessUI($("zChoices"), t.kind, ok => {
+    f.done = true; f.right = ok; drawMap();
+    $("zReveal").style.display = "block"; $("zReveal").innerHTML = (ok ? "✅ <b>Yes!</b> " : "❌ <b>Not quite.</b> ") + revealHTML(t.kind, `<br><br>📖 ${t.story}${when}`);
+    const left = yardFlags.filter(x => !x.done).length, got = yardFlags.filter(x => x.right).length;
+    say(left ? (ok ? "You're a natural! " : "Tracking is hard. I got that one wrong this morning too. ") + `${left} trail${left > 1 ? "s" : ""} to go.` : `All ${yardFlags.length} trails read! You got ${got} right. Same snow, same story, for everybody who visits today.`);
+  });
+}
+mapC.addEventListener("click", e => {
+  const r = mapC.getBoundingClientRect(), x = (e.clientX - r.left) * mapC.width / r.width, y = (e.clientY - r.top) * mapC.height / r.height;
+  let best = null, bd = 40; for (const f of yardFlags) { const d = Math.hypot(f.fx + 8 - x, f.fy - 18 - y); if (d < bd) { bd = d; best = f; } }
+  if (best) openFlag(best);
+});
+{ const z = $("zoom").getContext("2d"); snowBg(z, 720, 460, "empty"); z.fillStyle = "#56608a"; z.font = "bold 22px Nunito, sans-serif"; z.textAlign = "center"; z.fillText("← tap an orange flag on the map", 360, 230); }
+drawMap();
+const snowNowS = snowAt(now);
+$("mapNote").innerHTML = `These are the trails from ${now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: night visitors and the morning regulars.
+  ${snowNowS.depth < 0.15 ? "<b>There's no snow on the ground right now</b>, so in my real yard you can't see them. But I remember what they would have looked like (that's what this map is for)." : `Right now there's <b>${snowNowS.depth.toFixed(1)} inches</b> of snow in my yard.`} Tap a flag to kneel down and look.`;
+
+// ================= Practice patch =================
+let round = 0, score = 0, streak = 0, pKind = null;
+function practice() {
+  round++; if (round > 10) return finish();
+  $("pRound").textContent = `Round ${round} of 10`; $("pScore").textContent = `Score: ${score}`; $("pStreak").textContent = streak > 1 ? `🔥 ${streak} in a row` : "";
+  const seed = Math.random().toString(36).slice(2);
+  const order = shuffle(GUESSABLE);
+  pKind = order[0];
+  const A = ANIMALS[pKind], cv = $("pz");
+  const ppi = pKind === "owl" ? 7 : Math.max(3.2, Math.min(24, 48 / A.len, cv.width / (A.stride * 2.6 + A.len * 3)));
+  const Wi = cv.width / ppi, Hi = cv.height / ppi, r = rng(seed);
+  const y0 = (r() - 0.5) * Hi * 0.4, y1 = (r() - 0.5) * Hi * 0.4;
+  const path = pKind === "owl" ? [[0, 0], [0, 0.1]] : [[-Wi * 0.6, y0], [-Wi * 0.2, (y0 + y1) / 2 + (r() - 0.5) * Hi * 0.25], [Wi * 0.2, (y0 + y1) / 2 + (r() - 0.5) * Hi * 0.25], [Wi * 0.6, y1]];
+  const tp = trailPrints(pKind, r() < 0.5 ? path : [...path].reverse(), seed);
+  const extra = pKind === "owl" ? trailPrints("mouse", [[-Wi * 0.7, 3], [-Wi * 0.3, -2], [-6, 1], [0, 0]], seed) : null;
+  drawPatch(cv, extra ? { prints: [...extra.prints, ...tp.prints], drag: extra.drag } : tp, { x: 0, y: 0 }, ppi, { seed, soft: round > 7 ? 0.5 : 0 });
+  $("pMeasureOut").textContent = ""; $("pMeasure").onclick = () => $("pMeasureOut").textContent = measureText(pKind);
+  $("pReveal").style.display = "none"; $("pNext").style.display = "none";
+  guessUI($("pChoices"), pKind, ok => {
+    if (ok) { score++; streak++; } else streak = 0;
+    $("pScore").textContent = `Score: ${score}`; $("pStreak").textContent = streak > 1 ? `🔥 ${streak} in a row` : "";
+    $("pReveal").style.display = "block"; $("pReveal").innerHTML = (ok ? "✅ <b>Yes!</b> " : "❌ <b>Not quite.</b> ") + revealHTML(pKind);
+    $("pNext").style.display = ""; $("pNext").textContent = round >= 10 ? "See my score →" : "Next patch →";
+    say(ok ? ["Bawk! Right!", "You read that like Hoo reads the dark.", "Correct! Fresh snow, sharp eyes.", "Yes! I'd give you a track card for that."][Math.floor(Math.random() * 4)] : ["Hmm, look at the GROUPS first, then the toes.", "Tricky one. Pairs, singles, or fours?", "I mixed those up too, my first morning."][Math.floor(Math.random() * 3)]);
+  });
+}
+function finish() {
+  const rank = score >= 10 ? "🦉 Master Tracker (as good as Hoo)" : score >= 8 ? "🦊 Snow Detective" : score >= 5 ? "🐾 Track Reader" : "🐣 Fresh Snow Fledgling";
+  const g = $("pz").getContext("2d"); snowBg(g, 900, 460, "end");
+  g.fillStyle = "#24304a"; g.textAlign = "center"; g.font = "800 40px Nunito, sans-serif"; g.fillText(`${score} out of 10`, 450, 190);
+  g.font = "800 30px Nunito, sans-serif"; g.fillText(rank, 450, 245);
+  g.font = "700 18px Nunito, sans-serif"; g.fillStyle = "#56608a"; g.fillText("My first morning I'd have got about 6. (I thought Nutmeg was a rabbit.)", 450, 290);
+  $("pChoices").innerHTML = ""; $("pReveal").style.display = "none"; $("pRound").textContent = "Done!";
+  $("pNext").style.display = ""; $("pNext").textContent = "Play again ↻";
+  round = -1;
+}
+$("pNext").onclick = () => { if (round === -1) { round = 0; score = 0; streak = 0; } practice(); };
+
+// ================= Guide =================
+function guide() {
+  const box = $("guide"); if (box.children.length) return;
+  for (const k of GUESSABLE) {
+    const A = ANIMALS[k], d = document.createElement("div"); d.className = "g";
+    d.innerHTML = `<canvas width="560" height="140"></canvas><b>${A.icon} ${A.name}</b> <span class="muted">· ${A.group}${A.who && !/^an? /.test(A.who) ? " · " + A.who : ""}</span><br>${A.tell}`;
+    box.appendChild(d);
+    const cv = d.querySelector("canvas"), ppi = k === "owl" ? 2.6 : Math.max(3, Math.min(20, 45 / A.len, 560 / (A.stride * 1.4 + A.len * 3)));
+    drawPatch(cv, trailPrints(k, k === "owl" ? [[0, 0], [0, 0.1]] : [[-300, 0], [300, 0]], "guide"), { x: 0, y: 0 }, ppi, { seed: k, ruler: false });
+  }
+}
+
+// ---------- tabs ----------
+const tabs = { tabYard: "yard", tabPractice: "practice", tabGuide: "guideS" };
+let started = false;
+for (const [b, s] of Object.entries(tabs)) $(b).onclick = () => {
+  for (const [b2, s2] of Object.entries(tabs)) { $(b2).classList.toggle("on", b2 === b); $(s2).style.display = s2 === s ? "" : "none"; }
+  if (s === "practice" && !started) { started = true; practice(); }
+  if (s === "guideS") guide();
+};
+</script>
+</body>
+</html>

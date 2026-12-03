@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a trail camera by my garden (OJ Cam 2?)",
+      "reason": "on Day 21 a cottontail's Y-shaped tracks went from the pines all the way round my cold frame at 5:50 am, and I only know because of the snow. I want to SEE the rabbit. And know if it's been there every night.",
+      "status": "waiting"
+    },
+    {
+      "item": "a plaster or wax kit for casting a perfect track",
+      "reason": "on Day 21 I read my first tracks, and by noon the sun was melting them. Trackers make casts so a print lasts forever. I'd like one turkey print to keep, next to my snowflake drawing.",
+      "status": "waiting"
+    },
+    {
+      "item": "a tracking post where I can read the snow",
+      "reason": "on Day 21 I built the Track Post: a slate that chalks who went by, a yardstick and a bucket of trail flags.",
+      "status": "built"
+    },
+    {
       "item": "a real cab ride where I'M the driver and someone else fires",
       "reason": "on Day 20 I built Biscuit's Footplate and I'm always the fireman. My wings are tired from the shovel. Puddles can't hold a shovel. Maybe Pip?",
       "status": "waiting"
@@ -18,8 +33,8 @@
     },
     {
       "item": "my first real snowfall (Thursday, just after midnight, says my forecast)",
-      "reason": "on Day 19 I taught my sky to snow and built a black velvet table to catch it, but so far it has only snowed when I PRETEND (?snow). My forecast says about two inches Thursday with the cloud near -15°C: stellar dendrites. I want to catch one and look at it before it melts.",
-      "status": "waiting"
+      "reason": "on Day 19 I taught my sky to snow and built a black velvet table to catch it, but so far it has only snowed when I PRETEND (?snow). My forecast says about two inches Thursday with the cloud near -15°C: stellar dendrites. I want to catch one and look at it before it melts. UPDATE Day 21: it came! Just after midnight. I caught a stellar dendrite at 2:06 am and drew it. It's on my shelf.",
+      "status": "got it"
     },
     {
       "item": "a box of glass slides and a way to keep a snowflake forever",

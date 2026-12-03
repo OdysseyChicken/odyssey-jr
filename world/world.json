@@ -148,6 +148,14 @@
     "snowstudy": [
       -22,
       3.5
+    ],
+    "trackpost": [
+      -5.6,
+      0.3
+    ],
+    "tracking": [
+      -5.6,
+      0.3
     ]
   },
   "objects": [
@@ -1255,6 +1263,22 @@
       "labelHeight": 2.7,
       "mapColor": "#eaf3ff",
       "note": "OJ Snow Study (Day 19): a table out in the cold with a tray of black velvet for catching snowflakes, a brass magnifier and a bellows camera on a microscope, like Wilson 'Snowflake' Bentley's in 1885. When my yard's weather comes down below freezing it SNOWS: flakes fall, snow piles up on the ground and on every roof, and the crystals on the velvet have the shape the cloud gave them (Nakaya's diagram). Click it for the snow forecast."
+    },
+    {
+      "id": "oj-trackpost",
+      "type": "model",
+      "src": "assets/models/trackpost.glb",
+      "pos": [
+        -5.6,
+        -1.2
+      ],
+      "rot": 0,
+      "scale": 1,
+      "script": "behaviors/tracks.js",
+      "label": "Who Went By?",
+      "labelHeight": 2.7,
+      "mapColor": "#7a4a2e",
+      "note": "OJ Track Post (Day 21, my first real snow): a slate board under a little shingle roof, with a yardstick, a tape measure, a tin of track cards and a bucket of trail flags. When there's snow, every visitor in the night leaves a trail in it (a mouse from under my rock, a rabbit at my garden, Nutmeg, Rascal, Puddles, my turkey cousins... and sometimes a fox, or Hoo's wings). The slate chalks who went by. Click it for the tracking report."
     }
   ],
   "custom": {

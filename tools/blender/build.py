@@ -3375,6 +3375,74 @@ def roosthalt():
 
 ASSETS.update({"roosthalt": roosthalt})
 
+# Day 21: OJ Track Post. A tracker's station for reading the snow: a cedar post with a little shingle roof, a slanted
+# slate board (the website chalks tonight's visitors onto it), a yardstick, a tape measure on a hook, a tin of track
+# cards, and a bucket of orange trail flags. Front faces -Y.
+def trackpost():
+    cedar = mat("tp_cedar", (0.62, 0.38, 0.24), rough=0.85, tex="wood")
+    dark = mat("tp_dark", (0.33, 0.22, 0.15), rough=0.8, tex="wood")
+    shing = mat("tp_shingles", (0.55, 0.42, 0.36), tex="shingles", scale=(2, 1))
+    slate = mat("tp_slate", (0.16, 0.19, 0.2), rough=0.9)
+    stone = mat("stone", WOOD, tex="stone", scale=(2, 1))
+    yellow = mat("tp_yellow", (0.95, 0.78, 0.18), rough=0.5)
+    black = mat("lo_black", (0.1, 0.1, 0.11), rough=0.55)
+    tin = mat("tp_tin", (0.42, 0.55, 0.5), rough=0.45, metal=0.5)
+    orange = mat("tp_orange", (0.98, 0.45, 0.08), rough=0.6)
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    # a stone footing and two posts
+    box("tp_footing", (1.5, 0.5, 0.16), (0, 0.05, 0.08), stone, bevel=0.03)
+    for x in (-0.62, 0.62): box("tp_post", (0.13, 0.13, 2.05), (x, 0.08, 1.1), cedar, bevel=0.015)
+    # the slate board, leaning back a little so you can read it standing in the snow
+    R = -0.35
+    box("tp_back", (1.18, 0.05, 0.84), (0, 0.04, 1.3), dark, rot=(R, 0, 0), bevel=0.012)
+    box("track_slate", (1.06, 0.05, 0.72), (0, 0.0, 1.3), slate, rot=(R, 0, 0), bevel=0.004)
+    # frame pieces (made flat, then tipped with the board)
+    import mathutils
+    def tipped(name, size, local, m):
+        o = box(name, size, (0, 0, 0), m, bevel=0.012)
+        rm = mathutils.Matrix.Rotation(R, 4, "X")
+        p = rm @ Vector(local)
+        o.location = (p.x, p.y, p.z + 1.3); o.rotation_euler = (R, 0, 0)
+        return o
+    tipped("tp_top", (1.24, 0.08, 0.07), (0, -0.02, 0.39), dark)
+    tipped("tp_bottom", (1.24, 0.08, 0.07), (0, -0.02, -0.39), dark)
+    tipped("tp_left", (0.07, 0.08, 0.84), (-0.585, -0.02, 0), dark)
+    tipped("tp_right", (0.07, 0.08, 0.84), (0.585, -0.02, 0), dark)
+    tipped("tp_ledge", (1.1, 0.12, 0.03), (0, -0.07, -0.42), dark)
+    for k, c in enumerate([cream, yellow, cream]):
+        o = tipped("tp_chalk", (0.09, 0.022, 0.022), (-0.4 + k * 0.14, -0.1, -0.39), c)
+    # a little shingle roof to keep the snow off the chalk
+    box("tp_roofL", (1.5, 0.55, 0.04), (0, -0.18, 2.14), shing, rot=(0.5, 0, 0), bevel=0.01)
+    box("tp_roofR", (1.5, 0.45, 0.04), (0, 0.3, 2.16), shing, rot=(-0.6, 0, 0), bevel=0.01)
+    box("tp_ridge", (1.56, 0.08, 0.06), (0, 0.06, 2.27), dark, bevel=0.01)
+    # a nameboard under the roof
+    box("tp_name", (1.3, 0.04, 0.17), (0, -0.035, 1.84), cream, bevel=0.012)
+    _txt("WHO WENT BY?", (0, -0.06, 1.84), (math.pi / 2, 0, 0), 0.11, red, 0.008)
+    # a yardstick leaning on the left post (yellow with black inch marks)
+    ys = box("tp_yardstick", (0.06, 0.012, 1.15), (-0.82, -0.1, 0.62), yellow, rot=(0, -0.18, 0), bevel=0.004)
+    for k in range(12):
+        z = 0.1 + k * 0.09
+        box("tp_inch", (0.03, 0.014, 0.008), (-0.82 + 0.015 - (z - 0.62) * math.sin(-0.18) * 0 - (z - 0.62) * 0.18 , -0.108, z), black, bevel=0.0)
+    # a tape measure on a hook on the right post
+    cyl("tp_hook", 0.012, 0.012, 0.12, (0.62, -0.12, 1.02), brass, rot=(math.pi / 2, 0, 0), verts=8, bevel=0.0)
+    cyl("tp_tape", 0.1, 0.1, 0.05, (0.62, -0.18, 0.92), yellow, rot=(math.pi / 2, 0, 0), verts=24, bevel=0.008)
+    cyl("tp_tapehub", 0.035, 0.035, 0.055, (0.62, -0.183, 0.92), black, rot=(math.pi / 2, 0, 0), verts=16, bevel=0.0)
+    box("tp_tapeend", (0.02, 0.01, 0.2), (0.7, -0.18, 0.8), yellow, bevel=0.0)
+    # a tin of track cards on the footing, and a bucket of orange trail flags
+    box("tp_tin", (0.28, 0.18, 0.12), (-0.3, -0.12, 0.22), tin, bevel=0.015)
+    box("tp_tinlid", (0.3, 0.2, 0.03), (-0.3, -0.12, 0.295), tin, bevel=0.01)
+    box("tp_card", (0.16, 0.01, 0.1), (-0.3, -0.12, 0.36), cream, rot=(0.15, 0, 0.1), bevel=0.0)
+    cyl("tp_bucket", 0.12, 0.15, 0.26, (0.3, -0.08, 0.29), tin, verts=20, bevel=0.01)
+    for k in range(5):
+        a = k * 1.25
+        x, y = 0.3 + math.cos(a) * 0.05, -0.08 + math.sin(a) * 0.05
+        cyl("tp_flagwire", 0.006, 0.006, 0.6, (x, y, 0.62), black, rot=(math.cos(a) * 0.12, math.sin(a) * 0.12, 0), verts=6, bevel=0.0)
+        box("tp_flag", (0.1, 0.006, 0.07), (x + 0.05, y, 0.88), orange, rot=(0, 0, a * 0.3), bevel=0.0)
+
+ASSETS.update({"trackpost": trackpost})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

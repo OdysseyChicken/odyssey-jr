@@ -59,6 +59,9 @@ export default function setup({ THREE, obj, scene, say, chicken, objects, world,
     for (const [id, o] of Object.entries(objects)) if (/^pond$/.test(id)) { b3.setFromObject(o); if (!b3.isEmpty()) water.push({ x: (b3.min.x + b3.max.x) / 2, z: (b3.min.z + b3.max.z) / 2, w: b3.max.x - b3.min.x, d: b3.max.z - b3.min.z }); }
   }
   const prints = []; let lastPrint = null, side = 1;
+  // Day 21: other behaviors can paint onto the snow too (animal tracks). add(fn(g, px, pixelsPerUnit)), repaint() redraws.
+  const painters = [];
+  scene.userData.snowLayer = { add: f => painters.push(f), repaint: () => { drawnKey = ""; }, depth: () => S.depth, visible: () => blanket.visible };
   function stamp(p) {
     const s = 0.32 / (2 * R) * NG;
     g.save(); g.translate(px(p.x), px(p.z)); g.rotate(-p.a);
@@ -82,6 +85,7 @@ export default function setup({ THREE, obj, scene, say, chicken, objects, world,
     g.save(); g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000"; // the pond swallows it
     for (const b of water) { g.beginPath(); g.ellipse(px(b.x), px(b.z), b.w / 2 / (2 * R) * NG * 0.8, b.d / 2 / (2 * R) * NG * 0.8, 0, 0, 7); g.fill(); }
     g.restore();
+    for (const f of painters) { try { f(g, px, NG / (2 * R)); } catch (e) { console.warn("snow painter", e); } } // Day 21: other animals' tracks (behaviors/tracks.js)
     for (const p of prints) stamp(p);
     tex.needsUpdate = true;
   }
