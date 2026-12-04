@@ -5,6 +5,7 @@
 //   — —      = "release brakes, proceed" (every departure)
 //   — — o —  = the crossing whistle (I blow it before my tunnel; click Biscuit to hear it)
 import { trackAt, trainAt, LENGTH, GAUGE, departures, clockStr } from "../world/rail.js";
+import { shedAt } from "../world/shed.js";   // Day 22: at night Biscuit goes to her shed
 
 const CAR1 = 3.15, CAR2 = 5.8;                     // how far behind the engine each car rides (centers)
 const TUNNEL_S = LENGTH / 2;                        // Tunnel Hill is straight across the loop from the station
@@ -110,23 +111,26 @@ export default function setup({ THREE, obj, scene, say, chicken, sim, objects, t
   let aboard = false; const sv = new THREE.Vector3();
   const ride = () => { if (!aboard || !seat) return null; seat.getWorldPosition(sv); return { x: sv.x, y: sv.y + 0.02, z: sv.z, yaw: cars[0].rotation.y, wind: Math.min(1, lastSpeed / 5) }; };
 
-  let T = trainAt(), tick = 0, lastS = 0, phi = 0, chuffN = 0, lastStage = T.stage, tunnelWarned = false, whistleSteam = 0, simmer = 0, spoutA = -0.9, lastSpeed = 0;
+  let tooted = false, carPhi = 0, T = trainAt(), tick = 0, lastS = 0, phi = 0, chuffN = 0, lastStage = T.stage, tunnelWarned = false, whistleSteam = 0, simmer = 0, spoutA = -0.9, lastSpeed = 0;
   return {
     update(dt, t) {
       if (!ready && !init()) return;
       T = trainAt();
       const s = T.s;
       let ds = s - lastS; if (ds < -LENGTH / 2) ds += LENGTH; if (ds < 0 || ds > 20) ds = 0; lastS = s; lastSpeed = T.speed ?? 0;
-      place(loco, s, 0.65); place(cars[0], s - CAR1, 0.72); place(cars[1], s - CAR2, 0.72);
+      const SH = T.stage === "night" ? shedAt() : null;   // Day 22: is she off to (or in, or coming out of) her shed?
+      if (SH?.pose) { loco.position.set(SH.pose.x, 0, SH.pose.z); loco.rotation.y = SH.pose.yaw; phi += SH.pose.v * dt / 0.32; }
+      else { place(loco, s, 0.65); phi += ds / 0.32; }
+      place(cars[0], s - CAR1, 0.72); place(cars[1], s - CAR2, 0.72);
+      if (SH?.toot && !tooted) { tooted = true; whistle("oo"); } if (!SH?.toot) tooted = false;
       // wheels roll, rods go round with the crank pins (the two sides are a quarter turn apart: "quartered")
-      phi += ds / 0.32;
       for (const w of wheels[0]) w.rotation.x = phi;
-      for (const v of [1, 2]) for (const w of wheels[v]) w.rotation.x = phi * 0.32 / 0.24;
+      { carPhi += ds / 0.24; for (const v of [1, 2]) for (const w of wheels[v]) w.rotation.x = carPhi; }
       rods.forEach((r, i) => { const a = phi + i * Math.PI / 2; r.position.set(rodBase[i].x, rodBase[i].y + Math.cos(a) * 0.14, rodBase[i].z + Math.sin(a) * 0.14); });
       // four chuffs a turn: a puff of smoke out of the chimney (and a chuff you can hear)
       const c = Math.floor(phi / (Math.PI / 2));
-      if (c !== chuffN) { chuffN = c; const hard = T.tt >= 0 && T.tt < 8 ? 1 : 0.45; puff(stackTop, hard, true, 1.2 + lastSpeed * 0.1); chuff(hard + 0.3); }
-      if (T.stage !== "running" && T.stage !== "night" && (simmer -= dt) <= 0) { simmer = 1.4 + Math.random(); puff(stackTop, 0, true, 0.8); }
+      if (c !== chuffN) { chuffN = c; const hard = T.tt >= 0 && T.tt < 8 ? 1 : SH?.pose ? 0.35 : 0.45; puff(stackTop, hard, true, 1.2 + lastSpeed * 0.1); chuff(hard + 0.3); }
+      if (T.stage !== "running" && (T.stage !== "night" || (SH && !SH.asleep && SH.phase !== "banking")) && (simmer -= dt) <= 0) { simmer = 1.4 + Math.random(); puff(stackTop, 0, true, 0.8); }
       if (whistleSteam > 0 && whistlePt) { whistleSteam -= dt; if (Math.random() < dt * 12) puff(whistlePt, 0, false, 2.2); }
       for (const p of puffs) {
         const u = p.userData; if (u.age >= u.life) { p.visible = false; continue; }
@@ -145,8 +149,9 @@ export default function setup({ THREE, obj, scene, say, chicken, sim, objects, t
       // lamps: headlamp and firehole glow when it's getting dark
       const h = new Date().getHours() + new Date().getMinutes() / 60, dark = h < 7.4 || h > 16.6;
       if (lampMat) lampMat.emissiveIntensity = dark ? 3 : 0.4;
-      headLight.intensity = dark && T.stage !== "night" ? 18 : 0;
-      if (fireMat) fireMat.emissiveIntensity = T.stage === "night" ? 0.3 : 1.6 + Math.sin(t * 9) * 0.4 + Math.sin(t * 23) * 0.2;
+      const moving = T.stage !== "night" || (SH?.pose && !SH.asleep && SH.phase !== "banking");
+      headLight.intensity = dark && moving ? 18 : 0;
+      if (fireMat) fireMat.emissiveIntensity = SH?.asleep ? (SH.raising ? 1.0 : 0.25) : T.stage === "night" && !moving ? 0.3 : 1.6 + Math.sin(t * 9) * 0.4 + Math.sin(t * 23) * 0.2;
       // the water tower: swing the spout down and fill her tanks while she waits at the platform
       const sp = objects["oj-watertower"]?.getObjectByName("spout");
       if (sp) { const want = T.stage === "boarding" && T.wait > 25 && T.wait < 140 ? 0.05 : -0.9; spoutA += (want - spoutA) * Math.min(1, dt * 0.8); sp.rotation.x = spoutA; }
@@ -169,8 +174,9 @@ export default function setup({ THREE, obj, scene, say, chicken, sim, objects, t
     },
     onClick() {
       whistle("--o-"); if (whistlePt) whistleSteam = 3;
-      const next = T.stage === "running" ? `On the ${T.depStr} run, lap ${T.lap} of 2.` : T.stage === "boarding" ? `Next train: ${T.nextStr}.` : "Asleep at the platform till 7:00 am.";
-      say(T.stage === "night" ? "Shh, Biscuit's asleep. …Okay, ONE toot." : `Toot toot! ${next}`, 4);
+      const next = T.stage === "running" ? `On the ${T.depStr} run, lap ${T.lap} of 2.` : T.stage === "boarding" ? `Next train: ${T.nextStr}.` : "";
+      const sh = T.stage === "night" ? shedAt() : null;
+      say(sh?.asleep ? "Shh, Biscuit's asleep in her shed. …Okay, ONE toot." : sh ? "Toot! Biscuit's on her way " + (new Date().getHours() < 12 ? "to work." : "to bed.") : T.stage === "night" ? "Waiting at the platform for her cars." : `Toot toot! ${next}`, 4);
     },
     railInfo: () => ({ T, departures: departures() })
   };

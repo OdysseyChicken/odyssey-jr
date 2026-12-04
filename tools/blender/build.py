@@ -3443,6 +3443,170 @@ def trackpost():
 
 ASSETS.update({"trackpost": trackpost})
 
+
+# ---------------- Day 22: Biscuit's engine shed and turntable ----------------
+def engineshed():
+    # OJ Shed (Day 22): a one-road brick engine shed for Biscuit. Origin = middle of the floor, doors at the FRONT (-Y,
+    # which is +z / south in my yard). Named parts for behaviors/engineshed.js:
+    #   door_L, door_R  (pivots at the hinges, swing OUT: door_L to -90°, door_R to +90° about up)
+    #   shed_win (all the window glass shares one glowing material), shed_lamp (lamps inside + over the door)
+    #   jack_top (where the smoke comes out of the smoke jack), raiser_lamp (the steam raiser's hand lamp, glows at 4 am)
+    W, L, H = 4.4, 7.4, 3.4
+    brick = mat("sh_brick", WOOD, tex="brick", scale=(3, 1.5))
+    stone = mat("stone", WOOD, tex="stone", scale=(3, 1))
+    slate = mat("sh_slate", (0.55, 0.58, 0.66), tex="shingles", scale=(5, 3))
+    wood = mat("wood", WOOD, tex="wood")
+    doorw = mat("sh_door", (0.32, 0.45, 0.36), tex="planks", scale=(1, 2))
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    black = mat("lo_black", (0.1, 0.1, 0.11), rough=0.55)
+    iron = mat("lo_iron", (0.3, 0.3, 0.32), rough=0.45, metal=0.35)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    win = mat("sh_win", (1, 0.9, 0.62), rough=0.3, emit=(1, 0.78, 0.42), emit_strength=1.2)
+    lampm = mat("sh_lamp", (1, 0.93, 0.7), rough=0.3, emit=(1, 0.85, 0.5), emit_strength=2.5)
+    floor = mat("sh_floor", (0.42, 0.4, 0.38), tex="stone", scale=(4, 6))
+    pit = mat("sh_pit", (0.12, 0.11, 0.11), rough=0.95)
+    coal = mat("lo_coal", (0.08, 0.08, 0.09), rough=0.9)
+    green = mat("lo_green", (0.16, 0.42, 0.3), rough=0.45)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    # floor, inspection pit between the rails (you stand IN it to oil underneath), and the rails
+    box("sh_floor", (W - 0.2, L - 0.2, 0.04), (0, 0, 0.02), floor, bevel=0.0)
+    box("sh_pit", (0.62, L - 1.0, 0.03), (0, 0.3, 0.045), pit, bevel=0.0)
+    for x in (-0.45, 0.45):
+        box("sh_rail", (0.07, L + 0.4, 0.07), (x, -0.2, 0.105), iron, bevel=0.01)
+    # walls: brick, a stone plinth course, buttress piers
+    for s in (-1, 1):
+        box("sh_wall", (0.3, L, H), (s * W / 2, 0, H / 2), brick, bevel=0.02)
+        box("sh_plinth", (0.38, L + 0.08, 0.35), (s * W / 2, 0, 0.175), stone, bevel=0.02)
+        for y in (-L / 2 + 0.15, -1.25, 1.25, L / 2 - 0.15):
+            box("sh_pier", (0.5, 0.42, H + 0.05), (s * (W / 2 + 0.06), y, (H + 0.05) / 2), brick, bevel=0.03)
+        # tall round-topped windows between the piers (they glow at night)
+        for y in (-2.45, 0.0, 2.45):
+            box("sh_winglass", (0.05, 0.9, 1.3), (s * (W / 2 + 0.14), y, 1.75), win, bevel=0.01)
+            cyl("sh_winarch", 0.45, 0.45, 0.05, (s * (W / 2 + 0.14), y, 2.4), win, rot=(0, math.pi / 2, 0), verts=24, bevel=0.0)
+            box("sh_sill", (0.16, 1.05, 0.08), (s * (W / 2 + 0.2), y, 1.08), stone, bevel=0.01)
+            box("sh_mullion", (0.07, 0.05, 1.7), (s * (W / 2 + 0.17), y, 1.95), cream, bevel=0.0)
+            for z in (1.45, 1.95): box("sh_transom", (0.07, 0.92, 0.05), (s * (W / 2 + 0.17), y, z), cream, bevel=0.0)
+    # back wall (solid) and the front wall with a big doorway
+    box("sh_back", (W, 0.3, H), (0, L / 2, H / 2), brick, bevel=0.02)
+    DW, DH = 2.5, 3.0
+    for s in (-1, 1):
+        box("sh_front", ((W - DW) / 2, 0.3, H), (s * (DW / 2 + (W - DW) / 4), -L / 2, H / 2), brick, bevel=0.02)
+    box("sh_lintel", (DW + 0.3, 0.34, H - DH + 0.1), (0, -L / 2, DH + (H - DH) / 2), stone, bevel=0.02)
+    # gables + slate roof (two slopes), ridge, and a louvred ridge vent along the top
+    RISE = 1.5; ang = math.atan2(RISE, W / 2); sl = math.hypot(RISE, W / 2) + 0.35
+    for s in (-1, 1):
+        box("sh_roof", (sl, L + 0.5, 0.12), (s * (W / 4 + 0.08), 0, H + RISE / 2 + 0.02), slate, rot=(0, s * ang, 0), bevel=0.02)
+    for y in (-L / 2, L / 2):
+        me = bpy.data.meshes.new("sh_gable"); me.from_pydata([(-W / 2, y, H), (W / 2, y, H), (0, y, H + RISE)], [], [(0, 1, 2)]); me.uv_layers.new()
+        o = bpy.data.objects.new("sh_gable", me); bpy.context.scene.collection.objects.link(o); finish(o, brick, smooth=False)
+        o.modifiers.new("solid", "SOLIDIFY").thickness = 0.3
+    box("sh_ridge", (0.2, L + 0.6, 0.14), (0, 0, H + RISE + 0.05), black, bevel=0.03)
+    for y in (1.0, 2.6):  # louvred vents ("lanterns") to let the steam and fumes out
+        box("sh_vent", (0.7, 1.1, 0.4), (0, y, H + RISE + 0.25), wood, bevel=0.02)
+        for k in range(4): box("sh_louvre", (0.74, 0.06, 0.05), (0, y - 0.4 + k * 0.27, H + RISE + 0.25), black, rot=(0.6, 0, 0), bevel=0.0)
+        box("sh_ventcap", (1.0, 1.3, 0.08), (0, y, H + RISE + 0.5), slate, bevel=0.02)
+    # the SMOKE JACK: a hood right over where Biscuit's chimney sleeps, and a tall iron pipe up through the roof
+    JY = -0.35
+    cyl("sh_jackhood", 0.55, 0.22, 0.45, (0, JY, H + 0.15), black, verts=4, rot=(0, 0, math.pi / 4), bevel=0.0)
+    cyl("sh_jack", 0.2, 0.2, 2.2, (0, JY, H + RISE + 0.2), black, verts=16, bevel=0.0)
+    cyl("sh_jackcap", 0.34, 0.06, 0.22, (0, JY, H + RISE + 1.42), black, verts=16, bevel=0.0)
+    _pivot("jack_top", (0, JY, H + RISE + 1.4))
+    # the doors: two big green plank leaves with cream Z-braces and black strap hinges
+    for nm, s in (("door_L", -1), ("door_R", 1)):
+        pv = _pivot(nm, (s * DW / 2, -L / 2 - 0.2, 0))
+        cx = s * DW / 4
+        _kid(box("sh_leaf", (DW / 2 - 0.04, 0.08, DH - 0.06), (cx, -L / 2 - 0.2, DH / 2), doorw, bevel=0.015), pv)
+        for z in (0.5, DH - 0.5): _kid(box("sh_brace", (DW / 2 - 0.12, 0.04, 0.12), (cx, -L / 2 - 0.25, z), cream, bevel=0.01), pv)
+        _kid(_beam("sh_diag", (s * 0.1, -L / 2 - 0.25, 0.55), (s * (DW / 2 - 0.1), -L / 2 - 0.25, DH - 0.55), 0.11, 0.04, cream), pv)
+        for z in (0.5, DH - 0.5): _kid(box("sh_strap", (0.6, 0.03, 0.07), (s * (DW / 2 - 0.3), -L / 2 - 0.29, z), black, bevel=0.0), pv)
+        _kid(box("sh_handle", (0.05, 0.05, 0.3), (s * 0.12, -L / 2 - 0.3, 1.2), black, bevel=0.01), pv)
+    # nameboard on the front gable, and a lamp over the doors
+    box("sh_board", (2.4, 0.06, 0.5), (0, -L / 2 - 0.18, H + 0.45), green, bevel=0.02)
+    box("sh_boardedge", (2.52, 0.04, 0.62), (0, -L / 2 - 0.16, H + 0.45), cream, bevel=0.02)
+    _txt("BISCUIT'S SHED", (0, -L / 2 - 0.22, H + 0.45), (math.pi / 2, 0, 0), 0.24, cream, 0.012)
+    box("sh_lampbracket", (0.06, 0.4, 0.06), (0, -L / 2 - 0.35, H + 0.05), black, bevel=0.0)
+    box("sh_lampbox", (0.24, 0.24, 0.3), (0, -L / 2 - 0.55, H - 0.1), black, bevel=0.015)
+    box("shed_lamp", (0.19, 0.25, 0.24), (0, -L / 2 - 0.55, H - 0.1), lampm, bevel=0.01)
+    # hanging lamps inside
+    for y in (-1.8, 1.2):
+        cyl("sh_lampwire", 0.01, 0.01, 0.8, (0, y, H - 0.3), black, verts=6, bevel=0.0)
+        cyl("sh_lampshade", 0.3, 0.06, 0.18, (0, y, H - 0.8), green, verts=16, bevel=0.0)
+        sphere("shed_lamp", 0.09, (0, y, H - 0.92), lampm, sub=2)
+    # inside along the walls: a workbench with oil cans, a fire-iron rack, a coal heap with a shovel, sand bucket
+    box("sh_bench", (0.55, 1.8, 0.08), (-W / 2 + 0.5, 1.9, 0.9), wood, bevel=0.01)
+    for y in (1.1, 2.7): box("sh_benchleg", (0.06, 0.06, 0.86), (-W / 2 + 0.5, y, 0.45), wood, bevel=0.0)
+    for k, y in enumerate((1.4, 1.75, 2.1)):
+        cyl("sh_oilcan", 0.1, 0.1, 0.18 + k * 0.04, (-W / 2 + 0.5, y, 1.03 + k * 0.02), brass if k == 1 else red, verts=14, bevel=0.01)
+        cyl("sh_spout", 0.015, 0.008, 0.3, (-W / 2 + 0.5, y + 0.12, 1.2 + k * 0.04), brass, rot=(-0.9, 0, 0), verts=6, bevel=0.0)
+    for k in range(3):
+        cyl("sh_fireiron", 0.025, 0.025, 2.4, (W / 2 - 0.35, 1.6 + k * 0.25, 1.25), iron, rot=(0.12, 0, 0), verts=6, bevel=0.0)
+    box("sh_ironrack", (0.1, 1.0, 0.08), (W / 2 - 0.3, 1.85, 2.3), wood, bevel=0.0)
+    for k in range(7):
+        sphere("sh_coal", 0.32 - k * 0.025, (W / 2 - 0.75 + (k % 3) * 0.18, -2.6 + (k // 3) * 0.3, 0.12 + (k // 3) * 0.12), coal, scale=(1.2, 1.0, 0.6), sub=1)
+    box("sh_coalboard", (0.06, 1.4, 0.5), (W / 2 - 1.25, -2.4, 0.27), wood, bevel=0.01)
+    _beam("sh_shovel", (W / 2 - 0.9, -2.9, 0.3), (W / 2 - 0.5, -3.1, 1.3), 0.04, 0.04, wood)
+    box("sh_blade", (0.24, 0.05, 0.28), (W / 2 - 0.92, -2.88, 0.2), iron, rot=(0.3, 0, 0), bevel=0.01)
+    cyl("sh_sandbucket", 0.14, 0.17, 0.3, (-W / 2 + 0.45, -2.8, 0.17), red, verts=18, bevel=0.01)
+    _txt("SAND", (-W / 2 + 0.45, -2.98, 0.2), (math.pi / 2, 0, 0), 0.06, cream, 0.004)
+    # the steam raiser's hand lamp, on a hook by the coal (he comes at 4 am to wake her up)
+    cyl("sh_raiserlamp_body", 0.08, 0.08, 0.18, (W / 2 - 0.4, -1.6, 1.4), black, verts=10, bevel=0.0)
+    sphere("raiser_lamp", 0.07, (W / 2 - 0.4, -1.69, 1.4), mat("sh_raiser", (1, 0.75, 0.4), rough=0.3, emit=(1, 0.6, 0.25), emit_strength=2.0), sub=1)
+    # outside: a water butt and a little ash heap with a barrow by the door
+    cyl("sh_butt", 0.38, 0.38, 0.85, (W / 2 + 0.75, -L / 2 + 0.6, 0.43), wood, verts=20, bevel=0.02)
+    for z in (0.2, 0.7): _ring("sh_hoop", 0.385, z, 0.02, black, verts=24).location = (W / 2 + 0.75, -L / 2 + 0.6, z)
+    for k in range(5):
+        sphere("sh_ash", 0.35 - k * 0.04, (-W / 2 - 0.9 + (k % 2) * 0.25, -L / 2 + 0.5 + k * 0.16, 0.05), mat("sh_ashm", (0.48, 0.46, 0.45), rough=1), scale=(1.3, 1.1, 0.45), sub=1)
+    box("sh_barrow", (0.5, 0.7, 0.25), (-W / 2 - 0.95, -L / 2 - 0.5, 0.42), iron, rot=(0.15, 0, 0.3), bevel=0.03)
+    cyl("sh_barrowwheel", 0.18, 0.18, 0.06, (-W / 2 - 1.08, -L / 2 - 0.95, 0.18), black, rot=(0, math.pi / 2, 0.3), verts=16, bevel=0.0)
+
+
+def turntable():
+    # OJ Turntable (Day 22): a balanced turntable 4.6 across (Biscuit is ~3.6 long). Origin = the center pivot.
+    # The pit is just painted dark (my yard can't dig holes), with a stone coping ring and a rail round the bottom.
+    # Everything that turns is under the empty "deck" (behaviors/engineshed.js spins it about up).
+    # A "vac_motor" (a little vacuum motor like Ransomes & Rapier's) at one end, with a coiled hose, and two
+    # long "Armstrong" push bars, so anybody can walk it round by hand too.
+    R = 2.45
+    stone = mat("stone", WOOD, tex="stone", scale=(6, 1))
+    pitm = mat("tt_pit", (0.3, 0.28, 0.26), tex="dirt", scale=(3, 3))
+    iron = mat("lo_iron", (0.3, 0.3, 0.32), rough=0.45, metal=0.35)
+    black = mat("lo_black", (0.1, 0.1, 0.11), rough=0.55)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    wood = mat("tt_wood", (0.82, 0.7, 0.55), tex="planks", scale=(1, 3))
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    cyl("tt_pitfloor", R, R, 0.03, (0, 0, 0.015), pitm, verts=64, bevel=0.0)
+    for k in range(32):  # coping stones round the edge
+        a = k / 32 * math.tau
+        box("tt_coping", (0.5, 0.32, 0.14), (math.cos(a) * (R + 0.12), math.sin(a) * (R + 0.12), 0.07), stone, rot=(0, 0, a + math.pi / 2), bevel=0.02)
+    _ring("tt_circlerail", R - 0.25, 0.05, 0.035, iron, verts=64)
+    cyl("tt_pivotbase", 0.45, 0.5, 0.06, (0, 0, 0.04), stone, verts=24, bevel=0.01)
+    dk = _pivot("deck", (0, 0, 0))
+    L2 = R - 0.08
+    for x in (-0.6, 0.6):
+        _kid(box("tt_girder", (0.14, 2 * L2, 0.22), (x, 0, 0.11), red, bevel=0.01), dk)
+        _kid(box("tt_flange", (0.26, 2 * L2, 0.03), (x, 0, 0.2), black, bevel=0.0), dk)
+    for k in range(17):
+        _kid(box("tt_plank", (1.5, 0.24, 0.04), (0, -L2 + 0.14 + k * (2 * L2 - 0.28) / 16, 0.07), wood, bevel=0.006), dk)
+    for x in (-0.45, 0.45):
+        _kid(box("tt_rail", (0.07, 2 * L2, 0.06), (x, 0, 0.12), iron, bevel=0.008), dk)
+    _kid(cyl("tt_pivotcap", 0.22, 0.18, 0.05, (0, 0, 0.11), brass, verts=20, bevel=0.01), dk)
+    for y in (-L2 + 0.15, L2 - 0.15):  # little carrying wheels at each end, on the circle rail
+        for x in (-0.6, 0.6): _kid(cyl("tt_endwheel", 0.07, 0.07, 0.06, (x * 1.05, y, 0.08), black, rot=(0, math.pi / 2, 0), verts=12, bevel=0.0), dk)
+    # Armstrong push bars: one at each end, sticking out sideways and up (you lean on them and walk)
+    for s in (-1, 1):
+        _kid(_beam("tt_pushbar", (s * 0.6, s * (L2 - 0.2), 0.2), (s * 2.0, s * (L2 + 0.25), 0.95), 0.06, 0.06, wood), dk)
+        _kid(_beam("tt_pushgrip", (s * 1.95, s * (L2 + 0.05), 0.95), (s * 2.05, s * (L2 + 0.45), 0.95), 0.08, 0.08, black), dk)
+    # the vacuum motor with its hose coiled on top, and the locking lever
+    _kid(box("vac_motor", (0.4, 0.35, 0.3), (-0.95, L2 - 0.5, 0.3), black, bevel=0.03), dk)
+    _kid(cyl("tt_vacgauge", 0.07, 0.07, 0.03, (-0.95, L2 - 0.69, 0.36), brass, rot=(math.pi / 2, 0, 0), verts=14, bevel=0.0), dk)
+    hose = _ring("tt_hose", 0.16, 0.5, 0.035, black, verts=20); hose.location = (-0.95, L2 - 0.5, 0.5); _kid(hose, dk)
+    _kid(_beam("tt_lock", (0.95, -L2 + 0.4, 0.15), (1.05, -L2 + 0.25, 0.75), 0.05, 0.05, iron), dk)
+    _kid(sphere("tt_lockknob", 0.06, (1.05, -L2 + 0.25, 0.77), red, sub=1), dk)
+    _kid(box("tt_plate", (0.5, 0.03, 0.14), (0.6, -L2 - 0.02, 0.12), cream, bevel=0.005), dk)
+
+ASSETS.update({"engineshed": engineshed, "turntable": turntable})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-02",
+  "synced": "2026-12-03",
   "bag": [
     {
       "id": "seed-pouch",
@@ -335,6 +335,30 @@
           "from": "Drawn at my Track Post the morning after my first snow (Day 21)",
           "got": "2026-12-03",
           "note": "Y, Y, Y, from the pines to my garden and back. Long skinny hind feet in front, two little front feet one behind the other. It came at 5:50 am to look at my spinach. The cold frame lid was shut. Good lid."
+        },
+        {
+          "id": "find-2026-12-03-0",
+          "name": "A scrap of sailcloth",
+          "icon": "🏳️",
+          "from": "Found caught on the stage railing at OJ Mill",
+          "got": "2026-12-03",
+          "note": "Torn off a sail when I reefed in the snow wind. My bag was full, so it lives on my shelf. Might patch the sail with it, someday."
+        },
+        {
+          "id": "find-2026-12-03-1",
+          "name": "A smooth stick",
+          "icon": "🥢",
+          "from": "Found by the lookout",
+          "got": "2026-12-03",
+          "note": "Exactly one turkey stride long, almost. A tracking stick! On the shelf till the next snow."
+        },
+        {
+          "id": "shed-oil-feeder",
+          "name": "Biscuit's oil feeder",
+          "icon": "🛢️",
+          "from": "Made it at my bench the day I built Biscuit's Shed",
+          "got": "2026-12-04",
+          "note": "A little brass can with a long, long spout, for reaching the axleboxes from the inspection pit. One squirt each. She has eight."
         }
       ]
     },
@@ -596,6 +620,18 @@
       "icon": "🚩",
       "where": "blown out of the bucket at my Track Post",
       "weight": 1
+    },
+    {
+      "name": "A brass split pin",
+      "icon": "📍",
+      "where": "in the inspection pit at Biscuit's Shed",
+      "weight": 1
+    },
+    {
+      "name": "A cinder",
+      "icon": "🌑",
+      "where": "by the ash heap at Biscuit's Shed",
+      "weight": 2
     }
   ]
 }

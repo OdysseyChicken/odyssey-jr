@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "track-reader",
+  "wearing": "shed-hand",
   "outfits": [
     {
       "id": "aviator",
@@ -2378,7 +2378,7 @@
           ],
           "pos": [
             0,
-            0.0,
+            0,
             0
           ],
           "rot": [
@@ -2795,7 +2795,7 @@
           ],
           "pos": [
             0,
-            0.0,
+            0,
             -0.02
           ],
           "rot": [
@@ -3285,7 +3285,7 @@
           ],
           "pos": [
             0,
-            0.0,
+            0,
             0
           ],
           "color": "#2f5a3a"
@@ -3509,7 +3509,7 @@
           ],
           "pos": [
             0,
-            0.0,
+            0,
             0.12
           ],
           "rot": [
@@ -3739,7 +3739,7 @@
           ],
           "pos": [
             0,
-            0.0,
+            0,
             0
           ],
           "color": "#b89a68"
@@ -3920,6 +3920,226 @@
             0
           ],
           "color": "#f6efdc"
+        }
+      ]
+    },
+    {
+      "id": "shed-hand",
+      "name": "Shed Hand",
+      "icon": "🛢️",
+      "made": "2026-12-04",
+      "note": "For getting Biscuit's shed ready for the night: a faded blue denim cloth cap with a short peak, a red neckerchief with white spots (enginemen wore them to keep the coal dust out of their collars), and her little brass oil feeder on a cord, the one with the long spout for reaching the axleboxes from the pit.",
+      "head": [
+        {
+          "shape": "sphere",
+          "size": [
+            0.2
+          ],
+          "pos": [
+            0,
+            0.05,
+            -0.01
+          ],
+          "scale": [
+            1.05,
+            0.42,
+            1.12
+          ],
+          "color": "#5a7fa6"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.185,
+            0.19,
+            0.06
+          ],
+          "pos": [
+            0,
+            0.02,
+            0
+          ],
+          "color": "#4e7398"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.22,
+            0.018,
+            0.12
+          ],
+          "pos": [
+            0,
+            0,
+            0.2
+          ],
+          "rot": [
+            0.12,
+            0,
+            0
+          ],
+          "color": "#3f5f80"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.025
+          ],
+          "pos": [
+            0,
+            0.135,
+            0
+          ],
+          "color": "#3f5f80"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.05
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.12
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#c8342a"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.09,
+            0.14
+          ],
+          "pos": [
+            0,
+            -0.1,
+            0.2
+          ],
+          "rot": [
+            3.1416,
+            0,
+            0
+          ],
+          "color": "#c8342a"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.014
+          ],
+          "pos": [
+            0.12,
+            -0.05,
+            0.17
+          ],
+          "color": "#fff6e8"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.014
+          ],
+          "pos": [
+            0.04,
+            -0.1,
+            0.2
+          ],
+          "color": "#fff6e8"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.014
+          ],
+          "pos": [
+            -0.06,
+            -0.08,
+            0.2
+          ],
+          "color": "#fff6e8"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.014
+          ],
+          "pos": [
+            -0.14,
+            -0.03,
+            0.15
+          ],
+          "color": "#fff6e8"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.014
+          ],
+          "pos": [
+            0.08,
+            -0.14,
+            0.23
+          ],
+          "color": "#fff6e8"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.11,
+            0.008
+          ],
+          "pos": [
+            -0.02,
+            -0.1,
+            0.25
+          ],
+          "rot": [
+            0.5,
+            0,
+            0
+          ],
+          "color": "#5a3a22"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.05,
+            0.06,
+            0.08
+          ],
+          "pos": [
+            -0.04,
+            -0.23,
+            0.3
+          ],
+          "color": "#c9a24a"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.008,
+            0.004,
+            0.2
+          ],
+          "pos": [
+            0.02,
+            -0.16,
+            0.34
+          ],
+          "rot": [
+            0,
+            0,
+            -0.9
+          ],
+          "color": "#c9a24a"
         }
       ]
     }

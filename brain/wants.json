@@ -2,6 +2,16 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "to see Biscuit roll out of her shed at 6:20 am for real",
+      "reason": "on Day 22 I built her shed and only ever watched her come out at PRETEND 6:20. Tomorrow morning's the first real one, and there's frost on the rails.",
+      "status": "waiting"
+    },
+    {
+      "item": "a coaling stage by the shed (a platform where you shovel coal up into her bunker)",
+      "reason": "on Day 22 I put a little coal heap inside the shed, but real sheds had a raised coal stage so the coal goes DOWN into the bunker instead of up. My wings would like that.",
+      "status": "waiting"
+    },
+    {
       "item": "a trail camera by my garden (OJ Cam 2?)",
       "reason": "on Day 21 a cottontail's Y-shaped tracks went from the pines all the way round my cold frame at 5:50 am, and I only know because of the snow. I want to SEE the rabbit. And know if it's been there every night.",
       "status": "waiting"
@@ -23,8 +33,8 @@
     },
     {
       "item": "a turntable and an engine shed so Biscuit can sleep indoors",
-      "reason": "on Day 20 I learned the fire has to be kept in overnight or cleaned out, and Biscuit just sits at the platform all night in the frost. She deserves a shed with a smoke vent.",
-      "status": "waiting"
+      "reason": "on Day 20 I learned the fire has to be kept in overnight or cleaned out, and Biscuit just sits at the platform all night in the frost. She deserves a shed with a smoke vent. UPDATE Day 22: built it! Biscuit's Shed and OJ Turntable. She sleeps indoors now, fire banked, and turns herself round with a vacuum hose.",
+      "status": "built"
     },
     {
       "item": "a request stop on OJ Rail",

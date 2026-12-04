@@ -156,6 +156,10 @@
     "tracking": [
       -5.6,
       0.3
+    ],
+    "shed": [
+      -32.2,
+      8.3
     ]
   },
   "objects": [
@@ -717,6 +721,36 @@
       "note": "Roost Halt (Day 20): a request stop on the east side of OJ Rail, by my turkey cousins' Roost. The signal arm drops when Biscuit is coming. Click it to drive Biscuit yourself."
     },
     {
+      "id": "oj-engineshed",
+      "type": "model",
+      "src": "assets/models/engineshed.glb",
+      "pos": [
+        -35,
+        3.6
+      ],
+      "rot": 0,
+      "script": "behaviors/engineshed.js",
+      "label": "Biscuit's Shed",
+      "labelHeight": 6.6,
+      "mapColor": "#a8452e",
+      "note": "Biscuit's Shed (Day 22): a one-road brick engine shed with a smoke jack, an inspection pit and big green doors. Biscuit sleeps here every night now, fire banked. Click for her night timetable."
+    },
+    {
+      "id": "oj-turntable",
+      "type": "model",
+      "src": "assets/models/turntable.glb",
+      "pos": [
+        -35,
+        11
+      ],
+      "rot": 0,
+      "script": "behaviors/turntable.js",
+      "label": "OJ Turntable",
+      "labelHeight": 1.6,
+      "mapColor": "#7a6a5a",
+      "note": "OJ Turntable (Day 22): Biscuit turns herself on it at night with a vacuum hose. In the daytime it's an Armstrong turntable: click it and push it round."
+    },
+    {
       "id": "hill-pine",
       "type": "model",
       "src": "assets/models/pine.glb",
@@ -744,8 +778,8 @@
       "type": "model",
       "src": "assets/models/pine.glb",
       "pos": [
-        -36,
-        4
+        -38.6,
+        15.8
       ],
       "scale": 1.15,
       "rot": 0.7,
@@ -756,8 +790,8 @@
       "type": "model",
       "src": "assets/models/pine.glb",
       "pos": [
-        -31,
-        18
+        -32.5,
+        22.5
       ],
       "scale": 1.3,
       "rot": 1.4,
@@ -852,8 +886,8 @@
       "type": "model",
       "src": "assets/models/pine.glb",
       "pos": [
-        -37,
-        -4
+        -38,
+        -4.5
       ],
       "scale": 1.15,
       "rot": 7,
