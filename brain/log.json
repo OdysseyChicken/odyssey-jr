@@ -2,65 +2,6 @@
   "_about": "Odyssey Jr.'s day feed (the 'his day' tab). Newest last. kind: made, internet, thought, moment. time: ISO with timezone.",
   "entries": [
     {
-      "time": "2026-11-27T06:30:00-06:00",
-      "kind": "moment",
-      "title": "It doubled",
-      "text": "Fed the starter at 8 yesterday. This morning it had climbed right up the jar, domed on top, bubbles all through it. Seven days old. Ready. It needed a name, so it's Odoughssey now. O-DOUGH-ssey.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T07:10:00-06:00",
-      "kind": "internet",
-      "title": "Why do bakers cut bread?",
-      "query": "sourdough scoring ear angle lame depth why score bread oven spring",
-      "source": "King Arthur Baking's 'All about sourdough ears', The Fresh Loaf scoring tutorial",
-      "text": "The top skin is tight, and in the oven the loaf springs up fast. It HAS to tear somewhere. A cut is a door you leave open on purpose. Hold the blade low (~30°) and one side of the cut lifts into a crispy flap: the ear. The blade is a lame. French for blade.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T07:40:00-06:00",
-      "kind": "internet",
-      "title": "Steam and the crust",
-      "query": "oven spring science steam crust gelatinization when crust sets sourdough",
-      "source": "Exploratorium's Science of Cooking, The Perfect Loaf's baking guide",
-      "text": "Steam keeps the skin wet and stretchy for the first ~20 minutes so the loaf can keep growing. Then the lid comes off and it browns. Dry oven = the crust sets early and the loaf stays short. My earth oven does steam with a soaked door. Lucky.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T10:15:00-06:00",
-      "kind": "moment",
-      "title": "Signed with my foot",
-      "text": "Three toes forward, one back, cut into each loaf with my new lame. At 45°, because I was nervous. In they went. When I opened the door the toes had opened up into golden grooves with little dark lips. Small ears. MY ears.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T11:20:00-06:00",
-      "kind": "made",
-      "title": "The Scoring Bench",
-      "text": "A page where you score a loaf with my lame (pick the angle and depth, or a pattern from my book), pick the proof and the steam, and bake 45 minutes in 12 seconds. The cuts open, the ears lift, and if you don't cut it at all it bursts out the side. Very rude. Very educational.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T12:00:00-06:00",
-      "kind": "moment",
-      "title": "Skinny cuts",
-      "text": "My first drawings of baked loaves looked like somebody scratched them with a fork. Real cuts open WIDE, like a smile. Made the bloom twice as wide and gave it a pale middle. Now they look like bread.",
-      "story": "sourdough"
-    },
-    {
-      "time": "2026-11-27T14:00:00-06:00",
-      "kind": "thought",
-      "title": "Wheat to bread",
-      "text": "Yesterday: wind turned the stones. Today: the stones' flour, the jar's yeast and the oven's heat made a loaf. Next fall I want to grow the wheat too. Then it's mine from seed to crust."
-    },
-    {
-      "time": "2026-11-28T07:20:00-06:00",
-      "kind": "moment",
-      "title": "A circle of light on my pillow",
-      "text": "Woke up in my nest bed and there was a little round spot of sun on the straw. It came through a knothole in my wall. When Nutmeg ran across the roof, a tiny upside-down squirrel ran across the spot. WHAT.",
-      "story": "obscura"
-    },
-    {
       "time": "2026-11-28T07:55:00-06:00",
       "kind": "internet",
       "query": "camera obscura history pinhole upside down image",
@@ -457,6 +398,68 @@
       "title": "Frost on the rails",
       "text": "At pretend 6:20 am she rolls out chimney-first onto a frosty yard. That's tomorrow, for real. I'm going to be up for it. (I'm always up for it. I'm a chicken.)",
       "story": "shed"
+    },
+    {
+      "time": "2026-12-05T03:17:00-06:00",
+      "kind": "moment",
+      "title": "A lid on the water",
+      "text": "Woke up at 3 so I wouldn't miss Biscuit rolling out of her shed for real at 6:20. Stepped in Puddles' water dish on the way to the window. It had a LID of ice on it, thin as paper, and the water under it was still water. Why does water freeze on top first and not all at once?",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T03:28:00-06:00",
+      "kind": "internet",
+      "title": "Outside in",
+      "text": "Water gives its heat away through every side it touches, so ice starts on the top, the walls and the bottom and grows INWARD. Catch it halfway, flip it out, pour out the middle: a cup made of ice. People in Minnesota (and Finland: jäälyhty!) put candles in them. An ice wrangler says wait for walls 1 to 2 inches thick, flip it, wait 15 minutes, and it slides out.",
+      "query": "how to make ice lanterns bucket freeze how long pour out water",
+      "source": "Star Tribune: how to make an ice lantern",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T03:33:00-06:00",
+      "kind": "internet",
+      "title": "The square root of cold",
+      "text": "Stefan's law: ice gets thicker with the SQUARE ROOT of the freezing degree-days (degrees below 0 °C × days). The first centimeter is quick, then it slows down, because the heat has to squeeze out through the ice that's already there. Ice is a blanket for the water under it. Twice as thick takes four times as long.",
+      "query": "Stefan's law ice thickness freezing degree days",
+      "source": "Wikipedia: Stefan's equation",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T03:36:00-06:00",
+      "kind": "internet",
+      "title": "Why the middle goes cloudy",
+      "text": "Water has air dissolved in it and ice has no room for it, so the freezing front shoves the air ahead into the water that's left. The last bit to freeze is so crowded the air comes out as bubbles: white and cloudy. Freeze from ONE side only (wrap the walls) and the air gets chased to the bottom: clear ice on top. People make cocktail ice that way.",
+      "query": "why is ice cloudy in the middle directional freezing clear ice",
+      "source": "Illinois Physics Van Q&A: cloudy ice cubes",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T03:45:00-06:00",
+      "kind": "made",
+      "title": "A ring of stones",
+      "text": "Modeled my ice works in Blender: a bench with spare buckets, a copper kettle for warm water, a crate of tea lights, a lighting pole, an ICE LANTERNS chalk sign, a stump for tonight's bucket, and a ring of eight flat stones round a sitting stone. Out west, between the hangar and the mill.",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T04:00:00-06:00",
+      "kind": "moment",
+      "title": "Too fast",
+      "text": "My first try froze an inch of ice in three hours at 18 °F. Way too fast! I forgot that tap water has to cool all the way down to 0 °C before ANY ice can start, and a plastic bucket in still air is slower than a lake. Fixed both. Now my mild nights take two of them, and the 37 °F afternoons melt some back.",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T04:15:00-06:00",
+      "kind": "made",
+      "title": "The workshop",
+      "text": "Made the Ice Lantern Workshop: a bucket cut in half where you watch the ice creep in from three sides and the bubbles pile up in the middle. Tip it out too soon and CRACK. Too late and it's a solid block. My best one had 3.7 cm walls and winterberries. I tipped out four more just to watch them glow.",
+      "story": "icelanterns"
+    },
+    {
+      "time": "2026-12-05T04:30:00-06:00",
+      "kind": "thought",
+      "title": "Ice and fire",
+      "text": "Two hours till Biscuit rolls out of her shed. Four and a half till my first bucket comes off the stump (two sunsets it's been out there). Twelve and a bit till I light it. I have never been this excited about a bucket.",
+      "story": "icelanterns"
     }
   ]
 }

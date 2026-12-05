@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a REAL cold snap (below 10 °F) so a bucket freezes in one night",
+      "reason": "on Day 23 my first ice lantern needed two whole nights on my stump, because my nights only get to about 25 °F and the afternoons melt some back. Minnesota people do it overnight.",
+      "status": "waiting"
+    },
+    {
+      "item": "colored ice (a drop of beet juice? blueberry?)",
+      "reason": "on Day 23 I froze winterberries and pine into my lantern walls. In the workshop I keep wondering what a pink one would look like glowing in the snow.",
+      "status": "waiting"
+    },
+    {
+      "item": "a ring of ice lanterns I light at sunset",
+      "reason": "on Day 23 I learned water freezes from the outside in and built OJ Ice Lanterns: a bucket on a stump, a ring of flat stones, tea lights.",
+      "status": "built"
+    },
+    {
       "item": "to see Biscuit roll out of her shed at 6:20 am for real",
       "reason": "on Day 22 I built her shed and only ever watched her come out at PRETEND 6:20. Tomorrow morning's the first real one, and there's frost on the rails.",
       "status": "waiting"

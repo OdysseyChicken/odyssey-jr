@@ -3607,6 +3607,78 @@ def turntable():
 
 ASSETS.update({"engineshed": engineshed, "turntable": turntable})
 
+def icelanterns():
+    # OJ Ice Lanterns (Day 23): a little ice works. A low bench with spare buckets, a copper kettle (warm water to
+    # loosen the ice), a crate of tea lights and a lighting pole; a stump where tonight's bucket freezes; and a ring of
+    # eight flat stones in front (toward -Y = the yard) where the lanterns stand, around a sitting stone.
+    # Named for behaviors/icelanterns.js: ice_stump_top (the bucket goes here), ice_kettle_spout (steam).
+    wood = mat("il_wood", (0.62, 0.42, 0.27), rough=0.85, tex="wood")
+    dark = mat("il_dark", (0.36, 0.24, 0.16), rough=0.85, tex="wood")
+    bark = mat("bark", WOOD, tex="bark")
+    stump_top = mat("il_stumptop", (0.78, 0.62, 0.42), rough=0.9)
+    stone = mat("stone", WOOD, tex="stone", scale=(2, 1))
+    flat = mat("il_flatstone", (0.62, 0.62, 0.6), rough=0.95)
+    tin = mat("il_tin", (0.72, 0.76, 0.78), rough=0.35, metal=0.6)
+    copper = mat("il_copper", (0.78, 0.42, 0.24), rough=0.35, metal=0.8)
+    black = mat("lo_black", (0.1, 0.1, 0.11), rough=0.55)
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    navy = mat("il_navy", (0.16, 0.22, 0.38), rough=0.7)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    slate = mat("tp_slate", (0.16, 0.19, 0.2), rough=0.9)
+    ice = mat("il_ice", (0.8, 0.92, 0.98), rough=0.1)
+    flame = mat("il_flame", (1.0, 0.75, 0.3), emit=(1.0, 0.6, 0.2), emit_strength=2.0)
+    # the bench: thick top on two plank legs
+    box("il_benchtop", (1.9, 0.6, 0.08), (-0.35, 0, 0.62), wood, bevel=0.02)
+    for x in (-1.15, 0.45): box("il_leg", (0.08, 0.5, 0.6), (x, 0, 0.3), dark, bevel=0.015)
+    box("il_shelf", (1.5, 0.45, 0.04), (-0.35, 0, 0.18), dark, bevel=0.01)
+    # spare buckets (one upside down, one stacked), a kettle, tea lights
+    cyl("il_bucket1", 0.2, 0.16, 0.36, (-0.95, 0.02, 0.84), tin, verts=24, bevel=0.01)
+    _ring("il_rim1", 0.2, 0, 0.012, tin).location = (-0.95, 0.02, 1.02)
+    cyl("il_bucket2", 0.16, 0.2, 0.34, (-0.55, 0.05, 0.83), tin, verts=24, bevel=0.01)
+    _ring("il_rim2", 0.2, 0, 0.012, tin).location = (-0.55, 0.05, 0.66)
+    cyl("il_kettle", 0.17, 0.12, 0.24, (-0.05, 0.0, 0.78), copper, verts=24, bevel=0.03)
+    cyl("il_kettlelid", 0.08, 0.05, 0.05, (-0.05, 0.0, 0.92), copper, verts=16, bevel=0.01)
+    sphere("il_knob", 0.03, (-0.05, 0.0, 0.96), black, sub=1)
+    cyl("ice_kettle_spout", 0.03, 0.018, 0.22, (0.1, -0.02, 0.84), copper, rot=(0, 0.9, 0), verts=10, bevel=0.0)
+    h = _ring("il_handle", 0.11, 0, 0.014, black, verts=24); h.rotation_euler = (math.pi / 2, 0, 0); h.location = (-0.05, 0, 0.93)
+    box("il_crate", (0.4, 0.28, 0.14), (0.35, 0.05, 0.73), dark, bevel=0.01)
+    for k in range(6):
+        x, y = 0.22 + (k % 3) * 0.13, -0.02 + (k // 3) * 0.13
+        cyl("il_tealight", 0.045, 0.045, 0.04, (x, y, 0.81), tin, verts=14, bevel=0.0)
+        cyl("il_wax", 0.04, 0.04, 0.012, (x, y, 0.83), cream, verts=14, bevel=0.0)
+    # a box of matches and a ladle
+    box("il_matches", (0.12, 0.07, 0.03), (0.3, -0.2, 0.68), red, bevel=0.005)
+    # a lighting pole leaning on the bench: a long stick with a brass wick holder
+    _beam("il_pole", (0.62, 0.15, 0.0), (0.95, 0.3, 1.9), 0.04, 0.04, dark)
+    cyl("il_wickholder", 0.03, 0.04, 0.1, (0.96, 0.3, 1.94), brass, verts=10, bevel=0.0)
+    # a chalk sign on a post: ICE LANTERNS
+    box("il_signpost", (0.07, 0.07, 1.4), (-1.45, 0.1, 0.7), dark, bevel=0.01)
+    box("il_sign", (0.9, 0.05, 0.42), (-1.45, 0.06, 1.38), slate, bevel=0.01)
+    box("il_signframe", (0.98, 0.04, 0.5), (-1.45, 0.09, 1.38), dark, bevel=0.01)
+    _txt("ICE", (-1.45, 0.025, 1.47), (math.pi / 2, 0, 0), 0.13, cream, 0.006)
+    _txt("LANTERNS", (-1.45, 0.025, 1.3), (math.pi / 2, 0, 0), 0.12, cream, 0.006)
+    # the stump where tonight's bucket freezes (to the right of the bench)
+    cyl("il_stump", 0.32, 0.36, 0.42, (1.3, -0.2, 0.21), bark, verts=20, bevel=0.02)
+    cyl("ice_stump_top", 0.3, 0.3, 0.02, (1.3, -0.2, 0.425), stump_top, verts=20, bevel=0.0)
+    # a ring of 8 flat stones in front of the bench (ring centre 3.8 in front), and a sitting stone in the middle
+    cx, cy, rr = 0.0, -3.8, 2.3
+    for k in range(8):
+        a = (k / 8) * math.pi * 2 + math.pi / 8
+        # world z = -blender y, so a world angle a maps to blender (cos a, -sin a)
+        o = cyl("il_stone", 0.42, 0.46, 0.08, (cx + math.cos(a) * rr, cy - math.sin(a) * rr, 0.04), flat, verts=12, bevel=0.02); jitter(o, 0.015)
+    o = cyl("il_seat", 0.42, 0.5, 0.3, (cx, cy, 0.15), stone, verts=14, bevel=0.05); jitter(o, 0.02)
+    # a little navy bunting from the sign post to the pole: the colours of a winter night
+    for k in range(5):
+        t = k / 4
+        x = -1.45 + (0.9 + 1.45) * t; z = 1.65 - math.sin(t * math.pi) * 0.25 + t * 0.1
+        cyl("il_flag", 0.07, 0.0, 0.14, (x, 0.12, z), navy if k % 2 == 0 else cream, rot=(math.pi, 0, 0), verts=3, bevel=0.0)
+    # one small finished lantern on the bench, as a sample
+    cyl("il_sample", 0.12, 0.14, 0.2, (-0.55, -0.18, 0.76), ice, verts=20, bevel=0.01)
+    cyl("il_sampleflame", 0.02, 0.0, 0.05, (-0.55, -0.18, 0.88), flame, verts=8, bevel=0.0)
+
+ASSETS.update({"icelanterns": icelanterns})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

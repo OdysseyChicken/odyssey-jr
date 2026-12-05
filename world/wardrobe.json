@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "shed-hand",
+  "wearing": "lamplighter",
   "outfits": [
     {
       "id": "aviator",
@@ -4138,6 +4138,217 @@
             0,
             0,
             -0.9
+          ],
+          "color": "#c9a24a"
+        }
+      ]
+    },
+    {
+      "id": "lamplighter",
+      "name": "Lamplighter",
+      "icon": "🏮",
+      "made": "2026-12-05",
+      "note": "For ice lantern nights: a cream knit cap with a navy band and a big navy pom-pom, a long navy scarf with cream stripes (one end flips over my shoulder when I bend down to light a tea light), and a tiny brass lantern on a cord with a real glowing amber window.",
+      "head": [
+        {
+          "shape": "sphere",
+          "size": [
+            0.2
+          ],
+          "pos": [
+            0,
+            0.05,
+            -0.01
+          ],
+          "scale": [
+            1.05,
+            0.62,
+            1.1
+          ],
+          "color": "#f1e8d4"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.2,
+            0.205,
+            0.07
+          ],
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.2,
+            0.012
+          ],
+          "pos": [
+            0,
+            0.04,
+            0
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#f1e8d4"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.075
+          ],
+          "pos": [
+            0,
+            0.2,
+            -0.02
+          ],
+          "color": "#24345e"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.055
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.1
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.057
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.1
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            0.25
+          ],
+          "color": "#f1e8d4"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.08,
+            0.3,
+            0.035
+          ],
+          "pos": [
+            0.1,
+            -0.17,
+            0.2
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.15
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.082,
+            0.025,
+            0.037
+          ],
+          "pos": [
+            0.11,
+            -0.27,
+            0.22
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.15
+          ],
+          "color": "#f1e8d4"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.1,
+            0.007
+          ],
+          "pos": [
+            -0.04,
+            -0.1,
+            0.24
+          ],
+          "rot": [
+            0.5,
+            0,
+            0
+          ],
+          "color": "#5a3a22"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.06,
+            0.08,
+            0.06
+          ],
+          "pos": [
+            -0.06,
+            -0.22,
+            0.29
+          ],
+          "color": "#ffb54d",
+          "emissive": "#ff9a2a"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.05,
+            0.04
+          ],
+          "pos": [
+            -0.06,
+            -0.16,
+            0.29
+          ],
+          "color": "#c9a24a"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.07,
+            0.012,
+            0.07
+          ],
+          "pos": [
+            -0.06,
+            -0.265,
+            0.29
           ],
           "color": "#c9a24a"
         }

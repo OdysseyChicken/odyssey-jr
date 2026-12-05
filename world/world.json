@@ -119,7 +119,7 @@
     ],
     "cousins": [
       23.4,
-      26.0
+      26
     ],
     "roost": [
       32.4,
@@ -139,7 +139,7 @@
     ],
     "marbles": [
       19.6,
-      8.0
+      8
     ],
     "sundial": [
       22.5,
@@ -160,6 +160,10 @@
     "shed": [
       -32.2,
       8.3
+    ],
+    "icelanterns": [
+      -23,
+      -16
     ]
   },
   "objects": [
@@ -969,7 +973,7 @@
       "scale": 1,
       "script": "behaviors/baithive.js",
       "label": "OJ Bees",
-      "labelHeight": 3.0,
+      "labelHeight": 3,
       "mapColor": "#f2b632",
       "note": "OJ Bees (Day 11): a BEE TREE sign, a log stool for listening, and my bait hive up on a tall post: an empty dark bee house with a small door near the bottom, facing south, waiting for a swarm in spring. VACANCY."
     },
@@ -1224,7 +1228,7 @@
       "script": "behaviors/windmill.js",
       "door": "mill",
       "doorAt": [
-        -31.0,
+        -31,
         -21
       ],
       "label": "OJ Mill",
@@ -1313,6 +1317,22 @@
       "labelHeight": 2.7,
       "mapColor": "#7a4a2e",
       "note": "OJ Track Post (Day 21, my first real snow): a slate board under a little shingle roof, with a yardstick, a tape measure, a tin of track cards and a bucket of trail flags. When there's snow, every visitor in the night leaves a trail in it (a mouse from under my rock, a rabbit at my garden, Nutmeg, Rascal, Puddles, my turkey cousins... and sometimes a fox, or Hoo's wings). The slate chalks who went by. Click it for the tracking report."
+    },
+    {
+      "id": "oj-icelanterns",
+      "type": "model",
+      "src": "assets/models/icelanterns.glb",
+      "pos": [
+        -23,
+        -16.6
+      ],
+      "rot": 0,
+      "scale": 1,
+      "script": "behaviors/icelanterns.js",
+      "label": "OJ Ice Lanterns",
+      "labelHeight": 2.3,
+      "mapColor": "#bfe3f2",
+      "note": "OJ Ice Lanterns (Day 23): a little ice works with a bench (spare buckets, a copper kettle, a crate of tea lights, a lighting pole) and a stump where a bucket of water freezes on cold nights. Water freezes from the outside in, so when the walls are about an inch thick I flip it out and pour out the middle: a cup made of ice. They stand in a ring of flat stones with winterberries, pine and leaves frozen in their walls, and I light them at sunset. They melt on warm days. Click for tonight’s bucket."
     }
   ],
   "custom": {
@@ -1522,7 +1542,7 @@
     "cousins": {
       "edge": [
         24.2,
-        26.0
+        26
       ],
       "stand": [
         24.4,
@@ -1554,11 +1574,11 @@
     "marbles": {
       "edge": [
         21.45,
-        8.0
+        8
       ],
       "stand": [
         21.45,
-        8.0
+        8
       ],
       "y": 0.2,
       "face": [

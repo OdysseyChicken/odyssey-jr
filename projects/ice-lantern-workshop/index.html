@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice Lantern Workshop: freeze a lantern with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#1d2340; --paper:#f4f7ff; --ice:#bfe0ff; --red:#b8322c; --amber:#ffb24d; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#1c2550 radial-gradient(circle at 70% 0%, #3b4a8e 0, #1c2550 55%, #111735 100%); }
+  .wrap { max-width:1040px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,40,.5), 0 10px 26px rgba(0,0,0,.3); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button, select { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:var(--ice); }
+  button.big { font-size:18px; padding:10px 20px; background:var(--red); color:#fff; }
+  button:disabled { opacity:.45; cursor:default; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:760px) { .grid { grid-template-columns: 1fr; } }
+  canvas.view { display:block; width:100%; height:auto; border-radius:18px; border:2px solid var(--ink); background:#0c1230; }
+  #say { min-height:48px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  label.sl { display:block; font-weight:800; font-size:14px; margin-top:10px; }
+  label.sl span { font-weight:700; color:#56608a; font-size:13px; }
+  input[type=range] { width:100%; accent-color:var(--red); }
+  .stats { display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap:6px 14px; font-weight:800; font-size:14px; margin-top:8px; }
+  .stats b { display:block; font-size:20px; }
+  #ring { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #ring canvas { width:80px; height:96px; border-radius:12px; border:2px solid var(--ink); background:#0c1230; }
+  small { color:#56608a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:28px">🏮</span><h1>Ice Lantern Workshop</h1><a href="../../">← back to my yard</a></header>
+
+  <div class="paper card"><div id="say"><span class="oj">🐔</span><span id="sayText">Fill a bucket, pick a cold night, and press Freeze. Tip it out when the walls are about an inch thick. Not before. Not way after. Bawk.</span></div></div>
+
+  <div class="grid">
+    <div>
+      <div class="paper card">
+        <h2>The bucket (cut in half so you can see inside)</h2>
+        <canvas id="cut" class="view" width="520" height="460"></canvas>
+        <div class="stats">
+          <div>Time out<b id="sTime">0 h</b></div>
+          <div>Walls<b id="sWall">0.0 cm</b></div>
+          <div>Top ice<b id="sTop">0.0 cm</b></div>
+          <div>Still water<b id="sWater">100%</b></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="go" class="big">❄️ Freeze</button>
+          <button id="flip" class="big" style="background:#2f6fa8">🔄 Tip it out!</button>
+          <button id="reset">Start over</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>Tonight</h2>
+        <label class="sl">How cold is the night? <span id="tLab"></span></label>
+        <input id="temp" type="range" min="-25" max="1" step="1" value="-8">
+        <label class="sl">Wind <span id="wLab"></span></label>
+        <input id="wind" type="range" min="0" max="2" step="1" value="0">
+        <div class="row">
+          <label class="sl" style="margin:0">Bucket</label>
+          <select id="size"><option value="9">small (1 gallon)</option><option value="12" selected>pail (2 gallons)</option><option value="15">big (5 gallons)</option></select>
+          <select id="addin"><option value="none">nothing frozen in</option><option value="berries" selected>winterberries</option><option value="pine">a pine sprig</option><option value="leaf">oak leaves</option><option value="orange">orange slices</option><option value="feather">a blue jay feather</option></select>
+        </div>
+        <div class="row">
+          <button id="boiled">💨 Boiled water (less air)</button>
+          <button id="wrap">🧣 Wrap the walls (freeze from the top only)</button>
+        </div>
+        <p><small>Speed: about an hour of night every second. The pail on my stump is the 2-gallon one.</small></p>
+      </div>
+      <div class="paper card">
+        <h2>Your lantern</h2>
+        <canvas id="lamp" class="view" width="520" height="360"></canvas>
+        <p id="verdict"><small>Nothing yet. Tip out a bucket to see it lit up in the snow.</small></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper card">
+    <h2>My ring (the lanterns you made)</h2>
+    <div id="ring"><small>Empty. Like my yard on a warm night.</small></div>
+  </div>
+
+  <div class="paper card">
+    <h2>What's going on in there</h2>
+    <p><b>Outside in.</b> The cold air takes heat from every side of the bucket, so ice starts on the top, the walls and the bottom all at once and grows inward. The bottom is slowest (my stump keeps it a bit warmer). Wind blows the warm air away from the bucket, so a windy night freezes faster.</p>
+    <p><b>First, the chill.</b> Water from the tap is about 8 °C, and it has to cool all the way down to 0 °C before ANY ice can grow. So for the first few hours, nothing seems to happen.</p>
+    <p><b>Stefan's law (1891).</b> The ice gets thicker with the <i>square root</i> of the cold it has soaked up: thickness ≈ α × √(degrees below 0 °C × days). The first centimeter is quick. After that, the heat from the water has to squeeze out <i>through the ice that's already there</i>, and ice is a pretty good blanket. Twice as thick takes four times as long. (Lakes work the same way, which is why ice fishers count "freezing degree-days".)</p>
+    <p><b>Why the middle goes cloudy.</b> Tap water has air dissolved in it. Ice crystals have no room for air, so the freezing front pushes it ahead, into the water that's left. The last water to freeze is stuffed with air and it comes out as bubbles: white, cloudy ice. Freeze slowly and the air has time to get away. Boil the water first and there's less air to start with (a little better). <b>Wrap the walls</b> so it freezes from the top only, and the front pushes all the air down to the bottom: clear ice on top! That's how people make crystal-clear ice (it's called directional freezing).</p>
+    <p><b>Tipping out.</b> Real ice-lantern makers wait until the walls are 1 to 2 inches thick, flip the bucket over, let it sit 15 minutes (or pour warm water on it) and it slides out. Knock a hole in the top ice, pour out the water still in the middle, put a candle inside. Lanterns like these are a winter thing in Finland (<i>jäälyhty</i>) and in Minnesota, where people line their walks with them.</p>
+    <p><small>Odyssey Jr. built this on Day 23. The freezing is a little simulation: three fronts growing by Stefan's law, and the air getting squeezed into less and less water.</small></p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = { berries: "#c8202a", pine: "#2f6b3a", leaf: "#b5651d", orange: "#f08a1c", feather: "#3a72c9" };
+const st = { running: false, t: 0, S: 0, boiled: false, wrap: false, done: false, cells: null };
+const NX = 52, NY = 46; // cross-section grid (x across the bucket, y down)
+function params() {
+  const R = +$("size").value, D = R * 2.1; // a bucket a bit deeper than it is wide
+  const c = +$("temp").value, wind = [1, 1.3, 1.6][+$("wind").value];
+  return { R, D, c, wind };
+}
+function reset() {
+  st.running = false; st.t = 0; st.S = -0.25; // the first 0.25 °C·days just cool the tap water down to 0 °C
+  st.done = false;
+  st.cells = new Float32Array(NX * NY).fill(-1);      // -1 water; else = cloudiness when it froze (0 clear .. 1 white)
+  st.air = st.boiled ? 0.45 : 1;                       // dissolved air left in the water (it piles up as the water shrinks)
+  st.seed = Math.random() * 1000;
+  $("go").textContent = "❄️ Freeze"; $("flip").disabled = false;
+  say("Fill a bucket, pick a cold night, and press Freeze. Tip it out when the walls are about an inch thick.");
+  draw();
+}
+const say = t => $("sayText").textContent = t;
+// how thick each face is (cm), from the cold soaked up
+function fronts(p) {
+  const a = Math.sqrt(Math.max(0, st.S)) * p.wind;   // nothing until the water has cooled to 0 °C
+  const top = 1.9 * a, side = st.wrap ? 0.2 * a : 1.6 * a, bottom = st.wrap ? 0.15 * a : 0.9 * a;
+  return { top, side, bottom };
+}
+// bucket shape: wider at the top. Is grid cell (i, j) inside the bucket, and how far is it from each face?
+function cellGeom(i, j, p) {
+  const y = (j + 0.5) / NY * p.D;                       // cm down from the water's surface
+  const rTop = p.R, rBot = p.R * 0.78, r = rTop + (rBot - rTop) * (y / p.D);
+  const x = ((i + 0.5) / NX - 0.5) * 2 * p.R;           // cm across
+  return { inside: Math.abs(x) <= r, dSide: r - Math.abs(x), dTop: y, dBot: p.D - y };
+}
+function step(hours) {
+  const p = params();
+  const dS = Math.max(0, -p.c) * hours / 24;
+  if (p.c > 0) st.S = Math.max(-0.25, st.S - p.c * hours / 24 * 0.35); else st.S += dS;
+  const f = fronts(p);
+  // the speed of the front: slow freezing = time for the air to escape = clearer ice
+  const speed = Math.max(0.05, dS > 0 ? 0.8 / Math.sqrt(Math.max(st.S, 0.02)) * (-p.c) / 8 : 0.05);
+  let water = 0, total = 0, newly = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const g = cellGeom(i, j, p); if (!g.inside) continue; total++;
+    const k = j * NX + i, frozen = g.dTop <= f.top || g.dSide <= f.side || g.dBot <= f.bottom;
+    if (frozen && st.cells[k] < 0) newly.push(k);
+    if (!frozen && st.cells[k] >= 0 && p.c > 0) st.cells[k] = -1; // a warm night melts it back
+    if (!frozen && st.cells[k] < 0) water++;
+  }
+  const waterFrac = total ? water / total : 0;
+  // air that was in the new ice gets pushed into the water that's left: more and more crowded
+  const conc = st.air / Math.max(0.04, waterFrac);
+  for (const k of newly) {
+    const j = Math.floor(k / NX);
+    let cloud = Math.max(0, Math.min(1, (conc - 1.15) * 0.55 + speed * 0.18 + (st.boiled ? -0.05 : 0.05)));
+    if (st.wrap) cloud *= 0.25 + (j / NY) * 1.2;          // freezing from the top: the bubbles get chased to the bottom
+    st.cells[k] = Math.max(0, Math.min(1, cloud));
+  }
+  st.waterFrac = waterFrac; st.f = f; st.t += hours;
+}
+function rnd(n) { const x = Math.sin(n * 12.9898 + st.seed) * 43758.5453; return x - Math.floor(x); }
+function draw() {
+  const p = params(), cv = $("cut"), g = cv.getContext("2d"), W = cv.width, Hh = cv.height;
+  g.clearRect(0, 0, W, Hh);
+  // night sky + stump
+  const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, "#0c1230"); sky.addColorStop(1, "#24305e"); g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
+  for (let s = 0; s < 40; s++) { g.fillStyle = "rgba(255,255,255," + (0.3 + rnd(s) * 0.6) + ")"; g.fillRect(rnd(s + 99) * W, rnd(s + 7) * 120, 2, 2); }
+  const scale = 360 / (p.R * 2 * 1.1), cx = W / 2, top = 60, depth = p.D * scale;
+  g.fillStyle = "#7a5134"; g.fillRect(cx - p.R * scale * 1.1, top + depth + 12, p.R * scale * 2.2, Hh - top - depth); // the stump
+  g.fillStyle = "#c79a6a"; g.fillRect(cx - p.R * scale * 1.1, top + depth + 12, p.R * scale * 2.2, 8);
+  // the cells
+  const cw = p.R * 2 * scale / NX, ch = depth / NY;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const gg = cellGeom(i, j, p); if (!gg.inside) continue;
+    const v = st.cells ? st.cells[j * NX + i] : -1, x = cx - p.R * scale + i * cw, y = top + j * ch;
+    if (v < 0) g.fillStyle = "#2c5f86";
+    else { const l = 78 + v * 18, s = 55 - v * 45; g.fillStyle = `hsl(200, ${s}%, ${l}%)`; }
+    g.fillRect(x, y, cw + 0.6, ch + 0.6);
+    if (v > 0.35 && rnd(i * 131 + j) < v * 0.5) { g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.arc(x + cw * rnd(i + j * 7), y + ch * rnd(j + i * 3), 1 + v * 1.6, 0, 7); g.fill(); }
+  }
+  // add-ins near the walls (they sit where you put them: by the outside)
+  const ad = $("addin").value;
+  if (ad !== "none") for (let s = 0; s < 14; s++) {
+    const y = top + 20 + rnd(s + 50) * (depth - 40), side = s % 2 ? 1 : -1;
+    const frac = (y - top) / depth, r = (p.R + (p.R * 0.78 - p.R) * frac) * scale;
+    const x = cx + side * (r - 10 - rnd(s) * 14);
+    g.fillStyle = COLORS[ad]; g.beginPath();
+    if (ad === "berries") g.arc(x, y, 4, 0, 7); else if (ad === "orange") g.arc(x, y, 9, 0, 7); else g.ellipse(x, y, 3, 9, rnd(s) * 2, 0, 7);
+    g.fill();
+  }
+  // the bucket walls
+  g.strokeStyle = "#c9d3d9"; g.lineWidth = 6; g.lineJoin = "round"; g.beginPath();
+  g.moveTo(cx - p.R * scale - 3, top - 14); g.lineTo(cx - p.R * 0.78 * scale - 3, top + depth + 3); g.lineTo(cx + p.R * 0.78 * scale + 3, top + depth + 3); g.lineTo(cx + p.R * scale + 3, top - 14); g.stroke();
+  if (st.wrap) { g.strokeStyle = "#d6533c"; g.lineWidth = 10; g.setLineDash([12, 6]); g.beginPath(); g.moveTo(cx - p.R * scale - 12, top); g.lineTo(cx - p.R * 0.78 * scale - 12, top + depth + 8); g.moveTo(cx + p.R * scale + 12, top); g.lineTo(cx + p.R * 0.78 * scale + 12, top + depth + 8); g.stroke(); g.setLineDash([]); }
+  // a little chicken watching
+  g.font = "34px serif"; g.fillText("🐔", W - 54, Hh - 18);
+  g.fillStyle = "#fff"; g.font = "800 15px Nunito, sans-serif"; g.fillText(`${p.c} °C · ${Math.round(p.c * 9 / 5 + 32)} °F`, 14, 26);
+  // stats
+  const f = st.f || { top: 0, side: 0, bottom: 0 };
+  $("sTime").textContent = st.t < 48 ? `${Math.round(st.t)} h` : `${(st.t / 24).toFixed(1)} days`;
+  $("sWall").textContent = `${Math.min(f.side, p.R).toFixed(1)} cm`;
+  $("sTop").textContent = `${Math.min(f.top, p.D).toFixed(1)} cm`;
+  $("sWater").textContent = `${Math.round((st.waterFrac ?? 1) * 100)}%`;
+}
+function verdictOf() {
+  const p = params(), f = st.f || { top: 0, side: 0, bottom: 0 };
+  if ((st.waterFrac ?? 1) < 0.02) return { ok: false, msg: "It's frozen SOLID. A block of ice! Very handsome. No room for a candle. (You could drill it... I don't have a drill.)", kind: "solid" };
+  if (st.wrap) return { ok: false, msg: `Out came a thick clear lid (${f.top.toFixed(1)} cm), and a splash. With the walls wrapped they hardly froze, so there's no cup. But LOOK how clear that top ice is. That's directional freezing: the cocktail-ice trick.`, kind: "lid" };
+  if (f.side < 1.2 || f.top < 1.2 || f.bottom < 0.6) return { ok: false, msg: `CRACK. Sploosh. The walls were only ${f.side.toFixed(1)} cm. Too thin: it broke when it slid out. Give it more cold.`, kind: "crack" };
+  // clarity of the wall = average cloudiness of the outer ice
+  let sum = 0, n = 0; for (let k = 0; k < st.cells.length; k++) if (st.cells[k] >= 0) { sum += st.cells[k]; n++; }
+  const cloud = n ? sum / n : 0, wall = f.side;
+  let msg = wall < 2 ? "It held! Thin walls glow the brightest, but it won't last long on a warm day." : wall <= 5 ? "PERFECT. Walls about an inch or two, just like the ice wranglers say." : "Thick and strong. It'll last for ages. A bit dim, though (more ice for the light to get through).";
+  msg += cloud < 0.2 ? " Clear as a window." : cloud < 0.45 ? " Clear outside, cloudy in the middle, like most of mine." : " Very cloudy and bubbly: that night was COLD and fast.";
+  return { ok: true, msg, wall, cloud, kind: "lantern" };
+}
+function drawLantern(cv, L, small) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#0b1030"); sky.addColorStop(1, "#28366a"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#e9f1fb"; g.beginPath(); g.ellipse(W / 2, H * 0.92, W * 0.75, H * 0.2, 0, 0, 7); g.fill();
+  const cx = W / 2, base = H * 0.86, s = small ? 0.62 : 1, w0 = 150 * s, w1 = 128 * s, h = 150 * s, wall = Math.max(4, L.wall * 6) * s;
+  // glow on the snow
+  const gl = g.createRadialGradient(cx, base - h * 0.4, 5, cx, base - h * 0.4, w0 * 1.6);
+  gl.addColorStop(0, "rgba(255,190,100,.75)"); gl.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  // outer ice
+  g.fillStyle = `rgba(190,226,245,${0.55 + L.cloud * 0.3})`;
+  g.beginPath(); g.moveTo(cx - w0 / 2, base); g.lineTo(cx - w1 / 2, base - h); g.lineTo(cx + w1 / 2, base - h); g.lineTo(cx + w0 / 2, base); g.closePath(); g.fill();
+  // warm inside (the hollow) + cloudy skin
+  const inner = g.createLinearGradient(0, base - h, 0, base); inner.addColorStop(0, "#ffcf7a"); inner.addColorStop(1, "#ff9a3c");
+  g.fillStyle = inner; g.beginPath(); g.moveTo(cx - w0 / 2 + wall, base - wall * 0.6); g.lineTo(cx - w1 / 2 + wall, base - h); g.lineTo(cx + w1 / 2 - wall, base - h); g.lineTo(cx + w0 / 2 - wall, base - wall * 0.6); g.closePath(); g.fill();
+  g.strokeStyle = `rgba(255,255,255,${0.15 + L.cloud * 0.7})`; g.lineWidth = Math.max(2, wall * 0.5); g.stroke();
+  // add-ins
+  if (L.addin !== "none") for (let k = 0; k < 12; k++) { const t = (k + 0.5) / 12, side = k % 2 ? 1 : -1; const y = base - 10 * s - t * (h - 20 * s); const x = cx + side * ((w0 + (w1 - w0) * (1 - (base - y) / h) * -1) / 2 - wall / 2) * 0.98; g.fillStyle = COLORS[L.addin]; g.beginPath(); g.arc(x, y, (L.addin === "orange" ? 6 : 3) * (small ? 0.6 : 1), 0, 7); g.fill(); }
+  // candle + flame
+  g.fillStyle = "#eee"; g.fillRect(cx - 14 * s, base - 16 * s, 28 * s, 12 * s);
+  g.fillStyle = "#fff4c2"; g.beginPath(); g.ellipse(cx, base - 26 * s, 6 * s, 13 * s, 0, 0, 7); g.fill();
+  // rim highlight
+  g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - w1 / 2, base - h); g.lineTo(cx + w1 / 2, base - h); g.stroke();
+}
+let ring = [];
+try { ring = JSON.parse(localStorage.getItem("oj-ice-ring") || "[]"); } catch { ring = []; }
+function drawRing() {
+  const el = $("ring"); el.innerHTML = "";
+  if (!ring.length) { el.innerHTML = "<small>Empty. Like my yard on a warm night.</small>"; return; }
+  ring.forEach(L => { const c = document.createElement("canvas"); c.width = 160; c.height = 192; c.title = `${L.wall.toFixed(1)} cm walls, ${L.temp} °C`; el.appendChild(c); drawLantern(c, L, true); });
+}
+function flip() {
+  st.running = false; $("go").textContent = "❄️ Freeze";
+  if (!st.t) { say("It's... a bucket of water. You have to FREEZE it first. (I tried that once too.)"); return; }
+  const v = verdictOf(); st.done = true; $("flip").disabled = true;
+  say(v.msg);
+  $("verdict").innerHTML = v.ok ? `<b>A lantern!</b> ${v.msg}` : v.msg;
+  const cv = $("lamp"), g = cv.getContext("2d");
+  if (v.ok) {
+    const L = { wall: v.wall, cloud: v.cloud, addin: $("addin").value, temp: +$("temp").value };
+    drawLantern(cv, L, false);
+    ring.unshift(L); ring = ring.slice(0, 8);
+    try { localStorage.setItem("oj-ice-ring", JSON.stringify(ring)); } catch {}
+    drawRing();
+  } else {
+    g.fillStyle = "#0c1230"; g.fillRect(0, 0, cv.width, cv.height);
+    g.font = "64px serif"; g.textAlign = "center"; g.fillText(v.kind === "solid" ? "🧊" : v.kind === "lid" ? "💎" : "💥", cv.width / 2, cv.height / 2 + 20); g.textAlign = "left";
+  }
+}
+let lastT = 0;
+function loop(ts) {
+  if (st.running && !st.done) {
+    if (ts - lastT > 80) { lastT = ts; step(0.1); draw();
+      const f = st.f, p = params();
+      if (st.waterFrac < 0.02) { st.running = false; $("go").textContent = "❄️ Freeze"; say("Uh oh. It froze all the way through. Tip it out anyway?"); }
+      else if (p.c >= 0 && st.t % 6 < 0.1) say("It's not below freezing. Nothing's happening. Except me getting bored.");
+      else if (f.side >= 2.5 && f.side < 2.56) say("The walls are an INCH now. That's lantern thickness. Tip it out... or wait for thicker.");
+    }
+  }
+  requestAnimationFrame(loop);
+}
+$("go").onclick = () => { if (st.done) reset(); st.running = !st.running; $("go").textContent = st.running ? "⏸ Pause" : "❄️ Freeze"; if (st.running) say("Out on the stump it goes. Night, bucket."); };
+$("flip").onclick = flip;
+$("reset").onclick = reset;
+$("boiled").onclick = () => { st.boiled = !st.boiled; $("boiled").classList.toggle("on", st.boiled); if (!st.t) reset(); };
+$("wrap").onclick = () => { st.wrap = !st.wrap; $("wrap").classList.toggle("on", st.wrap); if (!st.t) reset(); };
+const labs = () => { const c = +$("temp").value; $("tLab").textContent = `${c} °C (${Math.round(c * 9 / 5 + 32)} °F)${c >= 0 ? ": not freezing!" : c > -4 ? ": a mild freeze, like my nights" : c < -15 ? ": Minnesota cold" : ""}`; $("wLab").textContent = ["still", "breezy", "windy"][+$("wind").value]; };
+for (const id of ["temp", "wind"]) $(id).oninput = () => { labs(); draw(); };
+for (const id of ["size", "addin"]) $(id).onchange = () => { if (!st.t) reset(); else draw(); };
+labs(); reset(); drawRing(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

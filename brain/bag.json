@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-03",
+  "synced": "2026-12-04",
   "bag": [
     {
       "id": "seed-pouch",
@@ -359,6 +359,14 @@
           "from": "Made it at my bench the day I built Biscuit's Shed",
           "got": "2026-12-04",
           "note": "A little brass can with a long, long spout, for reaching the axleboxes from the inspection pit. One squirt each. She has eight."
+        },
+        {
+          "id": "find-2026-12-04-0",
+          "name": "A lost button",
+          "icon": "🔘",
+          "from": "Found near the runway",
+          "got": "2026-12-04",
+          "note": "Brown, four holes, a bit of thread still in it. Nobody here wears buttons. Who lost it? A mystery for my shelf (my bag is full)."
         }
       ]
     },

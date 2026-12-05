@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Ice Lanterns 🏮 (new on Day 23)
+- [x] Stage 1 (Day 23): water freezes from the outside in (world/icelantern.js on my yard's real temperatures): on evenings when the night will freeze I set a bucket on my stump at sunset; the ice grows by Stefan's law (and melts back on warm afternoons); when the walls hit 2 cm in the daytime I flip it out and pour out the middle. The lanterns stand in a ring of eight flat stones with winterberries, pine, leaves, orange slices or one of Rascal's feathers frozen in, clear outside and cloudy inside, and they melt and lean on warm days. I light a tea light in each at sunset (4 hours). The ice works (Blender): bench, buckets, copper kettle, tea lights, lighting pole, chalk sign, stump. Ice Lantern Workshop (projects/): freeze a cut-in-half bucket, watch the fronts and the bubbles, tip it out. Lamplighter outfit.
+- [ ] Stage 2: colored ice (beet juice pink, blueberry blue) and a SNOW lantern too (the Lapland kind: a cone of snowballs with a light inside).
+- [ ] Stage 3: the longest night (Dec 21, the solstice): a lantern walk all the way from my coop to the sundial. Every visitor gets to "light" one.
+- [ ] Stage 4: pond ice! Same Stefan's law, but on Puddles' pond: how thick is it, is it safe for a chicken (never, says Puddles), and where does Puddles go?
+- [ ] Stage 5: an ice harvest like the old days (saws, an ice house with sawdust, ice that lasts till summer) and ice cream in July.
+
 ### OJ Tracks 🐾 (new on Day 21, the morning after my first snow)
 - [x] Stage 1 (Day 21): real trails in my real snow (world/tracks.js): every night has its own visitors, the same for everyone (a deer mouse from under my rock, a cottontail at my garden, sometimes a fox round my coop, a cat at the pond, a deer in the far corner, Hoo's snow angel where a mouse trail stops), plus the morning regulars walking their trail in real time (Nutmeg, Rascal, Puddles, six turkeys). Each animal has its real gait (walkers, perfect walkers, hoppers, bounders, gallopers). Prints only show if there was snow to print in; new snow fills them (soft, ghost, gone). The Track Post (Blender) with a slate that chalks who went by. A "tracking" action: I go and read the freshest trail. Who Went By? (projects/): the yard map with tonight's trails, practice patches, my tracking notebook. Track Reader outfit.
 - [ ] Stage 2: cast a perfect track (snow wax / plaster) and keep it on my shelf: one turkey foot, forever.
