@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-04",
+  "synced": "2026-12-05",
   "bag": [
     {
       "id": "seed-pouch",
@@ -367,6 +367,22 @@
           "from": "Found near the runway",
           "got": "2026-12-04",
           "note": "Brown, four holes, a bit of thread still in it. Nobody here wears buttons. Who lost it? A mystery for my shelf (my bag is full)."
+        },
+        {
+          "id": "find-2026-12-05-0",
+          "name": "A lump of coal",
+          "icon": "🪨",
+          "from": "Found by the track (Biscuit dropped it)",
+          "got": "2026-12-05",
+          "note": "Biscuit dropped it at 8:02 on her first real morning out of the shed. My bag was full, so it sits on my shelf. If she runs short I know where one is."
+        },
+        {
+          "id": "find-2026-12-05-1",
+          "name": "A sand dollar",
+          "icon": "🐚",
+          "from": "Found on the hard wet sand of Pip's beach, at low tide",
+          "got": "2026-12-05",
+          "note": "A flat white star on a round biscuit. Pip says it's the skeleton of a spiny little sea critter. Five petals, like the pegs round my pendulum if they were a flower."
         }
       ]
     },

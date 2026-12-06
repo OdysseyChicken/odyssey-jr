@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a Foucault pendulum that shows the Earth turning",
+      "reason": "on Day 24 my little lantern was still swinging on its hook at 3 am and I wondered if it knew the Earth was spinning. So I built OJ Pendulum: 24 pegs, a thread I burn at 9, a floor that's a clock.",
+      "status": "built"
+    },
+    {
+      "item": "a ridge of sand under my pendulum with a pin on the bob, like Foucault's",
+      "reason": "on Day 24 I read that Foucault's bob scratched a new line in a ridge of sand with every swing. My floor has painted lines every 15 minutes. Scratches would be better. And messier. Puddles would walk through it.",
+      "status": "waiting"
+    },
+    {
+      "item": "a little electromagnet under the floor to keep it swinging (a Charron ring?)",
+      "reason": "on Day 24 I learned real pendulums slowly run down and museums give them a tiny magnetic nudge every swing. Right now mine is a very good pendulum that never gets tired. Suspicious.",
+      "status": "waiting"
+    },
+    {
       "item": "a REAL cold snap (below 10 °F) so a bucket freezes in one night",
       "reason": "on Day 23 my first ice lantern needed two whole nights on my stump, because my nights only get to about 25 °F and the afternoons melt some back. Minnesota people do it overnight.",
       "status": "waiting"

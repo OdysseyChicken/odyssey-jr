@@ -3679,6 +3679,120 @@ def icelanterns():
 
 ASSETS.update({"icelanterns": icelanterns})
 
+# ---------------- Day 24: OJ Pendulum (a Foucault pendulum under a little dome) ----------------
+PD_COLR = 3.3      # column ring radius
+PD_TOP = 5.6       # top of the columns (the wire hangs from just under here)
+PD_RAIL = 2.85     # brass rail radius
+PD_GAP = 315       # the gap in the rail faces the yard (bearing, degrees from north toward east)
+
+def _halfdome(name, r, h, z, m, segs=40, rings=14):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=rings * 2, radius=1, location=(0, 0, 0))
+    o = bpy.context.object; o.name = name
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.001], context="VERTS")
+    bm.to_mesh(o.data); bm.free()
+    o.scale = (r, r, h); o.location = (0, 0, z); bpy.ops.object.transform_apply(scale=True)
+    return finish(o, m, 0)
+
+def pendulum():
+    # OJ Pendulum (Day 24): an open rotunda. Eight stone columns, a verdigris copper dome with a little cupola, a navy
+    # ceiling with gold stars, a round stone floor, and a brass rail you lean on to watch. The wire, the bob, the pegs and
+    # the painted floor dial are made live by behaviors/pendulum.js (they move). Named: pend_pivot (where the wire hangs).
+    stone = mat("stone", WOOD, tex="stone", scale=(3, 3))
+    pale = mat("pd_pale", (0.94, 0.91, 0.84), tex="stone", scale=(1, 1))
+    floor = mat("pd_floor", (0.86, 0.82, 0.74), tex="stone", scale=(6, 6))
+    copper = mat("pd_verdigris", (0.46, 0.68, 0.61), rough=0.55)
+    ribm = mat("pd_rib", (0.38, 0.62, 0.55), rough=0.5)
+    navy = mat("pd_navy", (0.12, 0.16, 0.32), rough=0.8)
+    gold = mat("pd_gold", (0.95, 0.76, 0.28), rough=0.35, metal=0.35)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    wood = mat("wood", WOOD, tex="wood")
+    ink = mat("sd_ink", (0.18, 0.14, 0.12), rough=0.9)
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    wax = mat("pd_wax", (0.97, 0.94, 0.85), rough=0.6)
+    flame = mat("il_flame", (1.0, 0.75, 0.3), emit=(1.0, 0.6, 0.2), emit_strength=2.0)
+    bear = lambda deg, r: (r * math.sin(math.radians(deg)), r * math.cos(math.radians(deg)))
+    # ---- the floor: a round plinth, a darker ring for the columns, the pale middle the behavior paints on
+    cyl("pd_plinth", 3.75, 3.8, 0.08, (0, 0, 0.04), stone, verts=64, bevel=0.02)
+    cyl("pd_floor", 3.0, 3.0, 0.012, (0, 0, 0.086), floor, verts=64, bevel=0)
+    _ring("pd_floor_edge", 3.0, 0.09, 0.035, brass, verts=64)
+    # ---- eight columns with bases and capitals
+    for k in range(8):
+        x, y = bear(22.5 + k * 45, PD_COLR)
+        cyl("pd_base", 0.27, 0.3, 0.16, (x, y, 0.16), pale, verts=20, bevel=0.02)
+        cyl("pd_col", 0.15, 0.18, PD_TOP - 0.5, (x, y, 0.24 + (PD_TOP - 0.5) / 2), pale, verts=20, bevel=0.01)
+        for z in (0.5, PD_TOP - 0.5): cyl("pd_collar", 0.2, 0.2, 0.04, (x, y, z), pale, verts=20, bevel=0.01)
+        cyl("pd_cap", 0.2, 0.32, 0.22, (x, y, PD_TOP - 0.15), pale, verts=20, bevel=0.02)
+    # ---- the ring beam (entablature), a gold band with letters, the navy starry ceiling
+    cyl("pd_beam", PD_COLR + 0.45, PD_COLR + 0.45, 0.42, (0, 0, PD_TOP + 0.17), pale, verts=64, bevel=0.03)
+    _ring("pd_band", PD_COLR + 0.46, PD_TOP + 0.12, 0.05, gold, verts=64)
+    cyl("pd_cornice", PD_COLR + 0.62, PD_COLR + 0.5, 0.12, (0, 0, PD_TOP + 0.44), stone, verts=64, bevel=0.02)
+    cyl("pd_ceiling", PD_COLR + 0.3, PD_COLR + 0.3, 0.02, (0, 0, PD_TOP - 0.045), navy, verts=64, bevel=0)
+    random.seed(24)
+    for i in range(70):
+        a, rr = random.uniform(0, 2 * math.pi), math.sqrt(random.uniform(0.04, 1)) * (PD_COLR + 0.1)
+        sphere("pd_star", random.uniform(0.025, 0.05), (rr * math.cos(a), rr * math.sin(a), PD_TOP - 0.06), gold, sub=1)
+    # the brass ceiling rose the wire hangs from
+    cyl("pd_rose", 0.32, 0.22, 0.08, (0, 0, PD_TOP - 0.09), brass, verts=32, bevel=0.01)
+    cyl("pd_chuck", 0.07, 0.05, 0.14, (0, 0, PD_TOP - 0.18), brass, verts=16, bevel=0.005)
+    e = bpy.data.objects.new("pend_pivot", None); bpy.context.collection.objects.link(e); e.location = (0, 0, PD_TOP - 0.25)
+    # ---- the dome + cupola
+    _halfdome("pd_dome", PD_COLR + 0.55, 2.0, PD_TOP + 0.5, copper)
+    for k in range(16):
+        a = k * math.pi / 8
+        rib = _beam("pd_rib", (math.cos(a) * (PD_COLR + 0.55), math.sin(a) * (PD_COLR + 0.55), PD_TOP + 0.5), (math.cos(a) * 1.2, math.sin(a) * 1.2, PD_TOP + 0.5 + 1.85), 0.07, 0.07, ribm, bevel=0.01)
+    ct = PD_TOP + 2.35
+    cyl("pd_cupola_base", 0.75, 0.75, 0.2, (0, 0, ct), pale, verts=24, bevel=0.02)
+    for k in range(6):
+        x, y = math.cos(k * math.pi / 3) * 0.55, math.sin(k * math.pi / 3) * 0.55
+        cyl("pd_cupola_post", 0.06, 0.06, 0.6, (x, y, ct + 0.4), pale, verts=10, bevel=0)
+    cyl("pd_cupola_cap", 0.8, 0.12, 0.55, (0, 0, ct + 0.98), copper, verts=24, bevel=0.02)
+    sphere("pd_finial", 0.16, (0, 0, ct + 1.36), gold, sub=3)
+    cyl("pd_spike", 0.03, 0.0, 0.45, (0, 0, ct + 1.65), gold, verts=8)
+    # ---- the brass rail on posts, with a gap facing the yard
+    posts = [d for d in range(0, 360, 20) if min(abs(d - PD_GAP), 360 - abs(d - PD_GAP)) > 24]
+    for d in posts:
+        x, y = bear(d, PD_RAIL)
+        cyl("pd_post", 0.035, 0.035, 0.72, (x, y, 0.45), brass, verts=10, bevel=0)
+        sphere("pd_knob", 0.055, (x, y, 0.83), brass, sub=2)
+    for d in posts:
+        d2 = d + 20
+        if d2 % 360 not in posts: continue
+        p0, p1 = bear(d, PD_RAIL), bear(d2, PD_RAIL)
+        for z in (0.8, 0.45):
+            a, b = Vector((p0[0], p0[1], z)), Vector((p1[0], p1[1], z)); dv = b - a
+            o = cyl("pd_railbar", 0.025 if z > 0.5 else 0.015, 0.025 if z > 0.5 else 0.015, dv.length, (0, 0, 0), brass, verts=8, bevel=0)
+            o.rotation_mode = "QUATERNION"; o.rotation_quaternion = dv.to_track_quat("Z", "Y"); o.location = (a + b) / 2
+    # the hook at north where the bob gets tied back in the morning
+    x, y = bear(0, PD_RAIL)
+    _ring("pd_hook", 0.07, 0, 0.015, brass).location = (x, y - 0.06, 0.6)
+    # ---- the thread-burning stool: a candle, a spool of cotton thread, matches (Foucault's trick, 1851)
+    sx, sy = bear(22, 3.25)
+    cyl("pd_stool", 0.24, 0.24, 0.05, (sx, sy, 0.5), wood, verts=20, bevel=0.01)
+    for k in range(3):
+        lx, ly = sx + 0.16 * math.cos(k * 2.09), sy + 0.16 * math.sin(k * 2.09)
+        cyl("pd_stool_leg", 0.025, 0.025, 0.48, (lx, ly, 0.24), wood, verts=8, bevel=0)
+    cyl("pd_candle_dish", 0.09, 0.07, 0.025, (sx - 0.06, sy, 0.54), brass, verts=16, bevel=0)
+    cyl("pd_candle", 0.03, 0.03, 0.16, (sx - 0.06, sy, 0.63), wax, verts=12, bevel=0)
+    cyl("pd_flame", 0.018, 0.0, 0.05, (sx - 0.06, sy, 0.735), flame, verts=8, bevel=0)
+    cyl("pd_spool", 0.045, 0.045, 0.09, (sx + 0.1, sy + 0.05, 0.57), cream, verts=14, bevel=0)
+    for dz in (-0.05, 0.05): cyl("pd_spool_end", 0.06, 0.06, 0.012, (sx + 0.1, sy + 0.05, 0.57 + dz), wood, verts=14, bevel=0)
+    box("pd_matches", (0.12, 0.07, 0.03), (sx + 0.08, sy - 0.12, 0.54), red, bevel=0.005)
+    # ---- the plaque by the gap
+    px, py = bear(PD_GAP - 34, 3.45)
+    box("pd_plaque_post", (0.1, 0.1, 0.7), (px, py, 0.35), wood, bevel=0.01)
+    pl = box("pd_plaque", (1.0, 0.05, 0.55), (0, 0, 0), brass, bevel=0.015)
+    face = math.radians(PD_GAP - 34)
+    pl.rotation_euler = (math.radians(-60), 0, -face + math.pi); pl.location = (px, py, 0.85)
+    for k, line in enumerate(("OJ PENDULUM", "THE FLOOR IS TURNING", "NOT THE SWING")):
+        t = _txt(line, (0, -0.03, 0.13 - k * 0.13), (math.radians(90), 0, 0), 0.085 if k else 0.11, ink, 0.006)
+        t.parent = pl
+    # a little brass spare bob on a cushion, by the plaque (for show)
+    cyl("pd_cushion", 0.2, 0.2, 0.06, (px + 0.35 * math.sin(face + 1.57), py + 0.35 * math.cos(face + 1.57), 0.11), red, verts=16, bevel=0.02)
+
+ASSETS.update({"pendulum": pendulum})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

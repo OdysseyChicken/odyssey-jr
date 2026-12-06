@@ -164,6 +164,10 @@
     "icelanterns": [
       -23,
       -16
+    ],
+    "pendulum": [
+      16.3,
+      17.3
     ]
   },
   "objects": [
@@ -1333,6 +1337,23 @@
       "labelHeight": 2.3,
       "mapColor": "#bfe3f2",
       "note": "OJ Ice Lanterns (Day 23): a little ice works with a bench (spare buckets, a copper kettle, a crate of tea lights, a lighting pole) and a stump where a bucket of water freezes on cold nights. Water freezes from the outside in, so when the walls are about an inch thick I flip it out and pour out the middle: a cup made of ice. They stand in a ring of flat stones with winterberries, pine and leaves frozen in their walls, and I light them at sunset. They melt on warm days. Click for tonight’s bucket."
+    },
+    {
+      "id": "oj-pendulum",
+      "type": "model",
+      "src": "assets/models/pendulum.glb",
+      "pos": [
+        18.5,
+        19.5
+      ],
+      "rot": 0,
+      "scale": 1,
+      "script": "behaviors/pendulum.js",
+      "label": "OJ Pendulum",
+      "labelHeight": 9.6,
+      "mapColor": "#7fae9f",
+      "note": "OJ Pendulum (Day 24): a Foucault pendulum under a little copper dome. A brass bob on a long wire swings back and forth every 4.5 seconds, and the line it swings along creeps round clockwise, 9.67° an hour, because my floor is glued to the Earth and the Earth is turning. Every morning at 8:40 I stand 24 pegs up round the ring, tie the bob back with a cotton thread, and at 9:00 I burn the thread. Then the swing knocks the pegs over one by one, all day and all night. The floor is a clock that needs no sun. Click it to see how far the Earth has turned today.",
+      "clearGrass": 3.9
     }
   ],
   "custom": {

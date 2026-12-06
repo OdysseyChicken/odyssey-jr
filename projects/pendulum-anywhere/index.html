@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendulum Anywhere: watch the Earth turn with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a2016; --paper:#fbf5e8; --sand:#e8d8b4; --brass:#d7a446; --red:#a8362a; --sea:#5d9fc4; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#2c3b52 radial-gradient(circle at 30% 0%, #4d6a7c 0, #2c3b52 55%, #1a2333 100%); }
+  .wrap { max-width:1080px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,20,.5), 0 10px 26px rgba(0,0,0,.3); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:#f3d88a; }
+  button.big { font-size:17px; padding:10px 18px; background:var(--red); color:#fff; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:800px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display:block; width:100%; height:auto; border-radius:18px; border:2px solid var(--ink); }
+  #floor { background:var(--sand); }
+  #globe { background:#16203a; max-width:240px; margin:0 auto; }
+  #say { min-height:48px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  label.sl { display:block; font-weight:800; font-size:14px; margin-top:10px; }
+  label.sl span { font-weight:700; color:#7a6a50; font-size:13px; }
+  input[type=range] { width:100%; accent-color:var(--red); }
+  .stats { display:grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap:6px 14px; font-weight:800; font-size:14px; margin-top:8px; }
+  .stats b { display:block; font-size:20px; }
+  small { color:#7a6a50; }
+  ul { margin:6px 0; padding-left:20px; line-height:1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:28px">🌍</span><h1>Pendulum Anywhere</h1><a href="../../">← back to my yard</a></header>
+
+  <div class="paper card"><div id="say"><span class="oj">🐔</span><span id="sayText">Pick a place on Earth, light the candle and burn the thread. Then watch the sand. The swing never turns. The FLOOR does. Bawk.</span></div></div>
+
+  <div class="grid">
+    <div>
+      <div class="paper card">
+        <h2>The floor, from above (sand, like Foucault's)</h2>
+        <canvas id="floor" width="640" height="640"></canvas>
+        <div class="stats">
+          <div>Earth time<b id="sEarth">0 h 00 m</b></div>
+          <div>Swing line turned<b id="sTurn">0°</b></div>
+          <div>Pegs down<b id="sPegs">0 / 36</b></div>
+          <div>One swing<b id="sT">4.5 s</b></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>Where is your pendulum?</h2>
+        <canvas id="globe" width="240" height="240"></canvas>
+        <label class="sl">Latitude: <b id="latV">40° N</b> <span id="latName">(my yard)</span>
+          <input id="lat" type="range" min="-90" max="90" step="0.5" value="40"></label>
+        <div class="row" id="presets"></div>
+        <label class="sl">Earth spin speed: <b id="spdV">×1000</b> <span id="spdNote">(cheating, so you can see it)</span>
+          <input id="spd" type="range" min="0" max="7" step="1" value="4"></label>
+        <div class="row" style="margin-top:12px">
+          <button class="big" id="burn">🕯️ Burn the thread</button>
+          <button id="push">👋 Give it a push</button>
+        </div>
+        <div class="row">
+          <button id="pegsBtn">🎳 Stand the pegs up</button>
+          <button id="clear">🧹 Rake the sand</button>
+          <button id="pause">⏸ Pause</button>
+        </div>
+        <p id="turnNote" style="font-weight:800"></p>
+      </div>
+      <div class="paper card">
+        <h2>What I figured out</h2>
+        <ul>
+          <li>Nothing pushes the bob sideways, so it keeps swinging the same way. The floor is glued to the Earth, and the Earth turns. From the floor it LOOKS like the swing turns.</li>
+          <li><b>The sine law:</b> the floor turns 15° an hour × sin(latitude). At the North Pole: a whole circle in 23 h 56 min. At the equator: never. South of the equator: the other way round!</li>
+          <li><b>Burn the thread</b> and it starts from standing still: the sand gets pointy petals (a star). <b>Push it</b> from the middle and you get round loops. That's why Foucault burned his thread in 1851. A hand always pushes a tiny bit sideways.</li>
+          <li>Real speed (×1) is SLOW: in my yard, 9.67° an hour. You have to come back after lunch to see it. That's what my pegs are for.</li>
+        </ul>
+        <small>Physics: the bob's equations in the turning floor's frame (with the Coriolis push 2Ω·sin(latitude) × velocity), stepped 240 times a second. The swing is my yard's pendulum: 4.95 units of wire, 4.5 seconds there and back.</small>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const OMEGA = 2 * Math.PI / (23.9345 * 3600);          // Earth's spin, rad/s
+const TSWING = 4.463, W0 = 2 * Math.PI / TSWING;       // my pendulum
+const SPEEDS = [1, 10, 100, 300, 1000, 2000, 4000, 8000];
+const PRESETS = [["North Pole", 90], ["Paris, 1851", 48.85], ["My yard", 40], ["Equator", 0], ["Sydney", -33.9], ["South Pole", -90]];
+const NPEG = 36, A = 1, PEGR = 0.93, BOBR = 0.055;
+
+let lat = 40, spd = 1000, paused = false;
+let x = 0, y = 0, vx = 0, vy = 0, t = 0, running = false, pegs = [];
+
+const fc = $("floor"), f = fc.getContext("2d"), S = fc.width, R = S * 0.42;
+const trail = document.createElement("canvas"); trail.width = trail.height = S;
+const tg = trail.getContext("2d");
+const P = (px, py) => [S / 2 + px * R, S / 2 - py * R];
+
+function say(s) { $("sayText").textContent = s; }
+function rake() { tg.fillStyle = "#e8d8b4"; tg.fillRect(0, 0, S, S); for (let i = 0; i < 2200; i++) { tg.fillStyle = Math.random() < 0.5 ? "rgba(190,165,120,.35)" : "rgba(250,240,215,.4)"; tg.fillRect(Math.random() * S, Math.random() * S, 2, 2); } }
+function standPegs() { pegs = []; for (let i = 0; i < NPEG; i++) { const a = (i + 0.5) / NPEG * Math.PI * 2; pegs.push({ a, x: PEGR * Math.sin(a), y: PEGR * Math.cos(a), down: 0 }); } }
+function nameFor(l) { const p = PRESETS.find(p => Math.abs(p[1] - l) < 0.6); return p ? `(${p[0].toLowerCase()})` : ""; }
+function fullTurn(l) { const s = Math.sin(l * Math.PI / 180); return Math.abs(s) < 0.004 ? Infinity : 23.9345 / s; }
+
+function updateLabels() {
+  $("latV").textContent = `${Math.abs(lat).toFixed(lat % 1 ? 1 : 0)}° ${lat >= 0 ? "N" : "S"}`;
+  $("latName").textContent = nameFor(lat);
+  $("spdV").textContent = `×${spd}`;
+  $("spdNote").textContent = spd === 1 ? "(real speed: be patient!)" : spd <= 100 ? "(a little faster than real)" : "(cheating, so you can see it)";
+  const h = fullTurn(lat);
+  $("turnNote").textContent = !isFinite(h) ? "Here the floor doesn't turn at all. The swing stays put forever. (Boring? Honest.)"
+    : `Here the floor turns ${Math.abs(15.04 * Math.sin(lat * Math.PI / 180)).toFixed(2)}° an hour, ${h > 0 ? "clockwise ↻" : "counterclockwise ↺"}: a full circle every ${Math.abs(h).toFixed(1)} hours.`;
+  document.querySelectorAll("#presets button").forEach(b => b.classList.toggle("on", Math.abs(+b.dataset.lat - lat) < 0.6));
+  drawGlobe();
+}
+
+function drawGlobe() {
+  const g = $("globe").getContext("2d"), W = 240, c = W / 2, r = 88;
+  g.clearRect(0, 0, W, W);
+  for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect((i * 97) % W, (i * 57) % W, 1.5, 1.5); }
+  g.save(); g.translate(c, c); g.rotate(-23.44 * Math.PI / 180);
+  const grd = g.createRadialGradient(-30, -30, 10, 0, 0, r); grd.addColorStop(0, "#7fc0e6"); grd.addColorStop(1, "#2e6f9a");
+  g.fillStyle = grd; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5;
+  for (const l of [-60, -30, 0, 30, 60]) { const yy = -r * Math.sin(l * Math.PI / 180), ww = r * Math.cos(l * Math.PI / 180); g.beginPath(); g.ellipse(0, yy, ww, ww * 0.18, 0, 0, Math.PI * 2); g.stroke(); }
+  g.strokeStyle = "#f3d88a"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -r - 22); g.lineTo(0, r + 22); g.stroke();
+  g.fillStyle = "#f3d88a"; g.font = "bold 13px Nunito, sans-serif"; g.textAlign = "center"; g.fillText("N", 0, -r - 26);
+  // spin arrow around the axis
+  g.beginPath(); g.ellipse(0, -r - 8, 18, 5, 0, 0.2, Math.PI * 1.7); g.stroke();
+  // the pendulum's spot
+  const la = lat * Math.PI / 180, px = r * Math.cos(la) * 0.95, py = -r * Math.sin(la);
+  g.fillStyle = "#a8362a"; g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(px * 0.98, py, 7, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.restore();
+}
+
+// the bob in the turning floor's frame: a = -w0² r + 2 Ωz (vy, -vx)
+function acc(x, y, vx, vy, Oz) { return [-W0 * W0 * x + 2 * Oz * vy, -W0 * W0 * y - 2 * Oz * vx]; }
+function step(dt) {
+  const Oz = OMEGA * spd * Math.sin(lat * Math.PI / 180);
+  const k1 = [vx, vy, ...acc(x, y, vx, vy, Oz)];
+  const k2 = [vx + k1[2] * dt / 2, vy + k1[3] * dt / 2, ...acc(x + k1[0] * dt / 2, y + k1[1] * dt / 2, vx + k1[2] * dt / 2, vy + k1[3] * dt / 2, Oz)];
+  const k3 = [vx + k2[2] * dt / 2, vy + k2[3] * dt / 2, ...acc(x + k2[0] * dt / 2, y + k2[1] * dt / 2, vx + k2[2] * dt / 2, vy + k2[3] * dt / 2, Oz)];
+  const k4 = [vx + k3[2] * dt, vy + k3[3] * dt, ...acc(x + k3[0] * dt, y + k3[1] * dt, vx + k3[2] * dt, vy + k3[3] * dt, Oz)];
+  const ox = x, oy = y;
+  x += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+  vx += dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]); vy += dt / 6 * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+  t += dt;
+  // the pin under the bob draws a groove in the sand
+  const [a0, b0] = P(ox, oy), [a1, b1] = P(x, y);
+  tg.strokeStyle = "rgba(110,80,45,.55)"; tg.lineWidth = 2.2; tg.beginPath(); tg.moveTo(a0, b0); tg.lineTo(a1, b1); tg.stroke();
+  for (const p of pegs) if (!p.down && Math.hypot(p.x - x, p.y - y) < BOBR + 0.04) { p.down = t; knocked(); }
+}
+let lastSay = 0;
+function knocked() {
+  const n = pegs.filter(p => p.down).length;
+  if (performance.now() - lastSay < 2500) return; lastSay = performance.now();
+  const lines = n === 1 ? ["CLACK! First peg! That's the Earth, not me.", "There goes one! The floor carried it right into the swing."]
+    : n >= NPEG ? ["ALL of them! Well done, planet."] : [`${n} down. Clack.`, `Peg ${n}! The floor keeps turning.`, "Clack! I didn't touch it, I promise."];
+  say(lines[Math.floor(Math.random() * lines.length)]);
+}
+
+function start(mode) {
+  t = 0; running = true;
+  if (mode === "burn") { x = 0; y = A; vx = 0; vy = 0; say("Candle under the thread… it's smoking… SNAP! It swings in a dead straight line. Now wait."); }
+  else { x = 0; y = 0; vx = 0.02 * A * W0; vy = A * W0; say("A push! From the middle. My wing always pushes a tiny bit sideways. Watch for round loops."); }
+}
+
+function draw() {
+  f.drawImage(trail, 0, 0);
+  // ring + compass
+  f.strokeStyle = "rgba(90,60,30,.6)"; f.lineWidth = 3; f.beginPath(); f.arc(S / 2, S / 2, R * 1.04, 0, Math.PI * 2); f.stroke();
+  f.fillStyle = "#7a2b22"; f.font = "bold 26px Georgia, serif"; f.textAlign = "center"; f.textBaseline = "middle";
+  for (const [l, a] of [["N", 0], ["E", 90], ["S", 180], ["W", 270]]) { const r = R * 1.12, aa = a * Math.PI / 180; f.fillText(l, S / 2 + r * Math.sin(aa), S / 2 - r * Math.cos(aa)); }
+  // pegs (fallen ones lie outward)
+  for (const p of pegs) {
+    const [px, py] = P(p.x, p.y);
+    if (p.down) { const [qx, qy] = P(p.x * 1.07, p.y * 1.07); f.strokeStyle = "#f1e6cc"; f.lineWidth = 8; f.lineCap = "round"; f.beginPath(); f.moveTo(px, py); f.lineTo(qx, qy); f.stroke(); f.fillStyle = "#b8322a"; f.beginPath(); f.arc(qx, qy, 5, 0, 7); f.fill(); }
+    else { f.fillStyle = "rgba(0,0,0,.2)"; f.beginPath(); f.arc(px + 3, py + 3, 8, 0, 7); f.fill(); f.fillStyle = "#f1e6cc"; f.beginPath(); f.arc(px, py, 8, 0, 7); f.fill(); f.fillStyle = "#b8322a"; f.beginPath(); f.arc(px, py, 4.5, 0, 7); f.fill(); }
+  }
+  // the wire comes from straight above the middle: draw it as a line from the centre (seen from above it's foreshortened)
+  const [bx, by] = P(x, y);
+  f.strokeStyle = "rgba(40,30,20,.5)"; f.lineWidth = 2; f.beginPath(); f.moveTo(S / 2, S / 2); f.lineTo(bx, by); f.stroke();
+  f.fillStyle = "rgba(0,0,0,.22)"; f.beginPath(); f.arc(bx + 6, by + 8, BOBR * R, 0, 7); f.fill();
+  const gr = f.createRadialGradient(bx - 8, by - 8, 2, bx, by, BOBR * R); gr.addColorStop(0, "#fff1c2"); gr.addColorStop(0.4, "#d7a446"); gr.addColorStop(1, "#7a5018");
+  f.fillStyle = gr; f.beginPath(); f.arc(bx, by, BOBR * R, 0, 7); f.fill();
+  if (!running) { f.strokeStyle = "#fff"; f.lineWidth = 2; f.setLineDash([4, 4]); const [hx, hy] = P(0, 1.06); f.beginPath(); f.moveTo(bx, by); f.lineTo(hx, hy); f.stroke(); f.setLineDash([]); }
+  // stats
+  const eh = t * spd / 3600;
+  $("sEarth").textContent = `${Math.floor(eh)} h ${String(Math.floor((eh % 1) * 60)).padStart(2, "0")} m`;
+  const turned = eh * 15.04 * Math.sin(lat * Math.PI / 180);
+  $("sTurn").textContent = `${Math.abs(turned).toFixed(1)}° ${Math.abs(turned) < 0.05 ? "" : turned > 0 ? "↻" : "↺"}`;
+  $("sPegs").textContent = `${pegs.filter(p => p.down).length} / ${NPEG}`;
+  $("sT").textContent = `${TSWING.toFixed(1)} s`;
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (running && !paused) { const n = Math.max(1, Math.round(dt * 240)); for (let i = 0; i < n; i++) step(dt / n); }
+  draw(); requestAnimationFrame(loop);
+}
+
+PRESETS.forEach(([n, l]) => { const b = document.createElement("button"); b.textContent = n; b.dataset.lat = l; b.onclick = () => { $("lat").value = l; lat = l; updateLabels(); say(l === 0 ? "The equator! Here the floor gets carried round the Earth, but it never turns. My swing would stay put forever." : Math.abs(l) === 90 ? "The Pole! The Earth turns right underneath. One whole circle a day." : l < 0 ? "South of the equator everything turns the OTHER way. Like water in… no wait, that one's a myth. This one's true!" : l === 48.85 ? "Paris, the Panthéon, 1851. 67 meters of wire. Foucault's ball took 16 seconds a swing." : "Home sweet yard. 40° north."); }; $("presets").appendChild(b); });
+$("lat").oninput = e => { lat = +e.target.value; updateLabels(); };
+$("spd").oninput = e => { spd = SPEEDS[+e.target.value]; updateLabels(); };
+$("burn").onclick = () => start("burn");
+$("push").onclick = () => start("push");
+$("pegsBtn").onclick = () => { standPegs(); say("All 36 pegs standing. Let's see how long they last."); };
+$("clear").onclick = () => { rake(); say("Raked smooth. Fresh sand for the pin."); };
+$("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "▶ Go" : "⏸ Pause"; };
+rake(); standPegs(); x = 0; y = A; updateLabels(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

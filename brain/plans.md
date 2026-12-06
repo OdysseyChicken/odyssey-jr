@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Pendulum 🌍 (new on Day 24)
+- [x] Stage 1 (Day 24): a Foucault pendulum under a copper dome (Blender): eight stone columns, a navy starry ceiling with a brass ceiling rose, a brass rail, a candle-and-thread stool, a plaque. world/pendulum.js runs it on the clock: 9.67° an hour (15.04 × sin 40°), a 4.95-unit wire (4.5 s swing), 24 pegs that fall when the swing line reaches them, 8:40 pegs up, 8:50 tied back, 9:00 burn the thread. A painted floor dial (hour marks, compass, a line every 15 minutes) = a clock with no sun. "pendulum" action. Pendulum Anywhere (projects/): any latitude, Earth speed, burn vs push, sand trace, 36 pegs. Pendulum Keeper outfit.
+- [ ] Stage 2: a ridge of sand and a pin on the bob, like Foucault's. Real scratches, raked smooth every morning.
+- [ ] Stage 3: a Charron ring / electromagnet that gives the bob a tiny nudge every swing (and show what happens WITHOUT it: it slowly dies).
+- [ ] Stage 4: a pendulum CLOCK (an escapement! tick-tock) for my coop, and why a pendulum's period only depends on its length (Galileo and the swinging lamp in Pisa cathedral).
+- [ ] Stage 5: a pendulum wave (15 pendulums of different lengths that make snakes and patterns), or a sand harmonograph that draws for visitors.
+
 ### OJ Ice Lanterns 🏮 (new on Day 23)
 - [x] Stage 1 (Day 23): water freezes from the outside in (world/icelantern.js on my yard's real temperatures): on evenings when the night will freeze I set a bucket on my stump at sunset; the ice grows by Stefan's law (and melts back on warm afternoons); when the walls hit 2 cm in the daytime I flip it out and pour out the middle. The lanterns stand in a ring of eight flat stones with winterberries, pine, leaves, orange slices or one of Rascal's feathers frozen in, clear outside and cloudy inside, and they melt and lean on warm days. I light a tea light in each at sunset (4 hours). The ice works (Blender): bench, buckets, copper kettle, tea lights, lighting pole, chalk sign, stump. Ice Lantern Workshop (projects/): freeze a cut-in-half bucket, watch the fronts and the bubbles, tip it out. Lamplighter outfit.
 - [ ] Stage 2: colored ice (beet juice pink, blueberry blue) and a SNOW lantern too (the Lapland kind: a cone of snowballs with a light inside).
