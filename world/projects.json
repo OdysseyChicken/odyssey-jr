@@ -1,6 +1,11 @@
 {
   "making": [
     {
+      "title": "Rocket Bench 🚀",
+      "link": "projects/rocket-bench/",
+      "note": "Design and fly a model rocket (Day 25)! Pick a nose, a tube, fins and a bit of clay, and see where it balances (CG) and where the air pushes (CP). Swing it round your head on a string to test it. Then choose an A8-3, B6-4 or C6-5, a parachute or a streamer, set the wind and LAUNCH: it leans into the wind, pops its chute (too early? too late?) and drifts home. Or doesn't. Try the one with no fins."
+    },
+    {
       "title": "Pendulum Anywhere 🌍",
       "link": "projects/pendulum-anywhere/",
       "note": "Watch the Earth turn (Day 24)! Put a Foucault pendulum anywhere: the North Pole, Paris in 1851, my yard, the equator, Sydney. Spin the Earth faster, burn the thread (pointy star petals in the sand) or give it a push (round loops), and watch the swing knock over 36 pegs. South of the equator it turns the OTHER way. At the equator it doesn't turn at all."

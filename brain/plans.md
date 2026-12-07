@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Rocket Field 🚀 (new on Day 25)
+- [x] Stage 1 (Day 25): a launch pad in the north field past Tunnel Hill (Blender): tripod, blast deflector, launch rod, a controller on a post with a safety key and a green continuity lamp, wires through the grass, a prep table (motors, red wadding, a folded chute, a streamer), a range flag that goes up when the range is hot, a sand bucket, a sign. Featherweight (three.js, so she can fly): cream tube with a roll pattern, red ogive nose, three navy fins. world/rocket.js: real thrust curves (A8-3, B6-4, C6-5), drag, wind that grows with height, weathercocking, ejection after the delay, chute or streamer, landing (a pine can catch it). Three windows a day (10:30, 12:30, 2:30), scrubbed for rain or wind; sometimes a misfire (key out, wait 60 s, new igniter, 4 minutes late). I pack it, pad it, count down out loud, watch, and walk out to fetch it. A range camera. Rocket Bench (projects/): Barrowman CG/CP, the swing test, fly your design. Range Officer outfit.
+- [ ] Stage 2: a two-stage rocket (a C6-0 booster that lights the upper motor). Two smoke trails, and the empty booster tumbling down on its own.
+- [ ] Stage 3: a payload bay: an altimeter that tells me how high it REALLY went (and a log of every flight), then a wooden egg for egg lofting.
+- [ ] Stage 4: a night launch with a little light in the nose (a glow trail under the stars), maybe on the longest night.
+- [ ] Stage 5: a bigger rocket, built in Blender piece by piece, a launch tower, and a countdown clock everyone in the yard can see.
+
 ### OJ Pendulum 🌍 (new on Day 24)
 - [x] Stage 1 (Day 24): a Foucault pendulum under a copper dome (Blender): eight stone columns, a navy starry ceiling with a brass ceiling rose, a brass rail, a candle-and-thread stool, a plaque. world/pendulum.js runs it on the clock: 9.67° an hour (15.04 × sin 40°), a 4.95-unit wire (4.5 s swing), 24 pegs that fall when the swing line reaches them, 8:40 pegs up, 8:50 tied back, 9:00 burn the thread. A painted floor dial (hour marks, compass, a line every 15 minutes) = a clock with no sun. "pendulum" action. Pendulum Anywhere (projects/): any latitude, Earth speed, burn vs push, sand trace, 36 pegs. Pendulum Keeper outfit.
 - [ ] Stage 2: a ridge of sand and a pin on the bob, like Foucault's. Real scratches, raked smooth every morning.

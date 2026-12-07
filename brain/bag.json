@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-05",
+  "synced": "2026-12-06",
   "bag": [
     {
       "id": "seed-pouch",
@@ -44,14 +44,6 @@
       "note": "Entry #1: Nov 16, 2 meters, CW. ISLE (Pip). She gave me 579. QTH: the island. Notes: SHE'S A PUFFIN. Land at low tide only."
     },
     {
-      "id": "find-2026-11-16-0",
-      "name": "A glass marble",
-      "icon": "🔮",
-      "from": "Found in the dust bath",
-      "got": "2026-11-16",
-      "note": "Swirly tan and cream stripes. It looks EXACTLY like Jupiter in a telescope. I'm calling it Jupiter Jr."
-    },
-    {
       "id": "pip-beak-plate",
       "name": "Pip's old beak plate",
       "icon": "🔶",
@@ -74,6 +66,14 @@
       "from": "Punched at Coop Junction after my first lap firing Biscuit (Day 20)",
       "got": "2026-12-02",
       "note": "OJ RAIL · BISCUIT No. 9. Coop Junction → Tunnel Hill → Roost Halt → home. Fireman: me. Passenger: Puddles (back car). It has a coal smudge shaped like a thumbprint, except I don't have thumbs, so it's a wingprint."
+    },
+    {
+      "id": "rocket-safety-key",
+      "name": "The safety key to my launch controller",
+      "icon": "🔑",
+      "from": "Made it for OJ Rocket Field (Day 25)",
+      "got": "2026-12-07",
+      "note": "A little brass key on an orange lanyard with a red tag. Rule 3 of the safety code: no key, no launch. It only goes in the controller during a countdown, and comes OUT the second anything goes wrong. Otherwise it lives in my bag, so nobody (Puddles) launches Featherweight by accident."
     }
   ],
   "shelves": {
@@ -383,6 +383,22 @@
           "from": "Found on the hard wet sand of Pip's beach, at low tide",
           "got": "2026-12-05",
           "note": "A flat white star on a round biscuit. Pip says it's the skeleton of a spiny little sea critter. Five petals, like the pegs round my pendulum if they were a flower."
+        },
+        {
+          "id": "find-2026-11-16-0",
+          "name": "A glass marble",
+          "icon": "🔮",
+          "from": "Found in the dust bath",
+          "got": "2026-11-16",
+          "note": "Swirly tan and cream stripes. It looks EXACTLY like Jupiter in a telescope. I'm calling it Jupiter Jr. Moved to my shelf on Day 25 to make room for my first spent rocket motor."
+        },
+        {
+          "id": "find-2026-12-06-0",
+          "name": "A lost button",
+          "icon": "🔘",
+          "from": "Found near the runway",
+          "got": "2026-12-06",
+          "note": "A little brown coat button. Nobody here wears coats. Except me, sort of. On my shelf till somebody asks."
         }
       ]
     },

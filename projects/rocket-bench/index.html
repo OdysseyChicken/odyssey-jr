@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Bench: design and fly a model rocket with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a2016; --paper:#fbf5e8; --red:#c23a2c; --navy:#1d2340; --cream:#f3ead6; --gold:#d7a446; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#7fb2d6 linear-gradient(#5f93c2, #a9d0e6 60%, #cfe6c6); }
+  .wrap { max-width:1100px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,20,.45), 0 10px 26px rgba(0,0,0,.2); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button, select { font-family:inherit; color:inherit; cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:#f3d88a; }
+  button.big { font-size:17px; padding:10px 20px; background:var(--red); color:#fff; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap:14px; }
+  @media (max-width:820px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display:block; width:100%; height:auto; border-radius:16px; border:2px solid var(--ink); }
+  #side { background:#fffaf0; }
+  #sky { background:linear-gradient(#6c9fd0, #cde4f0); }
+  #swing { background:#e9f2d8; max-width:280px; margin:0 auto; }
+  #say { min-height:48px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  label.sl { display:block; font-weight:800; font-size:14px; margin-top:8px; }
+  label.sl span { font-weight:700; color:#7a6a50; font-size:13px; float:right; }
+  input[type=range] { width:100%; accent-color:var(--red); }
+  .stats { display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap:6px 14px; font-weight:800; font-size:13px; margin-top:8px; }
+  .stats b { display:block; font-size:19px; }
+  .verdict { font-weight:800; padding:8px 12px; border-radius:12px; border:2px solid var(--ink); margin-top:8px; }
+  .good { background:#d9efc4; } .warn { background:#f8e3a6; } .bad { background:#f3c0b6; }
+  small { color:#7a6a50; }
+  ul { margin:6px 0; padding-left:20px; line-height:1.45; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:50%; border:2px solid var(--ink); vertical-align:-2px; margin:0 4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:28px">🚀</span><h1>Rocket Bench</h1><a href="../../">← back to my yard</a></header>
+
+  <div class="paper card"><div id="say"><span class="oj">🐔</span><span id="sayText">Build a rocket on my bench. The rule I learned today: the CG (where it balances) has to be IN FRONT of the CP (where the wind pushes). Then it flies like an arrow. If not... it flies like me.</span></div></div>
+
+  <div class="grid">
+    <div>
+      <div class="paper card">
+        <h2>1. Build it</h2>
+        <div class="row">Nose:
+          <button data-nose="cone">Cone</button><button data-nose="ogive" class="on">Ogive</button><button data-nose="ellip">Round</button>
+        </div>
+        <label class="sl">Nose length <span id="vNose"></span><input id="nose" type="range" min="4" max="16" step="0.5" value="9"></label>
+        <label class="sl">Body tube length <span id="vBody"></span><input id="body" type="range" min="12" max="60" step="1" value="33"></label>
+        <div class="row">Tube:
+          <button data-tube="1.86">BT-20 (1.9 cm)</button><button data-tube="2.48" class="on">BT-50 (2.5 cm)</button><button data-tube="4.1">BT-60 (4.1 cm)</button>
+        </div>
+        <div class="row">Fins: <button data-fins="3" class="on">3</button><button data-fins="4">4</button></div>
+        <label class="sl">Fin root (where it glues on) <span id="vRoot"></span><input id="root" type="range" min="2" max="12" step="0.5" value="7"></label>
+        <label class="sl">Fin tip <span id="vTip"></span><input id="tip" type="range" min="0" max="10" step="0.5" value="3"></label>
+        <label class="sl">Fin span (how far it sticks out) <span id="vSpan"></span><input id="span" type="range" min="1" max="10" step="0.5" value="5"></label>
+        <label class="sl">Fin sweep <span id="vSweep"></span><input id="sweep" type="range" min="0" max="10" step="0.5" value="4"></label>
+        <label class="sl">Clay in the nose <span id="vClay"></span><input id="clay" type="range" min="0" max="20" step="1" value="0"></label>
+        <div class="row" style="margin-top:12px"><button id="preset1">Featherweight (mine)</button><button id="preset2">Stubby</button><button id="preset3">Needle</button><button id="preset4">Fins? Who needs fins</button></div>
+      </div>
+      <div class="paper card">
+        <h2>2. The swing test</h2>
+        <p>Tie a string at the balance point (CG) and swing it round your head. A stable rocket points its nose the way it's going. An unstable one tumbles. (Do it outside. Ask me how I know.)</p>
+        <canvas id="swing" width="280" height="280"></canvas>
+        <div class="row" style="justify-content:center"><button id="swingBtn">🌀 Swing it</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>Side view</h2>
+        <canvas id="side" width="700" height="210"></canvas>
+        <div class="legend"><small><i style="background:#3a6ad0"></i>CG: where it balances <i style="background:#c23a2c"></i>CP: where the air pushes</small></div>
+        <div class="stats">
+          <div>Length<b id="sLen"></b></div>
+          <div>Weight (with motor)<b id="sMass"></b></div>
+          <div>Stability<b id="sStab"></b></div>
+          <div>Drag (Cd guess)<b id="sCd"></b></div>
+        </div>
+        <div id="stabV" class="verdict"></div>
+      </div>
+      <div class="paper card">
+        <h2>3. Fly it</h2>
+        <div class="row">Motor:
+          <button data-motor="A8-3">A8-3</button><button data-motor="B6-4">B6-4</button><button data-motor="C6-5" class="on">C6-5</button>
+          &nbsp;Recovery: <button data-rec="chute" class="on">🪂 Chute</button><button data-rec="streamer">🎗️ Streamer</button>
+        </div>
+        <label class="sl">Wind <span id="vWind"></span><input id="wind" type="range" min="0" max="25" step="1" value="5"></label>
+        <label class="sl">Lean the rod downwind <span id="vTilt"></span><input id="tilt" type="range" min="0" max="30" step="1" value="5"></label>
+        <div class="row"><button class="big" id="launch">5, 4, 3, 2, 1... LAUNCH</button></div>
+        <canvas id="sky" width="700" height="420"></canvas>
+        <div class="stats">
+          <div>Off the rod at<b id="fRod">–</b></div>
+          <div>Top speed<b id="fV">–</b></div>
+          <div>Highest point<b id="fApo">–</b></div>
+          <div>Chute popped<b id="fEj">–</b></div>
+          <div>Coming down at<b id="fVd">–</b></div>
+          <div>Landed<b id="fLand">–</b></div>
+        </div>
+        <div id="flyV" class="verdict" style="display:none"></div>
+      </div>
+      <div class="paper card">
+        <h2>What I learned (Day 25)</h2>
+        <ul>
+          <li><b>C6-5</b>: C = total push (each letter doubles: A 2.5, B 5, C 10 newton-seconds). 6 = average push in newtons. 5 = seconds of coasting before the ejection charge pops the chute.</li>
+          <li><b>Barrowman's equations</b> (1966) find the CP: the nose gives a push near its front, the fins a big push at the back. Bigger fins = CP further back = more stable.</li>
+          <li>One to two <b>calibers</b> (body widths) of CG-ahead-of-CP is the sweet spot. Too little: it wobbles and loops. Way too much: it turns hard into every breeze (weathercocking).</li>
+          <li>A stable rocket leans <b>into</b> the wind, then the chute drifts it back. In wind: a smaller motor and a streamer.</li>
+          <li>Pop the chute too early: it's still going fast and rips. Too late: it's nose-diving. The delay number fixes that.</li>
+          <li>Clay in the nose moves the CG forward. That's the cure for a tail-heavy rocket. (I'm a little tail-heavy myself.)</li>
+        </ul>
+        <small>Physics: thrust curves from ThrustCurve.org data, drag 0.5·ρ·Cd·A·v², wind growing with height, the rocket pointing along the air flowing past it. Same math as my real launch pad (world/rocket.js).</small>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { simulate, MOTORS } from "../../world/rocket.js";
+const $ = id => document.getElementById(id);
+const S = { nose: "ogive", tube: 2.48, fins: 3, motor: "C6-5", rec: "chute" };
+const ui = ["nose", "body", "root", "tip", "span", "sweep", "clay", "wind", "tilt"];
+const sayT = t => $("sayText").textContent = t;
+function group(attr, key, cast = x => x) {
+  document.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => {
+    document.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle("on", x === b));
+    S[key] = cast(b.dataset[attr]); refresh();
+  });
+}
+group("nose", "nose"); group("tube", "tube", Number); group("fins", "fins", Number); group("motor", "motor"); group("rec", "rec");
+ui.forEach(id => $(id).oninput = refresh);
+function set(shape, tube, fins, vals) {
+  S.nose = shape; S.tube = tube; S.fins = fins;
+  document.querySelectorAll("[data-nose]").forEach(x => x.classList.toggle("on", x.dataset.nose === shape));
+  document.querySelectorAll("[data-tube]").forEach(x => x.classList.toggle("on", +x.dataset.tube === tube));
+  document.querySelectorAll("[data-fins]").forEach(x => x.classList.toggle("on", +x.dataset.fins === fins));
+  for (const k in vals) $(k).value = vals[k];
+  refresh();
+}
+$("preset1").onclick = () => { set("ogive", 2.48, 3, { nose: 9, body: 33, root: 7, tip: 3, span: 5, sweep: 4, clay: 0 }); sayT("Featherweight! 45 cm, almost exactly as tall as me. She flies straight."); };
+$("preset2").onclick = () => { set("cone", 4.1, 4, { nose: 7, body: 16, root: 7, tip: 4, span: 5.5, sweep: 3, clay: 0 }); sayT("Stubby: short and fat. Short rockets can still be stable if the fins are big enough. Check the swing test."); };
+$("preset3").onclick = () => { set("ogive", 1.86, 3, { nose: 12, body: 58, root: 5, tip: 1.5, span: 3, sweep: 4, clay: 0 }); sayT("The Needle: long and skinny = very stable, and slippery. Watch it go."); };
+$("preset4").onclick = () => { set("ogive", 2.48, 3, { nose: 9, body: 33, root: 2, tip: 0, span: 1, sweep: 0, clay: 0 }); sayT("Tiny fins. Where's the CP now? Don't stand near this one."); };
+
+// ---------- the math (centimetres and grams on the bench) ----------
+function design() {
+  const Ln = +$("nose").value, Lb = +$("body").value, d = S.tube, R = d / 2;
+  const Cr = +$("root").value, Ct = Math.min(+$("tip").value, Cr), Sp = +$("span").value, Xs = +$("sweep").value, N = S.fins, clay = +$("clay").value;
+  const L = Ln + Lb;
+  // nose: Barrowman CP position, balsa volume and its balance point
+  const nk = { cone: { cp: 0.666, vol: 1 / 3, cg: 0.75 }, ogive: { cp: 0.466, vol: 0.53, cg: 0.62 }, ellip: { cp: 0.333, vol: 2 / 3, cg: 0.56 } }[S.nose];
+  const Xn = nk.cp * Ln;
+  const Xb = L - Cr;                                   // fins flush with the back
+  const lm = Math.sqrt(Sp * Sp + (Xs + Ct / 2 - Cr / 2) ** 2);
+  const finCN = (1 + R / (Sp + R)) * (4 * N * (Sp / d) ** 2) / (1 + Math.sqrt(1 + (2 * lm / (Cr + Ct)) ** 2));
+  const Xf = Xb + Xs / 3 * (Cr + 2 * Ct) / (Cr + Ct) + ((Cr + Ct) - Cr * Ct / (Cr + Ct)) / 6;
+  const CP = (2 * Xn + finCN * Xf) / (2 + finCN);
+  // masses (g) and where they sit (cm from the nose tip)
+  const m = MOTORS[S.motor];
+  const tubeG = { 1.86: 0.25, 2.48: 0.33, 4.1: 0.55 }[d];
+  const finArea = (Cr + Ct) / 2 * Sp;                 // cm² per fin
+  const parts = [
+    [0.16 * Math.PI * R * R * Ln * nk.vol, nk.cg * Ln],
+    [clay, 0.55 * Ln],
+    [tubeG * Lb, Ln + Lb / 2],
+    [0.16 * 0.32 * finArea * N, Xb + Cr * 0.45],
+    [S.rec === "chute" ? 7 : 4, Ln + 5],             // chute (or streamer) + shock cord + wadding
+    [4, L - 4],                                      // engine mount + launch lug
+  ];
+  const dry = parts.reduce((a, p) => a + p[0], 0);
+  const all = [...parts, [m.mass * 1000, L - 3.5]];
+  const mass = all.reduce((a, p) => a + p[0], 0);
+  const CG = all.reduce((a, p) => a + p[0] * p[1], 0) / mass;
+  const cal = (CP - CG) / d;
+  const ref = Math.PI * R * R;
+  const cd = Math.min(1.1, 0.42 + 0.015 * N * finArea / ref + (S.nose === "cone" ? 0.03 : 0) + (S.nose === "ellip" ? 0.02 : 0));
+  return { Ln, Lb, L, d, R, Cr, Ct, Sp, Xs, N, clay, CP, CG, cal, mass, dry, cd, finCN };
+}
+
+function stabWord(c) {
+  if (c < 0) return ["UNSTABLE: the CP is in front of the CG. It will loop and tumble. Add clay to the nose or bigger fins.", "bad"];
+  if (c < 1) return ["Marginal: under 1 caliber. It might wobble and spiral. A little more fin or a little nose clay.", "warn"];
+  if (c <= 2.2) return ["Just right: 1 to 2 calibers. An arrow!", "good"];
+  return ["Overstable: it'll be fine, but it will turn HARD into any breeze (weathercocking). Fly it on calm days.", "warn"];
+}
+
+// ---------- drawing the side view ----------
+const side = $("side").getContext("2d");
+function drawSide(D) {
+  const c = side, W = 700, H = 210; c.clearRect(0, 0, W, H);
+  const sc = Math.min(620 / D.L, 130 / (D.d + 2 * D.Sp)), x0 = 40 + (620 - D.L * sc) / 2, y0 = H / 2 + 6;
+  const X = cm => x0 + cm * sc, Y = cm => y0 - cm * sc;
+  // fins (top and bottom)
+  c.fillStyle = "#1d2340"; c.strokeStyle = "#2a2016"; c.lineWidth = 2;
+  for (const s of [1, -1]) {
+    if (D.N === 4 || s === 1 || true) {
+      c.beginPath(); c.moveTo(X(D.L - D.Cr), Y(s * D.R)); c.lineTo(X(D.L - D.Cr + D.Xs), Y(s * (D.R + D.Sp))); c.lineTo(X(D.L - D.Cr + D.Xs + D.Ct), Y(s * (D.R + D.Sp))); c.lineTo(X(D.L), Y(s * D.R)); c.closePath(); c.fill(); c.stroke();
+    }
+  }
+  // body
+  c.fillStyle = "#f3ead6"; c.fillRect(X(D.Ln), Y(D.R), D.Lb * sc, D.d * sc); c.strokeRect(X(D.Ln), Y(D.R), D.Lb * sc, D.d * sc);
+  c.fillStyle = "#c23a2c"; c.fillRect(X(D.Ln + 1), Y(D.R), 1.2 * sc, D.d * sc);
+  // nose
+  c.beginPath(); c.moveTo(X(0), Y(0));
+  for (let i = 0; i <= 30; i++) { const f = i / 30, r = S.nose === "cone" ? f : S.nose === "ogive" ? Math.sqrt(1 - (1 - f) ** 2) ** 0.9 : Math.sqrt(1 - (1 - f) ** 2); c.lineTo(X(f * D.Ln), Y(r * D.R)); }
+  for (let i = 30; i >= 0; i--) { const f = i / 30, r = S.nose === "cone" ? f : S.nose === "ogive" ? Math.sqrt(1 - (1 - f) ** 2) ** 0.9 : Math.sqrt(1 - (1 - f) ** 2); c.lineTo(X(f * D.Ln), Y(-r * D.R)); }
+  c.fillStyle = "#c23a2c"; c.fill(); c.stroke();
+  if (D.clay) { c.fillStyle = "#8a6a4a"; c.beginPath(); c.arc(X(0.55 * D.Ln), Y(0), Math.min(D.R * sc * 0.7, 3 + D.clay * 0.4), 0, 7); c.fill(); }
+  // CG and CP markers
+  const mark = (x, col, label, below) => {
+    c.strokeStyle = col; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(x), 12); c.lineTo(X(x), H - 12); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(X(x), Y(0), 9, 0, 7); c.fill(); c.strokeStyle = "#2a2016"; c.stroke();
+    c.fillStyle = col; if (label === "CG") { c.beginPath(); c.moveTo(X(x), Y(0)); c.arc(X(x), Y(0), 9, 0, Math.PI / 2); c.fill(); c.beginPath(); c.moveTo(X(x), Y(0)); c.arc(X(x), Y(0), 9, Math.PI, Math.PI * 1.5); c.fill(); }
+    else { c.beginPath(); c.arc(X(x), Y(0), 5, 0, 7); c.fill(); }
+    c.font = "800 14px Nunito, sans-serif"; c.textAlign = "center"; c.fillStyle = col; c.fillText(`${label} ${x.toFixed(1)} cm`, X(x), below ? H - 2 : 12);
+  };
+  mark(D.CG, "#3a6ad0", "CG", false); mark(D.CP, "#c23a2c", "CP", true);
+}
+
+function refresh() {
+  const D = design();
+  $("vNose").textContent = $("nose").value + " cm"; $("vBody").textContent = $("body").value + " cm"; $("vRoot").textContent = $("root").value + " cm";
+  $("vTip").textContent = Math.min(+$("tip").value, +$("root").value) + " cm"; $("vSpan").textContent = $("span").value + " cm"; $("vSweep").textContent = $("sweep").value + " cm";
+  $("vClay").textContent = $("clay").value + " g"; $("vWind").textContent = `${$("wind").value} mph${+$("wind").value > 20 ? " (over 20: the safety code says NO)" : ""}`; $("vTilt").textContent = $("tilt").value + "°" + (+$("tilt").value > 30 ? "" : "");
+  $("sLen").textContent = D.L.toFixed(0) + " cm"; $("sMass").textContent = D.mass.toFixed(0) + " g"; $("sStab").textContent = D.cal.toFixed(2) + " cal"; $("sCd").textContent = D.cd.toFixed(2);
+  const [w, k] = stabWord(D.cal); $("stabV").textContent = w; $("stabV").className = "verdict " + k;
+  drawSide(D);
+  return D;
+}
+
+// ---------- the swing test ----------
+const sw = $("swing").getContext("2d"); let swingT = 0, swinging = false;
+function drawSwing(t) {
+  const c = sw, D = design(); c.clearRect(0, 0, 280, 280);
+  const a = t * 4, cx = 140, cy = 140, r = 95;
+  const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+  c.strokeStyle = "#7a6a50"; c.setLineDash([3, 5]); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(cx, cy, 16, 0, 7); c.fill(); c.font = "22px serif"; c.textAlign = "center"; c.fillText("🐔", cx, cy + 8);
+  c.strokeStyle = "#2a2016"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke();
+  // heading: stable = tangent (nose forward); unstable = tumbling
+  let h = a + Math.PI / 2;
+  if (D.cal < 0) h += t * 11 + Math.sin(t * 5) * 2; else if (D.cal < 1) h += Math.sin(t * 9) * (1 - D.cal) * 0.9;
+  const sc = 70 / D.L, cgOff = D.CG;
+  c.save(); c.translate(x, y); c.rotate(h);
+  // nose points along +x; the string is tied at the CG
+  const L = D.L * sc, back = -(D.L - cgOff) * sc, front = cgOff * sc, rr = Math.max(3, D.R * sc * 1.6);
+  c.fillStyle = "#f3ead6"; c.strokeStyle = "#2a2016"; c.fillRect(back, -rr, L - D.Ln * sc, rr * 2); c.strokeRect(back, -rr, L - D.Ln * sc, rr * 2);
+  c.fillStyle = "#c23a2c"; c.beginPath(); c.moveTo(front, 0); c.lineTo(front - D.Ln * sc, -rr); c.lineTo(front - D.Ln * sc, rr); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = "#1d2340"; const fs = Math.max(4, D.Sp * sc * 1.4);
+  for (const s of [1, -1]) { c.beginPath(); c.moveTo(back + D.Cr * sc, s * rr); c.lineTo(back + D.Ct * sc * 0.5, s * (rr + fs)); c.lineTo(back, s * (rr + fs)); c.lineTo(back, s * rr); c.closePath(); c.fill(); }
+  c.restore();
+  c.font = "800 13px Nunito, sans-serif"; c.fillStyle = "#2a2016"; c.fillText(D.cal < 0 ? "Tumbling! Unstable." : D.cal < 1 ? "Wobbly... marginal." : "Nose first. Stable!", 140, 272);
+}
+$("swingBtn").onclick = () => { swinging = true; swingT = 0; const D = design(); sayT(D.cal < 0 ? "WHOA. It flipped around and went tail first. That's what an unstable rocket does in the sky, except the sky doesn't have a string." : D.cal < 1 ? "It mostly points forward but it wobbles. I'd add a pinch of clay to the nose." : "Nose first, every time round. That's an arrow. (I'm dizzy.)"); };
+function swingLoop(ts) { if (swinging) { swingT += 1 / 60; if (swingT > 6) swinging = false; } drawSwing(swingT); requestAnimationFrame(swingLoop); }
+
+// ---------- flying ----------
+const sky = $("sky").getContext("2d"); let flight = null, ft = 0, fStart = 0;
+$("launch").onclick = () => {
+  const D = refresh(); const wind = +$("wind").value;
+  if (wind > 20) { sayT("Wind over 20 mph. Safety code says NO launch. I'm scrubbing. (Turn the wind down.)"); return; }
+  const rk = { dry: D.dry / 1000, dia: D.d / 100, length: D.L / 100, cd: D.cd, chute: 0.3, chuteCd: 1.4 };
+  const f = simulate(rk, S.motor, wind * 0.447, { rodTilt: +$("tilt").value, recovery: S.rec });
+  if (D.cal < 0) {
+    // an unstable rocket doesn't follow the math: it loops and cartwheels, way lower, and lands somewhere silly
+    const pts = []; let x = 0, y = 0, a = 0;
+    for (let t = 0; t < 6; t += 0.05) { a += 0.35 + Math.sin(t * 3) * 0.1; const sp = t < MOTORS[S.motor].burn ? 14 : Math.max(0, 14 - (t - MOTORS[S.motor].burn) * 6); x += Math.sin(a) * sp * 0.05; y += Math.cos(a) * sp * 0.05 - 0.15 * t * 0.05 * 9.8 * 0.2; if (y < 0) { y = 0; pts.push({ t, x, y, phase: "landed", ang: a }); break; } pts.push({ t, x, y, phase: t < MOTORS[S.motor].burn ? "boost" : "coast", ang: a }); }
+    flight = { pts, unstable: true, tLand: pts[pts.length - 1].t, apogee: Math.max(...pts.map(p => p.y)), land: pts[pts.length - 1].x, rodSpeed: f.rodSpeed, maxV: 14 };
+  } else flight = { ...f, D };
+  fStart = performance.now(); ft = 0;
+  sayT("5... 4... 3... 2... 1...");
+  $("flyV").style.display = "none";
+};
+function drawSky() {
+  const c = sky, W = 700, H = 420; c.clearRect(0, 0, W, H);
+  // ground and pad
+  c.fillStyle = "#8cc96b"; c.fillRect(0, H - 40, W, 40);
+  if (!flight) { c.fillStyle = "#2a2016"; c.font = "800 18px Nunito, sans-serif"; c.textAlign = "center"; c.fillText("Build it, then press LAUNCH", W / 2, H / 2); return; }
+  const F = flight, P = F.pts;
+  const minX = Math.min(0, ...P.map(p => p.x)), maxX = Math.max(1, ...P.map(p => p.x)), maxY = Math.max(5, F.apogee);
+  const sc = Math.min((W - 80) / Math.max(10, maxX - minX), (H - 80) / maxY);
+  const X = x => 40 + (x - minX) * sc + ((W - 80) - (maxX - minX) * sc) / 2, Y = y => H - 40 - y * sc;
+  // a little height scale
+  c.fillStyle = "rgba(42,32,22,.6)"; c.font = "700 12px Nunito, sans-serif"; c.textAlign = "left";
+  const step = maxY > 200 ? 100 : maxY > 80 ? 50 : maxY > 30 ? 10 : 5;
+  for (let h = step; h < maxY * 1.05; h += step) { c.fillRect(0, Y(h), 8, 1); c.fillText(`${h} m`, 10, Y(h) + 4); }
+  c.fillStyle = "#6b5a46"; c.fillRect(X(0) - 8, H - 44, 16, 6);
+  // real time on the way up; the long float down plays at 5x (with a little fast-forward sign)
+  const e = (performance.now() - fStart) / 1000 - 1.5, te = F.unstable ? 1e9 : F.tEject + 1.5;
+  const t = Math.min(F.tLand, e < te ? e : te + (e - te) * 5);
+  if (e > te && t < F.tLand) { c.fillStyle = "rgba(42,32,22,.7)"; c.font = "800 14px Nunito, sans-serif"; c.textAlign = "right"; c.fillText("⏩ x5", W - 12, 22); }
+  ft = t;
+  // trail
+  c.lineWidth = 3;
+  for (let i = 1; i < P.length && P[i].t <= t; i++) {
+    const p = P[i - 1], q = P[i];
+    c.strokeStyle = q.phase === "boost" ? "rgba(255,150,60,.9)" : q.phase === "coast" ? "rgba(255,255,255,.85)" : "rgba(42,32,22,.25)";
+    c.setLineDash(q.phase === "chute" ? [4, 6] : []); c.beginPath(); c.moveTo(X(p.x), Y(p.y)); c.lineTo(X(q.x), Y(q.y)); c.stroke();
+  }
+  c.setLineDash([]);
+  // the rocket now
+  const i = Math.max(0, Math.min(P.length - 1, Math.floor(Math.max(0, t) / 0.05))), p = t < 0 ? { x: 0, y: 0, ang: 0, phase: "pad" } : P[i];
+  c.save(); c.translate(X(p.x), Y(p.y));
+  if (p.phase === "chute" || (p.phase === "landed" && !F.unstable)) {
+    if (S.rec === "chute") { c.fillStyle = "#f08a24"; c.beginPath(); c.arc(0, -26, 14, Math.PI, 0); c.fill(); c.strokeStyle = "#5a4a3a"; c.lineWidth = 1; c.beginPath(); c.moveTo(-14, -26); c.lineTo(0, -4); c.lineTo(14, -26); c.stroke(); }
+    else { c.strokeStyle = "#f7cf3a"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -4); for (let k = 1; k < 8; k++) c.lineTo(Math.sin(k + performance.now() / 80) * 4, -4 - k * 5); c.stroke(); }
+    c.rotate(1.3);
+  } else c.rotate(p.ang ?? 0);
+  c.fillStyle = "#f3ead6"; c.strokeStyle = "#2a2016"; c.lineWidth = 1.5; c.fillRect(-3, -14, 6, 16); c.strokeRect(-3, -14, 6, 16);
+  c.fillStyle = "#c23a2c"; c.beginPath(); c.moveTo(-3, -14); c.lineTo(0, -21); c.lineTo(3, -14); c.fill();
+  c.fillStyle = "#1d2340"; c.beginPath(); c.moveTo(-3, -2); c.lineTo(-7, 3); c.lineTo(-3, 2); c.fill(); c.beginPath(); c.moveTo(3, -2); c.lineTo(7, 3); c.lineTo(3, 2); c.fill();
+  if (p.phase === "boost") { c.fillStyle = "#ffb347"; c.beginPath(); c.moveTo(-3, 2); c.lineTo(0, 12 + Math.random() * 6); c.lineTo(3, 2); c.fill(); }
+  c.restore();
+  // apogee mark
+  if (!F.unstable && t > F.tApogee) { c.fillStyle = "#2a2016"; c.font = "800 13px Nunito, sans-serif"; c.textAlign = "center"; const a = P.reduce((m, q) => q.y > m.y ? q : m, P[0]); c.fillText(`top: ${Math.round(F.apogee)} m (${Math.round(F.apogee * 3.281)} ft)`, X(a.x), Y(a.y) - 30); }
+  // stats when done
+  if (t >= F.tLand && $("flyV").style.display === "none") report(F);
+}
+function report(F) {
+  const ft = m => Math.round(m * 3.281);
+  $("fRod").textContent = `${F.rodSpeed.toFixed(1)} m/s`;
+  $("fV").textContent = `${Math.round(F.maxV * 2.237)} mph`;
+  $("fApo").textContent = `${Math.round(F.apogee)} m / ${ft(F.apogee)} ft`;
+  const v = $("flyV"); v.style.display = "block";
+  if (F.unstable) {
+    $("fEj").textContent = "in the dirt"; $("fVd").textContent = "–"; $("fLand").textContent = `${Math.abs(F.land).toFixed(0)} m away`;
+    v.textContent = "It looped, cartwheeled and corkscrewed into the grass. Unstable rockets don't go up. They go EVERYWHERE. Move the CG forward (clay!) or the CP back (bigger fins)."; v.className = "verdict bad";
+    sayT("I hit the dirt. Puddles hit the pond. Nobody got hurt. That's why there's a countdown and a 15-foot rule."); return;
+  }
+  const early = F.tApogee - F.tEject;
+  $("fEj").textContent = early > 0 ? `${early.toFixed(1)} s before the top` : `${(-early).toFixed(1)} s after the top`;
+  const last = F.pts.filter(p => p.phase === "chute").slice(-10); const vd = last.length > 2 ? Math.abs((last[last.length - 1].y - last[0].y) / (last[last.length - 1].t - last[0].t)) : 0;
+  $("fVd").textContent = `${vd.toFixed(1)} m/s`;
+  $("fLand").textContent = `${Math.abs(F.land).toFixed(0)} m ${F.land > 0 ? "downwind" : "upwind"}`;
+  const msgs = []; let k = "good";
+  if (F.rodSpeed < 10) { msgs.push(`Off the rod at only ${F.rodSpeed.toFixed(1)} m/s: too slow for the fins to grab the air, so it wobbles. Lighter rocket or a punchier motor.`); k = "warn"; }
+  if (F.ejectSpeed > 18 && early > 0) { msgs.push(`The chute popped at ${Math.round(F.ejectSpeed)} m/s while still climbing. Rrrrip! Pick a motor with a longer delay.`); k = "bad"; }
+  else if (F.ejectSpeed > 18) { msgs.push(`It was already nose-diving at ${Math.round(F.ejectSpeed)} m/s when the chute popped: the shock cord zippers the tube. Shorter delay!`); k = "bad"; }
+  else msgs.push(`The chute popped right near the top (moving just ${F.ejectSpeed.toFixed(1)} m/s). Perfect delay.`);
+  if (Math.abs(F.land) > 250) { msgs.push(`Landed ${Math.round(Math.abs(F.land))} m away. That's past my fence, past Pip's beach, practically the next county. Smaller motor or a streamer on windy days.`); if (k === "good") k = "warn"; }
+  if (S.rec === "streamer" && vd > 7 && F.D && F.D.mass > 70) { msgs.push("A heavy rocket on a streamer comes in hot. Might snap a fin."); if (k === "good") k = "warn"; }
+  v.textContent = msgs.join(" "); v.className = "verdict " + k;
+  sayT(k === "good" ? `${Math.round(F.apogee)} metres! That's ${Math.round(F.apogee / 0.45)} Featherweights stacked up. Or ${Math.round(F.apogee / 0.4)} of me.` : k === "bad" ? "Hmm. Let's try a different delay." : "It flew! Not perfectly. Read the note.");
+}
+function loop() { drawSky(); requestAnimationFrame(loop); }
+refresh(); requestAnimationFrame(swingLoop); loop();
+</script>
+</body>
+</html>

@@ -168,6 +168,22 @@
     "pendulum": [
       16.3,
       17.3
+    ],
+    "rocketprep": [
+      15.4,
+      -29.7
+    ],
+    "rocketpad": [
+      12.9,
+      -32.8
+    ],
+    "rocketry": [
+      9.1,
+      -29.9
+    ],
+    "rocketfetch": [
+      13,
+      -30
     ]
   },
   "objects": [
@@ -1354,6 +1370,23 @@
       "mapColor": "#7fae9f",
       "note": "OJ Pendulum (Day 24): a Foucault pendulum under a little copper dome. A brass bob on a long wire swings back and forth every 4.5 seconds, and the line it swings along creeps round clockwise, 9.67° an hour, because my floor is glued to the Earth and the Earth is turning. Every morning at 8:40 I stand 24 pegs up round the ring, tie the bob back with a cotton thread, and at 9:00 I burn the thread. Then the swing knocks the pegs over one by one, all day and all night. The floor is a clock that needs no sun. Click it to see how far the Earth has turned today.",
       "clearGrass": 3.9
+    },
+    {
+      "id": "oj-rocketfield",
+      "type": "model",
+      "src": "assets/models/rocketfield.glb",
+      "pos": [
+        12,
+        -34
+      ],
+      "rot": 0,
+      "scale": 1,
+      "script": "behaviors/rocket.js",
+      "label": "OJ Rocket Field",
+      "labelHeight": 3.6,
+      "mapColor": "#c23a2c",
+      "clearGrass": 1.5,
+      "note": "OJ Rocket Field (Day 25): a model rocket launch pad in my north field, past Tunnel Hill. My rocket is Featherweight: a cream cardboard tube with a red nose and three navy fins, almost exactly as tall as me. Three launch windows a day (10:30, 12:30, 2:30) if the weather's good: I pack the wadding and the parachute, slide it onto the rod, put the safety key in and COUNT DOWN. It weathercocks into the wind, pops its chute at the top, and I walk out and fetch it. Click it for today's flights, or to watch from the range camera."
     }
   ],
   "custom": {

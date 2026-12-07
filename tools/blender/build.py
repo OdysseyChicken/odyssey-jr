@@ -3793,6 +3793,119 @@ def pendulum():
 
 ASSETS.update({"pendulum": pendulum})
 
+def _pipe(name, p0, p1, r, m, verts=10):
+    # a round rod/wire from p0 to p1
+    a, b = Vector(p0), Vector(p1); d = b - a
+    o = cyl(name, r, r, d.length, (0, 0, 0), m, verts=verts, bevel=0)
+    o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y"); o.location = (a + b) / 2; return o
+
+def rocketfield():
+    # OJ Rocket Field (Day 25): a model rocket launch pad in the north field. The pad (tripod, steel blast deflector,
+    # launch rod) sits on a patch of bare dirt (no dry grass near the pad!). Back 15 chicken-feet: the launch controller
+    # on a post (safety key with a red tag, a green continuity lamp, a big red button that springs back), its wires
+    # snaking over the grass to two alligator clips. A folding prep table with a box of motors, red wadding, a folded
+    # parachute and a yellow streamer. A range flag, a sand bucket, a sign. The rocket itself is live (behaviors/rocket.js).
+    # Named: rk_seat (where the rocket sits on the rod), rk_table (where it lies on the table), rk_lamp, rk_key, rk_flag.
+    wood = mat("wood", WOOD, tex="wood")
+    planks = mat("planks", WOOD, tex="planks", scale=(1, 1))
+    dirt = mat("rk_dirt", (0.62, 0.5, 0.36), tex="dirt", scale=(2, 2))
+    steel = mat("rk_steel", (0.62, 0.64, 0.66), rough=0.4, metal=0.35)
+    dark = mat("rk_dark", (0.2, 0.21, 0.23), rough=0.5, metal=0.3)
+    red = mat("lo_red", (0.78, 0.17, 0.14), rough=0.5)
+    black = mat("rk_black", (0.08, 0.08, 0.09), rough=0.6)
+    cream = mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6)
+    navy = mat("pd_navy", (0.12, 0.16, 0.32), rough=0.8)
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    orange = mat("rk_orange", (0.98, 0.52, 0.12), rough=0.7)
+    yellow = mat("rk_yellow", (0.98, 0.82, 0.2), rough=0.7)
+    card = mat("rk_card", (0.78, 0.62, 0.42), rough=0.85)
+    sand = mat("rk_sand", (0.86, 0.76, 0.55), tex="dirt", scale=(1, 1))
+    ink = mat("sd_ink", (0.18, 0.14, 0.12), rough=0.9)
+    lampg = mat("rk_lamp", (0.3, 0.75, 0.35), rough=0.3, emit=(0.2, 1.0, 0.3), emit_strength=0.2)
+    def empty(name, loc):
+        e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.location = loc; return e
+    # ---- bare dirt circle + the pad
+    cyl("rk_dirt", 1.5, 1.55, 0.04, (0, 0, 0.02), dirt, verts=40, bevel=0.01)
+    for k in range(3):
+        a = math.radians(90 + k * 120)
+        _pipe("rk_leg", (0, 0, 0.42), (math.cos(a) * 0.75, math.sin(a) * 0.75, 0.03), 0.035, steel)
+        cyl("rk_foot", 0.07, 0.07, 0.03, (math.cos(a) * 0.75, math.sin(a) * 0.75, 0.04), dark, verts=12, bevel=0)
+    cyl("rk_hub", 0.08, 0.08, 0.1, (0, 0, 0.42), dark, verts=16, bevel=0.01)
+    box("rk_deflector", (0.62, 0.62, 0.025), (0, 0, 0.48), steel, bevel=0.01)
+    # soot on the deflector from old launches
+    cyl("rk_soot", 0.16, 0.16, 0.004, (0, 0, 0.495), black, verts=20, bevel=0)
+    _pipe("rk_rod", (0, 0.11, 0.49), (0, 0.11, 3.1), 0.016, steel, verts=8)
+    sphere("rk_rodcap", 0.04, (0, 0.11, 3.12), red, sub=2)
+    empty("rk_seat", (0, 0, 0.62))
+    # ---- the wires: from the pad over the grass to the controller, with a little wiggle
+    cx, cy = -3.5, -3.5
+    for col, off in ((red, 0.03), (black, -0.03)):
+        pts = [(0.12 + off, -0.02, 0.62), (0.35, -0.2 + off, 0.06)]
+        for i in range(1, 7):
+            f = i / 7
+            pts.append((0.35 + (cx + 0.2 - 0.35) * f + math.sin(f * 9) * 0.25 + off, -0.2 + (cy + 0.25 + 0.2) * f + math.cos(f * 7) * 0.2, 0.03))
+        pts.append((cx + 0.12 + off, cy + 0.12, 0.05)); pts.append((cx + 0.08 + off, cy + 0.05, 0.78))
+        for a, b in zip(pts, pts[1:]): _pipe("rk_wire", a, b, 0.012, col, verts=6)
+    for col, off in ((red, 0.05), (black, -0.05)):   # the alligator clips on the igniter
+        box("rk_clip", (0.03, 0.09, 0.02), (off, 0.02, 0.64), col, rot=(0.4, 0, 0), bevel=0.005)
+    # ---- the controller on its post
+    box("rk_post", (0.14, 0.14, 0.82), (cx, cy, 0.41), wood, bevel=0.01)
+    ctl = box("rk_box", (0.42, 0.28, 0.16), (cx, cy, 0.9), mat("rk_ctlbox", (0.86, 0.2, 0.15), rough=0.45), bevel=0.02)
+    cyl("rk_button", 0.06, 0.06, 0.05, (cx + 0.09, cy - 0.02, 1.0), red, verts=20, bevel=0.01)
+    cyl("rk_buttonring", 0.08, 0.08, 0.02, (cx + 0.09, cy - 0.02, 0.985), dark, verts=20, bevel=0)
+    sphere("rk_lamp", 0.035, (cx - 0.02, cy + 0.08, 0.99), lampg, sub=2)
+    cyl("rk_keyhole", 0.035, 0.035, 0.02, (cx - 0.12, cy - 0.04, 0.985), brass, verts=16, bevel=0)
+    key = box("rk_key", (0.025, 0.06, 0.08), (cx - 0.12, cy - 0.04, 1.04), brass, bevel=0.005)
+    tag = box("rk_keytag", (0.01, 0.09, 0.05), (cx - 0.12, cy - 0.1, 1.0), red, bevel=0.005); tag.parent = key
+    tag.location = (0, -0.06, -0.04)
+    t = _txt("ARM", (cx - 0.12, cy - 0.14, 0.985), (0, 0, 0), 0.035, cream, 0.002)
+    t = _txt("LAUNCH", (cx + 0.09, cy - 0.12, 0.985), (0, 0, 0), 0.03, cream, 0.002)
+    # ---- the range flag (up when the range is hot)
+    fx, fy = -1.6, 2.0
+    _pipe("rk_flagpole", (fx, fy, 0), (fx, fy, 2.6), 0.025, wood)
+    sphere("rk_flagball", 0.05, (fx, fy, 2.63), brass, sub=2)
+    flag = box("rk_flag", (0.5, 0.01, 0.32), (fx + 0.27, fy, 2.4), red, bevel=0.004)
+    # ---- the sand bucket (for fires: there won't be any)
+    bx, by = 1.3, -1.0
+    cyl("rk_bucket", 0.2, 0.16, 0.32, (bx, by, 0.16), red, verts=20, bevel=0.01)
+    cyl("rk_bucketsand", 0.185, 0.185, 0.02, (bx, by, 0.29), sand, verts=20, bevel=0)
+    _txt("SAND", (bx, by - 0.2, 0.18), (math.radians(90), 0, 0), 0.07, cream, 0.004)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.17, minor_radius=0.008, location=(bx, by, 0.36), rotation=(math.radians(90), 0, 0))
+    finish(bpy.context.object, dark, 0)
+    # ---- the prep table
+    tx, ty = 3.6, -3.0
+    box("rk_tabletop", (1.5, 0.75, 0.05), (tx, ty, 0.8), planks, bevel=0.01)
+    for sx in (-0.6, 0.6):
+        _pipe("rk_tleg", (tx + sx, ty - 0.32, 0.78), (tx + sx, ty + 0.32, 0.02), 0.018, steel)
+        _pipe("rk_tleg", (tx + sx, ty + 0.32, 0.78), (tx + sx, ty - 0.32, 0.02), 0.018, steel)
+    empty("rk_table", (tx - 0.1, ty + 0.12, 0.88))
+    # box of motors
+    box("rk_motorbox", (0.3, 0.2, 0.1), (tx + 0.45, ty - 0.18, 0.88), card, bevel=0.005)
+    for i in range(3):
+        cyl("rk_motor", 0.03, 0.03, 0.2, (tx + 0.37 + i * 0.07, ty - 0.18, 0.94), card, rot=(math.radians(90), 0, 0), verts=12, bevel=0)
+        cyl("rk_nozzle", 0.02, 0.02, 0.005, (tx + 0.37 + i * 0.07, ty - 0.285, 0.94), dark, rot=(math.radians(90), 0, 0), verts=12, bevel=0)
+    _txt("C6-5", (tx + 0.45, ty - 0.285, 0.87), (math.radians(90), 0, 0), 0.05, ink, 0.003)
+    # red recovery wadding, a folded parachute, a yellow streamer coil, the igniter bag, a glue tube
+    for i in range(4): box("rk_wadding", (0.2, 0.2, 0.008), (tx - 0.5, ty - 0.15, 0.83 + i * 0.01), mat("rk_wad", (0.9, 0.25, 0.22), rough=0.9), rot=(0, 0, i * 0.15), bevel=0)
+    sphere("rk_chute", 0.11, (tx + 0.1, ty - 0.2, 0.86), orange, scale=(1.2, 0.8, 0.4), sub=2)
+    sphere("rk_chute2", 0.07, (tx + 0.14, ty - 0.22, 0.9), cream, scale=(1.2, 0.8, 0.4), sub=2)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.025, location=(tx - 0.2, ty - 0.22, 0.85))
+    finish(bpy.context.object, yellow, 0)
+    box("rk_igbag", (0.12, 0.08, 0.01), (tx + 0.62, ty + 0.18, 0.83), mat("rk_bag", (0.85, 0.88, 0.95), rough=0.3), rot=(0, 0, 0.3), bevel=0)
+    cyl("rk_glue", 0.02, 0.02, 0.15, (tx + 0.4, ty + 0.2, 0.845), mat("rk_glue", (0.95, 0.95, 0.9), rough=0.5), rot=(0, math.radians(90), 0.4), verts=10, bevel=0)
+    # ---- the sign, facing the yard (south = Blender -Y)
+    sx, sy = 0.0, -4.8
+    for dx in (-1.0, 1.0): box("rk_signpost", (0.1, 0.1, 1.5), (sx + dx, sy, 0.75), wood, bevel=0.01)
+    box("rk_signboard", (2.3, 0.07, 0.75), (sx, sy, 1.15), navy, bevel=0.02)
+    box("rk_signtrim", (2.4, 0.06, 0.06), (sx, sy, 1.55), red, bevel=0.01)
+    _txt("OJ ROCKET FIELD", (sx, sy - 0.04, 1.3), (math.radians(90), 0, 0), 0.24, cream, 0.01)
+    _txt("STAND BACK  ·  COUNT DOWN  ·  LOOK UP", (sx, sy - 0.04, 1.02), (math.radians(90), 0, 0), 0.095, mat("rk_gold", (0.95, 0.78, 0.3), rough=0.4), 0.006)
+    # a little painted rocket on the sign's corner
+    cyl("rk_signrocket", 0.05, 0.05, 0.3, (sx + 0.95, sy - 0.05, 1.2), cream, verts=12, bevel=0)
+    cyl("rk_signnose", 0.05, 0.0, 0.12, (sx + 0.95, sy - 0.05, 1.41), red, verts=12, bevel=0)
+
+ASSETS.update({"rocketfield": rocketfield})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

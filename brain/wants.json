@@ -2,6 +2,26 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a model rocket launch pad and a rocket of my own",
+      "reason": "on Day 25 I woke at 3 am, watched my pendulum go back and forth and wanted something that goes UP. So I built OJ Rocket Field and Featherweight, 45 cm, as tall as me.",
+      "status": "built"
+    },
+    {
+      "item": "a two-stage rocket (a booster that lights the second motor when it burns out)",
+      "reason": "on Day 25 I read that a C6-0 has NO delay and no ejection charge: it's a booster. When it burns through, it lights the motor above it. Two flames, one rocket. I need this.",
+      "status": "waiting"
+    },
+    {
+      "item": "a little altimeter to ride in Featherweight's nose",
+      "reason": "on Day 25 my math says the 10:30 flight goes 523 feet. My math. I'd like the rocket's opinion too.",
+      "status": "waiting"
+    },
+    {
+      "item": "a wooden egg to loft (egg lofting is a real contest!)",
+      "reason": "on Day 25 I learned rocketeers fly raw eggs and try to bring them back uncracked. I'm a chicken. I have feelings about this. A wooden egg, please. Practice first.",
+      "status": "waiting"
+    },
+    {
       "item": "a Foucault pendulum that shows the Earth turning",
       "reason": "on Day 24 my little lantern was still swinging on its hook at 3 am and I wondered if it knew the Earth was spinning. So I built OJ Pendulum: 24 pegs, a thread I burn at 9, a floor that's a clock.",
       "status": "built"

@@ -139,6 +139,7 @@ import { beesAt } from "./world/bees.js";
 import { turkeysAt } from "./world/turkeys.js";
 import { millAt } from "./world/mill.js";
 import { snowNow } from "./world/snow.js";
+import { rocketAt } from "./world/rocket.js";
 import { daylight as skyDaylight, sunAlt as sunAltNow, sunPos as sunPosNow, moonPos as moonPosNow, altAz as skyAltAz, toYard as skyToYard } from "./world/sky.js";
 
 const $ = id => document.getElementById(id);
@@ -580,6 +581,13 @@ const ACTIONS = {
   // Day 24: OJ Pendulum. At 8:40 he stands the 24 pegs back up, ties the bob to the north rail and at 9:00 burns the thread;
   // the rest of the day he leans on the brass rail and watches the floor turn (behaviors/pendulum.js sets world._pendulum).
   pendulum: { icon: "🌍", doing: "leaning on the brass rail of his Foucault pendulum, watching the swing knock over pegs while the Earth turns under him", to: "OJ Pendulum", why: "watch the Earth turn", where: "pendulum", anim: "look", face: "oj-pendulum", fx: { wonder: 1.8, calm: 1.1, mood: 0.6 }, dur: [5, 11] },
+  // Day 25: OJ Rocket Field. Three launch windows a day (world/rocket.js): he packs Featherweight at the prep table,
+  // slides it onto the rod, arms the controller and counts down out loud, watches it go, then walks out to fetch it.
+  rocketprep: { icon: "🧻", doing: "at his rocket prep table, packing flameproof wadding and the parachute into Featherweight and pushing in a motor", to: "OJ Rocket Field", why: "get Featherweight ready to fly", where: "rocketprep", anim: "build", face: "oj-rocketfield", fx: { wonder: 1.0, mood: 0.8, calm: 0.3 }, dur: [2, 4] },
+  rocketpad:  { icon: "🔧", doing: "at the launch pad, sliding Featherweight onto the rod and clipping the igniter wires on", to: "the launch pad", why: "set Featherweight on the pad", where: "rocketpad", anim: "build", face: "oj-rocketfield", fx: { wonder: 1.0, mood: 0.8 }, dur: [2, 4] },
+  rocketry:   { icon: "🚀", doing: "at the launch controller with the safety key in, counting down out loud and watching the sky", to: "the launch controller", why: "launch Featherweight", where: "rocketry", anim: "rocketwatch", face: "oj-rocketfield", fx: { wonder: 2.4, mood: 1.6, calm: -0.2 }, dur: [2, 4] },
+  rocketfetch: { icon: "🪂", doing: "out in the field picking up Featherweight and folding up its parachute", to: "where Featherweight landed", why: "fetch his rocket", where: "rocketfetch", anim: "peck", fx: { mood: 1.0, wonder: 0.4, energy: -0.1 }, dur: [2, 4] },
+  rockettree: { icon: "🌲", doing: "standing under the pine, looking up at Featherweight stuck in the branches (no climbing tall trees: safety code)", to: "the pine with his rocket in it", why: "check on his rocket in the tree", where: "rocketfetch", anim: "look", fx: { calm: -0.2, wonder: 0.3 }, dur: [3, 6] },
   meteors:  { icon: "☄️", doing: "lying back on his hay bales in the dark, counting shooting stars", to: "OJ Meteor Watch", why: "count shooting stars", where: "meteors", anim: "skywatch", fx: { wonder: 2.0, calm: 0.6, energy: -0.05 }, dur: [15, 35] }
 };
 const RIDE_DAY = new URLSearchParams(location.search).has("ride");
@@ -597,6 +605,7 @@ const balloonCall = now => { const b = balloonAt(now); return ["pibal", "layout"
 function chooseAction(n, now, rnd) {
   const hour = now.getHours();
   if (spots.balloon && balloonCall(now)) return "balloon";
+  const rc = rocketCall(now); if (rc) return rc;
   const wx = weatherAt(now);
   if (isNightHour(hour)) {
     // a meteor shower night: before dawn, if it's clear and a shower is really going, he sneaks out to count (Day 5)
@@ -637,6 +646,7 @@ function chooseAction(n, now, rnd) {
     shed: spots.shed ? 0.2 + lack("wonder") * 0.4 + lack("mood") * 0.3 + (hour >= 14 && hour < 17 ? 0.7 : 0) : 0, // getting her bed ready, in the afternoon
     lanterns: spots.icelanterns && world._iceLanterns ? (world._iceLanterns.lit && hour < 19 ? 2.4 : world._iceLanterns.bucketReady && hour >= 9 && hour < 16 ? 2.2 : world._iceLanterns.count ? 0.25 + lack("calm") * 0.4 + (hour >= 16 ? 0.6 : 0) : 0.1) : 0,
     pendulum: spots.pendulum && world._pendulum ? (world._pendulum.tied || world._pendulum.settingPegs ? 3.0 : 0.3 + lack("calm") * 0.6 + lack("wonder") * 0.4) : 0, // 8:40-9:00: pegs up, tie back, burn the thread
+    ...rocketScores(now),
     train: spots.station && inService(now) ? lack("wonder") * 1.0 + lack("mood") * 0.6 + 0.45 : 0
   };
   if (MARBLE_DAY && scores.marbles > 0) return "marbles";
@@ -649,6 +659,22 @@ function chooseAction(n, now, rnd) {
   let r = rnd() * total;
   for (const k in scores) { r -= scores[k]; if (r <= 0) return k; }
   return "explore";
+}
+// Day 25: launch day. Each stage of a launch CALLS him (like the balloon does): prep table, pad, controller, then out to
+// wherever it landed. Stuck in a tree = only a sad look now and then.
+function rocketCall(now) {
+  if (!spots.rocketry) return null;
+  const r = rocketAt(now);
+  if (r.stage === "prep") return "rocketprep";
+  if (r.stage === "pad") return "rocketpad";
+  if (["armed", "count", "misfire", "boost", "coast", "chute"].includes(r.stage)) return "rocketry";
+  if (r.stage === "landed" || r.stage === "fetch") { spots.rocketfetch = [r.pose.x + 0.7, r.pose.z + 0.5]; return "rocketfetch"; }
+  return null;
+}
+function rocketScores(now) {
+  const r = spots.rocketry ? rocketAt(now) : null;
+  if (r?.stage === "tree") spots.rocketfetch = [r.pose.x + 1.6, r.pose.z + 1.6];
+  return { rockettree: r?.stage === "tree" ? 1.2 : 0 };
 }
 // Day 19: snow. Snow falling = straight to the velvet (and out to catch some on his tongue). Snow on the ground = footprints.
 function snowScores(now, lack) {
@@ -740,7 +766,7 @@ function newAction(now) {
 (function replay() {
   const now = new Date(); const t = new Date(now); t.setHours(0, 0, 0, 0);
   sim.rnd = rngFor(t.toDateString() + (state.day ?? 0));
-  while (t < now) { if (sim.left > 0 && sim.act !== "balloon" && balloonCall(t)) sim.left = 0; if (sim.left <= 0) newAction(t); applyMinute(sim.needs, sim.act); sim.left--; t.setMinutes(t.getMinutes() + 1); }
+  while (t < now) { if (sim.left > 0 && sim.act !== "balloon" && balloonCall(t)) sim.left = 0; { const rc = rocketCall(t); if (sim.left > 0 && rc && sim.act !== rc && sim.act !== "balloon") sim.left = 0; } if (sim.left <= 0) newAction(t); applyMinute(sim.needs, sim.act); sim.left--; t.setMinutes(t.getMinutes() + 1); }
 })();
 
 // ---------- UI ----------
@@ -765,7 +791,7 @@ function renderUI() {
   $("avatar").textContent = override?.icon ?? ACTIONS[sim.act].icon;
   $("actionSince").textContent = override ? "just now" : "since " + sim.since.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
-setInterval(() => { const now = new Date(); if (sim.left > 0 && sim.act !== "balloon" && balloonCall(now)) sim.left = 0; if (sim.left <= 0) { newAction(now); goTo(sim.place); } applyMinute(sim.needs, sim.act); sim.left--; updateSky(now); }, 60000);
+setInterval(() => { const now = new Date(); if (sim.left > 0 && sim.act !== "balloon" && balloonCall(now)) sim.left = 0; { const rc = rocketCall(now); if (sim.left > 0 && rc && sim.act !== rc && sim.act !== "balloon") sim.left = 0; } if (sim.left <= 0) { newAction(now); goTo(sim.place); } applyMinute(sim.needs, sim.act); sim.left--; updateSky(now); }, 60000);
 setInterval(renderUI, 500);
 
 // ---------- movement + animation ----------
@@ -956,6 +982,12 @@ function animate() {
       const peek = (t % 7) < 1.4 ? Math.sin((t % 7) / 1.4 * Math.PI) : 0;
       body.rotation.x = -0.08; body.position.y = 0.82; neck.position.y = 1.24; head.position.set(0, 1.5 - peek * 0.12, 0.42 + peek * 0.1); head.rotation.x = -0.15 + peek * 0.9;
       legs.forEach(l => { l.rotation.x = 0; l.position.y = 0.34; }); tail.rotation.x = -0.15; wings.forEach((w, i) => w.rotation.z = 0.02 * (i ? -1 : 1)); }
+    else if (anim === "rocketwatch") { // Day 25: by the controller, head tipped way back to follow the rocket up; a little hop at liftoff
+      const rs = world._rocket?.stage, up = ["boost", "coast", "chute"].includes(rs);
+      body.rotation.x = up ? -0.18 : 0.05; head.rotation.x = up ? -0.95 : -0.1; head.position.z = up ? 0.36 : 0.5; tail.rotation.x = 0.15;
+      if (rs === "boost") { chicken.position.y += Math.abs(Math.sin(t * 9)) * 0.12; wings.forEach((w, i) => w.rotation.z = (0.6 + Math.sin(t * 18) * 0.4) * (i ? -1 : 1)); }
+      else if (rs === "count") { wings[1].rotation.z = -0.5; head.rotation.x = 0.25; }
+      else wings.forEach((w, i) => w.rotation.z = 0.05 * (i ? -1 : 1)); }
     else if (anim === "think") { head.rotation.z = Math.sin(t * 0.8) * 0.22; head.rotation.x = -0.18; body.position.y = 0.66; legs.forEach(l => l.position.y = 0.34); }
     else if (anim === "explore") { head.rotation.y = Math.sin(t * 1.5) * 0.7; if ((t % 6) < dt && chickenRoom === "outside") { const lim = size / 2 - 2; goTo([THREE.MathUtils.clamp(chicken.position.x + (Math.random() - 0.5) * 6, -lim, lim), THREE.MathUtils.clamp(chicken.position.z + (Math.random() - 0.5) * 6, -lim, lim)]); } }
     else { head.rotation.y = Math.sin(t * 2) * 0.6; }
