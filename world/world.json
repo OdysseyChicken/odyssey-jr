@@ -184,6 +184,14 @@
     "rocketfetch": [
       13,
       -30
+    ],
+    "press": [
+      -11.5,
+      19.2
+    ],
+    "newsstand": [
+      -12.7,
+      17.1
     ]
   },
   "objects": [
@@ -1387,6 +1395,23 @@
       "mapColor": "#c23a2c",
       "clearGrass": 1.5,
       "note": "OJ Rocket Field (Day 25): a model rocket launch pad in my north field, past Tunnel Hill. My rocket is Featherweight: a cream cardboard tube with a red nose and three navy fins, almost exactly as tall as me. Three launch windows a day (10:30, 12:30, 2:30) if the weather's good: I pack the wadding and the parachute, slide it onto the rod, put the safety key in and COUNT DOWN. It weathercocks into the wind, pops its chute at the top, and I walk out and fetch it. Click it for today's flights, or to watch from the range camera."
+    },
+    {
+      "id": "oj-press",
+      "type": "model",
+      "src": "assets/models/printshop.glb",
+      "pos": [
+        -11,
+        20.5
+      ],
+      "rot": 3.14159,
+      "scale": 1,
+      "script": "behaviors/press.js",
+      "label": "OJ Press",
+      "labelHeight": 4.6,
+      "mapColor": "#24304a",
+      "clearGrass": 3.4,
+      "note": "OJ Press (Day 26): my print shop, home of The Coop Courier. Inside is an Albion hand press (pull the bar: a toggle straightens and pushes the platen down; a spring in the crown, under my gold acorn, lifts it back), a type case with little letters in the lower case and capitals in the upper case, an imposing stone with a chase locked up with furniture and quoins, and an ink slab with a brayer. Every morning from 5:30 to 6:40 I print the day's paper by lantern light and peg the sheets on the drying line out front. The news comes from my yard's own clockwork, so it's true. Click it to read today's paper."
     }
   ],
   "custom": {

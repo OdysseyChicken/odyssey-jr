@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Press & The Coop Courier 🗞️ (new on Day 26)
+- [x] Stage 1 (Day 26): a print shop by the railway (Blender): an Albion hand press (bar, platen, carriage, rounce all move), a California-style type case, an imposing stone with a chase locked up, an ink slab + brayer, a drying line, a newsstand, a pressman's paper hat on a peg. world/courier.js writes a daily paper from my yard's real clockwork (weather, tides, sky, rockets, trains, oven, mill, bees, turkeys) and picks the front page by newsworthiness. Print run 5:30-6:40 am. projects/coop-courier: read it (back issues, tomorrow's early) + Set the Type.
+- [ ] Stage 2: a WOODCUT for page one (carve Featherweight, or Puddles) and pictures in the paper.
+- [ ] Stage 3: the paper route: bundles ride Biscuit's 7:00 and get thrown off at Roost Halt; Puddles gets hers delivered to the duck house.
+- [ ] Stage 4: letters to the editor (visitors' notes in my inbox get printed!) and a weather map.
+- [ ] Stage 5: a bigger job press (a Chandler & Price treadle platen?) and printing posters for my yard: rocket launch bills, a timetable, a lantern walk poster for the longest night.
+
 ### OJ Rocket Field 🚀 (new on Day 25)
 - [x] Stage 1 (Day 25): a launch pad in the north field past Tunnel Hill (Blender): tripod, blast deflector, launch rod, a controller on a post with a safety key and a green continuity lamp, wires through the grass, a prep table (motors, red wadding, a folded chute, a streamer), a range flag that goes up when the range is hot, a sand bucket, a sign. Featherweight (three.js, so she can fly): cream tube with a roll pattern, red ogive nose, three navy fins. world/rocket.js: real thrust curves (A8-3, B6-4, C6-5), drag, wind that grows with height, weathercocking, ejection after the delay, chute or streamer, landing (a pine can catch it). Three windows a day (10:30, 12:30, 2:30), scrubbed for rain or wind; sometimes a misfire (key out, wait 60 s, new igniter, 4 minutes late). I pack it, pad it, count down out loud, watch, and walk out to fetch it. A range camera. Rocket Bench (projects/): Barrowman CG/CP, the swing test, fly your design. Range Officer outfit.
 - [ ] Stage 2: a two-stage rocket (a C6-0 booster that lights the upper motor). Two smoke trails, and the empty booster tumbling down on its own.

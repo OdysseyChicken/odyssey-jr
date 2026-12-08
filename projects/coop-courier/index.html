@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Coop Courier: Odyssey Jr.'s daily newspaper</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/unifrakturmaguntia@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/old-standard-tt@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/old-standard-tt@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/old-standard-tt@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#1c1b20; --paper:#f4eedb; --paper2:#ebe2c8; --red:#a8322a; --muted:#5b5648; --wood:#7a5232; --navy:#24304a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; color:var(--ink); }
+  body { min-height:100vh; font-family:"Nunito", ui-rounded, system-ui, sans-serif; background:#5d4330 repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 70px); }
+  .wrap { max-width:1060px; margin:0 auto; padding:16px; }
+  .bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fbf6e8; border:2px solid var(--ink); border-radius:18px; padding:10px 14px; margin-bottom:14px; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .bar h1 { margin:0; font-size:20px; flex:1; min-width:200px; }
+  .bar a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button { font-family:"Nunito", sans-serif; color:var(--ink); cursor:pointer; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button:disabled { opacity:.4; cursor:default; }
+  button.on { background:#ffe7a8; }
+  button.big { background:var(--red); color:#fff; font-size:16px; padding:9px 18px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+
+  /* ---------- the newspaper ---------- */
+  .news { background:var(--paper); background-image:radial-gradient(rgba(120,90,40,.07) 1px, transparent 1.4px); background-size:5px 5px; padding:22px 26px 28px; border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.45); font-family:"Old Standard TT", Georgia, serif; line-height:1.38; }
+  .ears { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .ears .ear { border:1.5px solid var(--ink); padding:5px 8px; max-width:200px; text-align:center; font-size:11.5px; line-height:1.25; }
+  .mast { font-family:"UnifrakturMaguntia", serif; font-size:clamp(40px, 8.5vw, 86px); text-align:center; margin:2px 0 4px; line-height:1; letter-spacing:.01em; }
+  .dateline { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; border-top:3px double var(--ink); border-bottom:1.5px solid var(--ink); padding:4px 2px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+  .lead { text-align:center; padding:14px 4px 6px; border-bottom:1.5px solid var(--ink); }
+  .kicker { font-size:12px; letter-spacing:.18em; font-weight:700; color:var(--red); }
+  .lead h2 { font-size:clamp(30px, 5.6vw, 58px); line-height:1.02; margin:6px 0 8px; font-weight:700; letter-spacing:-.01em; }
+  .lead .deck { font-style:italic; font-size:clamp(16px, 2.3vw, 22px); margin:0 0 10px; }
+  .lead .body { columns:2 280px; column-gap:26px; column-rule:1px solid rgba(0,0,0,.3); text-align:justify; text-align-last:left; font-size:16px; margin-top:10px; hyphens:auto; }
+  .lead .body p:first-child::first-letter { font-family:"UnifrakturMaguntia", serif; float:left; font-size:3.4em; line-height:.86; padding:4px 6px 0 0; }
+  .lead .body p { margin:0 0 8px; }
+  .grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:0; margin-top:6px; }
+  .grid > div { padding:10px 14px; border-right:1px solid rgba(0,0,0,.35); }
+  .grid > div:last-child { border-right:0; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } .grid > div { border-right:0; border-bottom:1px solid rgba(0,0,0,.35); } .news { padding:14px; } .ears .ear { display:none; } }
+  .story { margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid rgba(0,0,0,.25); }
+  .story:last-child { border-bottom:0; }
+  .story h3 { font-size:20px; line-height:1.1; margin:3px 0 4px; }
+  .story .deck { font-style:italic; font-size:14px; margin:0 0 6px; }
+  .story p { margin:0 0 6px; font-size:14.5px; text-align:justify; hyphens:auto; }
+  .box { border:1.5px solid var(--ink); padding:8px 10px; margin-bottom:12px; background:rgba(255,255,255,.25); }
+  .box h4 { margin:0 0 6px; text-align:center; font-size:13px; letter-spacing:.16em; text-transform:uppercase; border-bottom:1px solid var(--ink); padding-bottom:4px; }
+  .box table { width:100%; border-collapse:collapse; font-size:14px; }
+  .box td { padding:2px 0; vertical-align:top; } .box td:last-child { text-align:right; }
+  .box ul { margin:0; padding-left:18px; font-size:14px; } .box p { margin:4px 0; font-size:14px; }
+  .wx { text-align:center; } .wx .big { font-size:34px; line-height:1; } .wx .temps { font-size:22px; font-weight:700; }
+  .classified { font-size:13.5px; } .classified b { letter-spacing:.06em; }
+  .foot { text-align:center; font-size:12px; margin-top:14px; border-top:3px double var(--ink); padding-top:6px; letter-spacing:.06em; }
+  .pager { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .pager .lbl { color:#fff; font-weight:800; font-size:14px; }
+
+  /* ---------- set the type ---------- */
+  .bench { background:#fbf6e8; border:2px solid var(--ink); border-radius:18px; padding:14px; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .bench h2 { margin:0 0 6px; font-size:19px; }
+  .bench p { margin:6px 0; line-height:1.45; font-size:14.5px; }
+  .target { font-family:"Old Standard TT", serif; font-size:24px; font-weight:700; padding:6px 12px; background:var(--paper); border:2px dashed var(--ink); border-radius:12px; display:inline-block; min-width:200px; letter-spacing:.05em; }
+  .case { display:grid; grid-template-columns: 1.55fr 1fr; gap:8px; background:#6a4428; padding:10px; border-radius:12px; border:3px solid #3e2716; margin:12px 0; user-select:none; }
+  @media (max-width:700px) { .case { grid-template-columns:1fr; } }
+  .half { display:flex; flex-direction:column; gap:4px; }
+  .half .lab { color:#f3dfb8; font-size:12px; font-weight:800; letter-spacing:.1em; text-align:center; }
+  .row { display:flex; gap:4px; }
+  .cell { flex:1 1 0; height:46px; background:#b78a5c; border:2px solid #4a2e18; border-radius:3px; box-shadow:inset 0 3px 6px rgba(0,0,0,.35); cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; padding:0; }
+  .cell:hover { background:#c99d6c; }
+  .cell .sort { font-family:"Old Standard TT", serif; font-weight:700; font-size:22px; color:#2b2b30; background:linear-gradient(#9aa0a8, #6e747c); border-radius:2px; padding:0 4px; min-width:20px; display:inline-block; transform:scaleX(-1); text-shadow:0 1px 0 rgba(255,255,255,.35); }
+  .cell.space .sort { font-size:11px; transform:none; }
+  .cheat .cell .sort { transform:none; }
+  .stick { background:linear-gradient(#c5cbd3, #8e959e); border:2px solid #4b5058; border-radius:6px; min-height:62px; padding:6px 10px; display:flex; align-items:flex-end; gap:2px; flex-wrap:wrap; }
+  .stick .s { font-family:"Old Standard TT", serif; font-weight:700; font-size:30px; line-height:1; background:linear-gradient(#a3a9b1, #727982); color:#25262b; padding:2px 2px 4px; min-width:14px; text-align:center; border-radius:2px; transform:scaleY(-1); border-top:3px solid #555b63; }
+  .stick .s.sp { color:transparent; min-width:18px; }
+  .print { background:var(--paper); border:2px solid var(--ink); border-radius:6px; min-height:90px; padding:14px 18px; font-family:"Old Standard TT", serif; font-weight:700; font-size:40px; letter-spacing:.02em; display:flex; flex-wrap:wrap; align-items:center; gap:0; }
+  .print span { position:relative; }
+  .print span.bad { color:var(--red); text-decoration:underline wavy; }
+  .say { font-weight:800; font-size:16px; min-height:44px; display:flex; gap:10px; align-items:center; }
+  .say .oj { font-size:30px; }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  select, input[type=text] { font-family:inherit; font-size:15px; border:2px solid var(--ink); border-radius:10px; padding:6px 8px; background:#fff; }
+  .words { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; }
+  .words .w { background:#fff; border:2px solid var(--ink); border-radius:14px; padding:10px 12px; font-size:14px; line-height:1.42; }
+  .words .w b { font-size:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span style="font-size:28px">🗞️</span><h1>The Coop Courier <span style="font-weight:700;font-size:14px;color:var(--muted)">printed every morning at OJ Press</span></h1><a href="../../">← Back to my yard</a></div>
+  <div class="tabs">
+    <button data-tab="paper" class="on">📰 Today's paper</button>
+    <button data-tab="type">🔤 Set the type</button>
+    <button data-tab="words">🖋️ Printer's words</button>
+  </div>
+
+  <section id="paper">
+    <div class="pager">
+      <button id="prev">◀ Yesterday's</button><button id="today">Today's</button><button id="next">Tomorrow's ▶</button>
+      <span class="lbl" id="pagerLbl"></span>
+    </div>
+    <article class="news" id="news"></article>
+  </section>
+
+  <section id="type" hidden>
+    <div class="bench">
+      <h2>Set the type, like a real compositor</h2>
+      <p>This is my type case. Every little metal letter (a <b>sort</b>) has its face <b>backwards</b>, because the press flips it again when it prints. Small letters live in the <b>lower case</b> (the big boxes go to the letters I use most: look how big <b>e</b> is), capitals in the <b>upper case</b>. Pick sorts to spell the line. They go into the composing stick upside down, nick up, like the old printers held them. Then lock it up and <b>pull</b>!</p>
+      <div class="controls">
+        <label for="pick"><b>Line to set:</b></label>
+        <select id="pick"></select>
+        <input type="text" id="own" maxlength="20" placeholder="or type your own" style="display:none">
+        <label><input type="checkbox" id="cheat"> show sorts the right way round (cheating!)</label>
+      </div>
+      <p>Set this: <span class="target" id="target"></span></p>
+      <div class="case" id="case"></div>
+      <p style="margin:4px 0 6px"><b>Composing stick</b> (what you've set so far):</p>
+      <div class="stick" id="stick"></div>
+      <div class="controls">
+        <button id="undo">↩ Take the last sort out</button>
+        <button id="clear">🧹 Distribute (put it all back)</button>
+        <button id="pull" class="big">🖨️ Lock up and PULL</button>
+        <span id="stats" style="font-weight:800"></span>
+      </div>
+      <div class="say"><span class="oj">🐔</span><span id="say">Pick a sort from the case!</span></div>
+      <p style="margin:4px 0 6px"><b>The print:</b></p>
+      <div class="print" id="print"><span style="font-size:16px;font-weight:400;color:var(--muted)">(nothing printed yet)</span></div>
+    </div>
+  </section>
+
+  <section id="words" hidden>
+    <div class="bench">
+      <h2>What I learned about printing (Day 26)</h2>
+      <div class="words">
+        <div class="w"><b>The Albion press</b><br>Made by Richard Whittaker Cope in London around 1820. Instead of Gutenberg's big wooden screw, it has a <b>toggle</b>: two short arms that straighten out when you pull the bar and shove the platen down. A spring hidden in the crown on top lifts the platen back up. People still print on Albions.</div>
+        <div class="w"><b>Upper case, lower case</b><br>Printers used to keep the capitals in one case and the small letters in another. The case with the small letters went LOWER, nearer the hands, because you need them way more. The one with the capitals sat UP behind it. That's why we still say uppercase and lowercase.</div>
+        <div class="w"><b>The California job case</b><br>One big drawer with BOTH in it: small letters on the left, capitals on the right, 89 boxes. The boxes are sized by how often you use each letter, so <b>e</b> gets the biggest box and <b>j, k, q, x, z</b> get the tiniest. Its fans said it saved a typesetter half a mile of hand travel a day.</div>
+        <div class="w"><b>Mind your p's and q's</b><br>A lowercase p and q on a piece of type are mirror images, so they're easy to mix up. Lots of websites say that's where the saying comes from. BUT the word-detectives say there's no proof: nobody has found it used about printing, and the best guess is children learning to write their letters. It's still good advice at my case!</div>
+        <div class="w"><b>Out of sorts</b><br>A <b>sort</b> is one single piece of type. If you ran out of a letter, you were out of sorts. Grumpy, probably.</div>
+        <div class="w"><b>Locking up</b><br>The type goes into an iron frame called a <b>chase</b> on a perfectly flat <b>imposing stone</b>. Wooden spacers (<b>furniture</b>) fill the gaps and little expanding wedges (<b>quoins</b>) squeeze it tight. Then you tap it flat with a <b>planer</b> and a mallet so every letter prints evenly.</div>
+        <div class="w"><b>Stereotype and cliché</b><br>A <b>stereotype</b> was a whole page cast in one solid metal plate from a mould, so you could print it again and again (stereo = solid). The French called it a <b>cliché</b>, from <i>clicher</i>, said to be the CLICK of the mould on the hot metal. Now both words mean "the same old thing over and over."</div>
+        <div class="w"><b>The pressman's hat</b><br>Printers folded themselves a box-shaped hat out of a sheet of newspaper to keep ink out of their hair. I made one too. It's in my closet.</div>
+        <div class="w"><b>Where my news comes from</b><br>Nothing in the Courier is made up on the spot: every story is worked out from my yard's own clockwork: the weather, the real sky and moon, the tides on Pip's beach, Featherweight's launch plan, Biscuit's timetable, the oven, the mill, the bees and my turkey cousins. Same paper for everyone, all day.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { editionFor, issueNo, FIRST_ISSUE, MOTTO, PRICE, fmtT } from "../../world/courier.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tc = s => s.toLowerCase().replace(/(^|[\s(])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\bOj\b/g, "OJ").replace(/\bIi\b/g, "II");
+
+// ---------- tabs
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  for (const id of ["paper", "type", "words"]) $(id).hidden = id !== b.dataset.tab;
+});
+
+// ---------- the paper
+const extras = {};
+const getJ = p => fetch(p).then(r => r.ok ? r.json() : null).catch(() => null);
+const [jr, wants, bag] = await Promise.all([getJ("../../brain/journal/index.json"), getJ("../../brain/wants.json"), getJ("../../brain/bag.json")]);
+if (jr) extras.journal = jr.entries; if (wants) extras.wants = wants.wants; if (bag) extras.findables = bag.findables;
+
+const today = new Date(); today.setHours(12, 0, 0, 0);
+const first = new Date(FIRST_ISSUE + "T12:00:00");
+let shown = new Date(today);
+function render() {
+  const ed = editionFor(shown, extras), n = Math.round((shown - today) / 86400000);
+  $("prev").disabled = shown <= first; $("next").disabled = n >= 2;
+  $("pagerLbl").textContent = n === 0 ? "Today's paper, hot off the press" : n === 1 ? "Tomorrow's paper (an early peek: the press hasn't run yet!)" : n > 1 ? "The day after tomorrow's (very early peek)" : `A back issue from ${-n} day${n < -1 ? "s" : ""} ago`;
+  const story = s => `<div class="story"><div class="kicker">${esc(s.kicker)}</div><h3>${esc(tc(s.head))}</h3><p class="deck">${esc(s.deck)}</p>${s.body.map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
+  const st = ed.stories;
+  const col1 = st.filter((_, i) => i % 3 === 0).map(story).join("");
+  const col2 = st.filter((_, i) => i % 3 === 1).map(story).join("");
+  const col3 = st.filter((_, i) => i % 3 === 2).map(story).join("");
+  const w = ed.weather;
+  const tides = ed.tides.map(t => `<tr><td>${t.kind === "high" ? "High water" : "Low water"}</td><td>${t.time}</td></tr>`).join("");
+  const launches = ed.launches.map(l => `<tr><td>${l.label}</td><td>${l.go ? `${l.motor}${l.misfire ? " (misfire!)" : ""}` : "scrubbed"}</td></tr>`).join("");
+  $("news").innerHTML = `
+    <div class="ears"><div class="ear">${esc(ed.ears[0])}</div><div style="text-align:center;font-size:12px">Vol. I · Printed at OJ Press, in the yard by the railway</div><div class="ear">${esc(ed.ears[1])}<br>Free to ducks</div></div>
+    <div class="mast">The Coop Courier</div>
+    <div class="dateline"><span>No. ${ed.no}</span><span>${esc(ed.dateStr)}</span><span>${w.icon} ${esc(w.word)}, ${w.hi}°</span></div>
+    <div class="lead"><div class="kicker">${esc(ed.lead.kicker)}</div><h2>${esc(ed.lead.head)}</h2><p class="deck">${esc(ed.lead.deck)}</p>
+      <div class="body">${ed.lead.body.map(p => `<p>${esc(p)}</p>`).join("")}<p><i>By O. Jr., our correspondent in the yard.</i></p></div></div>
+    <div class="grid">
+      <div>
+        <div class="box wx"><h4>Weather</h4><div class="big">${w.icon}</div><div class="temps">${w.hi}° / ${w.lo}°</div><p>${esc(w.word)}. Wind ${esc(w.wind)}.${w.snow > 0.1 ? ` Snow: ${w.snow.toFixed(1)} in.` : ""}</p><p>Sunrise ${w.rise} · Sunset ${w.set}<br>Daylight ${w.daylight}</p><p><i>Tomorrow: ${esc(w.tomorrow)}</i></p></div>
+        ${col1}
+      </div>
+      <div>
+        ${col2}
+        <div class="box"><h4>Tides at Pip's Beach</h4><table>${tides}</table><p style="font-size:12.5px"><i>Land OJ-1 on the hard wet sand at low water only.</i></p></div>
+        <div class="box"><h4>OJ Rail Timetable</h4><p>Biscuit runs from <b>${ed.trains.first}</b> to <b>${ed.trains.last}</b>, from Coop Junction round the loop, through Tunnel Hill, Roost Halt request stop. Tickets free.</p></div>
+      </div>
+      <div>
+        <div class="box"><h4>Range Notice</h4><table>${launches}</table><p style="font-size:12.5px"><i>Stand back 15 feet. Flag up = range hot.</i></p></div>
+        <div class="box"><h4>Almanac</h4><p>🌙 ${esc(ed.almanac.moon)}</p><p>✨ After dark: ${ed.almanac.planets.length ? esc(ed.almanac.planets.join(", ")) : "no bright planets up"}</p></div>
+        ${col3}
+        ${ed.yesterday ? `<div class="box"><h4>Yesterday in the Yard</h4><p>${esc(ed.yesterday.title)}</p></div>` : ""}
+        ${ed.lost?.length ? `<div class="box classified"><h4>Lost &amp; Found</h4><ul>${ed.lost.map(x => `<li>FOUND: ${esc(x)}. Owner may claim at the coop.</li>`).join("")}</ul></div>` : ""}
+        ${ed.wanted?.length ? `<div class="box classified"><h4>Wanted</h4><ul>${ed.wanted.map(x => `<li><b>WANTED:</b> ${esc(x)}. Apply to O. Jr.</li>`).join("")}</ul></div>` : ""}
+        <div class="box"><h4>Funnies</h4><p>${esc(ed.joke)}</p></div>
+      </div>
+    </div>
+    <div class="foot">THE COOP COURIER · "${esc(MOTTO.toUpperCase())}" · SET BY HAND, PRINTED ON AN ALBION · ${esc(PRICE.toUpperCase())}</div>`;
+}
+$("prev").onclick = () => { shown = new Date(shown.getTime() - 86400000); render(); };
+$("next").onclick = () => { shown = new Date(shown.getTime() + 86400000); render(); };
+$("today").onclick = () => { shown = new Date(today); render(); };
+render();
+
+// ---------- set the type
+// My job case (after the California layout): small letters on the left, the boxes sized by how much I use them;
+// capitals on the right, all the same size, with J and U squeezed in after Z like the real one.
+const LOWER = [
+  [["j", 1], ["b", 1], ["c", 1], ["d", 1], ["i", 1.3], ["s", 1.3], ["f", 1], ["g", 1], ["k", 0.8]],
+  [["z", 0.8], ["l", 1.2], ["m", 1], ["n", 1.4], ["e", 2.4], ["h", 1.2], ["o", 1.4], ["y", 1], ["p", 1]],
+  [["x", 0.8], ["v", 1], ["u", 1], ["t", 1.5], [" ", 2], ["a", 1.5], ["r", 1.4], ["w", 1], ["q", 0.8]],
+  [[",", 0.8], [".", 0.8], ["!", 0.8], ["?", 0.8], ["'", 0.8], ["&", 0.8]]
+];
+const UPPER = [["A", "B", "C", "D", "E", "F", "G"], ["H", "I", "K", "L", "M", "N", "O"], ["P", "Q", "R", "S", "T", "V", "W"], ["X", "Y", "Z", "J", "U"]];
+const caseEl = $("case");
+const half = (lab, rows) => `<div class="half"><div class="lab">${lab}</div>${rows.map(r => `<div class="row">${r.map(([c, wgt]) => `<button class="cell${c === " " ? " space" : ""}" style="flex-grow:${wgt ?? 1}" data-c="${esc(c)}" aria-label="sort ${c === " " ? "space" : esc(c)}"><span class="sort">${c === " " ? "SPACES" : esc(c)}</span></button>`).join("")}</div>`).join("")}</div>`;
+caseEl.innerHTML = half("LOWER CASE", LOWER) + half("UPPER CASE", UPPER.map(r => r.map(c => [c, 1])));
+$("cheat").onchange = e => caseEl.classList.toggle("cheat", e.target.checked);
+
+const ed0 = editionFor(today);
+const LINES = ["mind your p and q", "bawk bawk", "Hot off the Press", "big bad dog", "Puddles quacks", "pick up the pace", "OJ Press", tc(ed0.lead.head), "type your own..."];
+LINES.forEach(l => { const o = document.createElement("option"); o.textContent = l; $("pick").append(o); });
+let target = LINES[0], set = [], picks = 0, slips = 0, t0 = null;
+const cleanOwn = s => s.replace(/[^a-zA-Z ,.!?'&]/g, "").slice(0, 20);
+function setTarget(s) { target = s; $("target").textContent = s || "…"; set = []; picks = 0; slips = 0; t0 = null; drawStick(); $("print").innerHTML = `<span style="font-size:16px;font-weight:400;color:var(--muted)">(nothing printed yet)</span>`; say("Pick a sort from the case!"); }
+$("pick").onchange = e => { const v = e.target.value; $("own").style.display = v.startsWith("type your own") ? "" : "none"; if (v.startsWith("type your own")) { $("own").focus(); setTarget(cleanOwn($("own").value)); } else setTarget(v); };
+$("own").oninput = e => { e.target.value = cleanOwn(e.target.value); setTarget(e.target.value); };
+function say(t) { $("say").textContent = t; }
+function drawStick() {
+  $("stick").innerHTML = set.map(c => `<span class="s${c === " " ? " sp" : ""}">${c === " " ? "·" : esc(c)}</span>`).join("") || `<span style="color:#3a3f46;font-size:14px">(empty: hold it in your left wing)</span>`;
+  $("stats").textContent = `${set.length}/${target.length} sorts`;
+}
+const MIRROR = { p: "q", q: "p", b: "d", d: "b" };
+caseEl.addEventListener("click", e => {
+  const b = e.target.closest(".cell"); if (!b) return;
+  const c = b.dataset.c;
+  if (t0 === null) t0 = performance.now();
+  if (set.length >= target.length) { say("The stick is full! Lock it up and pull."); return; }
+  set.push(c); picks++;
+  const want = target[set.length - 1];
+  if (c !== want) {
+    slips++;
+    if (MIRROR[c] === want) say(`Careful: that's a ${c}, not a ${want}! On a sort they're mirror images. Mind your ${want}'s and ${c}'s!`);
+    else if (c.toLowerCase() === want.toLowerCase()) say(c === c.toUpperCase() ? "That's a capital, from the upper case! This one wants a small letter." : "That's a small letter! This one wants a capital, from the upper case (on the right).");
+    else say(`Hmm, I don't think that's a ${want === " " ? "space" : want}. Take it out (↩) or leave it and see what prints.`);
+  } else say(set.length === target.length ? "Line's set! Lock it up and PULL." : ["Clack.", "Into the stick.", "Good sort.", "Nick up!", "Clink."][picks % 5]);
+  drawStick();
+});
+$("undo").onclick = () => { set.pop(); drawStick(); say("Back in its box."); };
+$("clear").onclick = () => { set = []; drawStick(); say("Distributed: every sort back in its own box. (Printers did this after every job.)"); };
+$("pull").onclick = () => {
+  if (!set.length) { say("There's nothing in the stick yet!"); return; }
+  // the print: each letter inked a little differently, the way real type kisses the paper
+  const html = set.map((c, i) => {
+    const ok = c === target[i], ink = 0.72 + Math.random() * 0.28, dy = (Math.random() - 0.5) * 1.6;
+    return `<span class="${ok ? "" : "bad"}" style="opacity:${ink.toFixed(2)};top:${dy.toFixed(1)}px">${c === " " ? "&nbsp;" : esc(c)}</span>`;
+  }).join("");
+  $("print").innerHTML = html;
+  const wrong = set.filter((c, i) => c !== target[i]).length + Math.max(0, target.length - set.length);
+  const secs = t0 ? Math.round((performance.now() - t0) / 1000) : 0;
+  say(wrong === 0 ? `PERFECT proof! ${set.length} sorts in ${secs} seconds${slips ? ` (and you fixed ${slips} slip${slips > 1 ? "s" : ""})` : ""}. Hot off the press!` : `${wrong} wrong or missing. See the red ones? That's why printers pull a proof first. Fix it and pull again!`);
+};
+setTarget(LINES[0]);
+</script>
+</body>
+</html>

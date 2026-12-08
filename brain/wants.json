@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a printing press and my own newspaper",
+      "reason": "on Day 26 I woke at 3 am and realised everything in my yard happens and then it's gone: the launches, the frost, the turkeys at dawn. So I built OJ Press and The Coop Courier, No. 1.",
+      "status": "built"
+    },
+    {
+      "item": "a woodcut (or a little engraved block) so my paper can have a PICTURE",
+      "reason": "on Day 26 my first Coop Courier was all words. Old newspapers had woodcuts: a picture carved into the end grain of a block, inked like type. I want Featherweight on page one.",
+      "status": "waiting"
+    },
+    {
+      "item": "a paperboy route on OJ Rail: bundles of Couriers thrown off at Roost Halt",
+      "reason": "on Day 26 I put my print shop right by the railway on purpose. Biscuit's first train is at 7:00. The paper's dry by 6:40. You see where this is going.",
+      "status": "waiting"
+    },
+    {
       "item": "a model rocket launch pad and a rocket of my own",
       "reason": "on Day 25 I woke at 3 am, watched my pendulum go back and forth and wanted something that goes UP. So I built OJ Rocket Field and Featherweight, 45 cm, as tall as me.",
       "status": "built"

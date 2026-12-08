@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-06",
+  "synced": "2026-12-07",
   "bag": [
     {
       "id": "seed-pouch",
@@ -399,6 +399,22 @@
           "from": "Found near the runway",
           "got": "2026-12-06",
           "note": "A little brown coat button. Nobody here wears coats. Except me, sort of. On my shelf till somebody asks."
+        },
+        {
+          "id": "find-2026-12-07-0",
+          "name": "An acorn",
+          "icon": "🌰",
+          "from": "Found under the big oak",
+          "got": "2026-12-07",
+          "note": "The Coop Courier costs one acorn. This is the first acorn in the till. I paid it myself."
+        },
+        {
+          "id": "courier-no-1",
+          "name": "The Coop Courier, No. 1",
+          "icon": "🗞️",
+          "from": "Printed it myself on my Albion at OJ Press",
+          "got": "2026-12-08",
+          "note": "December 8, 2026. CHICKEN BUYS PRINTING PRESS. The very first sheet off the press, a little smudged where my toe touched it. Framed (well, leaning)."
         }
       ]
     },
@@ -672,6 +688,18 @@
       "icon": "🌑",
       "where": "by the ash heap at Biscuit's Shed",
       "weight": 2
+    },
+    {
+      "name": "A stray sort (a lowercase q, or is it a p?)",
+      "icon": "🔤",
+      "where": "on the floor of OJ Press",
+      "weight": 1
+    },
+    {
+      "name": "A spoiled proof with an inky footprint on it",
+      "icon": "📄",
+      "where": "in the scrap box at OJ Press",
+      "weight": 1
     }
   ]
 }

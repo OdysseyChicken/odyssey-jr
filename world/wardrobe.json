@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "range-officer",
+  "wearing": "printers-devil",
   "outfits": [
     {
       "id": "aviator",
@@ -4860,6 +4860,223 @@
             0.3
           ],
           "color": "#c23a2c"
+        }
+      ]
+    },
+    {
+      "id": "printers-devil",
+      "name": "Printer's Devil",
+      "icon": "🗞️",
+      "made": "2026-12-08",
+      "note": "For press mornings: a box hat folded out of one sheet of The Coop Courier (printers wore these to keep the ink out of their hair; the headline is on my head, upside down), a canvas apron with a big inky thumbprint, and my composing stick poking out of the pocket. A 'printer's devil' was the youngest apprentice in a print shop. That's me. I'm the youngest everything.",
+      "head": [
+        {
+          "shape": "roundbox",
+          "size": [
+            0.36,
+            0.13,
+            0.32
+          ],
+          "pos": [
+            0,
+            0.07,
+            0
+          ],
+          "color": "#efe7d0"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.37,
+            0.035,
+            0.33
+          ],
+          "pos": [
+            0,
+            0.01,
+            0
+          ],
+          "color": "#e2d7b8"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.13,
+            0.07
+          ],
+          "pos": [
+            0,
+            0.165,
+            0
+          ],
+          "scale": [
+            1.4,
+            1,
+            0.6
+          ],
+          "rot": [
+            0,
+            0.785,
+            0
+          ],
+          "color": "#f4eedb"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.14,
+            0.03,
+            0.004
+          ],
+          "pos": [
+            0,
+            0.1,
+            0.165
+          ],
+          "color": "#1c1b20"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.2,
+            0.008,
+            0.004
+          ],
+          "pos": [
+            0,
+            0.03,
+            0.165
+          ],
+          "color": "#4a4740"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.2,
+            0.008,
+            0.004
+          ],
+          "pos": [
+            0,
+            0.055,
+            0.165
+          ],
+          "color": "#4a4740"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.2,
+            0.008,
+            0.004
+          ],
+          "pos": [
+            0,
+            0.08,
+            0.165
+          ],
+          "color": "#4a4740"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.02
+          ],
+          "pos": [
+            0.12,
+            0.05,
+            0.16
+          ],
+          "scale": [
+            1.4,
+            1,
+            0.4
+          ],
+          "color": "#1c1b20"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.17,
+            0.012
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.08
+          ],
+          "rot": [
+            1.4,
+            0,
+            0
+          ],
+          "color": "#8a7a5a"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.24,
+            0.26,
+            0.025
+          ],
+          "pos": [
+            0,
+            -0.24,
+            0.26
+          ],
+          "color": "#d6c6a0"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.12,
+            0.06,
+            0.03
+          ],
+          "pos": [
+            0.04,
+            -0.3,
+            0.275
+          ],
+          "color": "#c4b28a"
+        },
+        {
+          "shape": "box",
+          "size": [
+            0.02,
+            0.1,
+            0.015
+          ],
+          "pos": [
+            0.07,
+            -0.25,
+            0.29
+          ],
+          "rot": [
+            0,
+            0,
+            0.2
+          ],
+          "color": "#9aa0a8"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.028
+          ],
+          "pos": [
+            -0.06,
+            -0.18,
+            0.275
+          ],
+          "scale": [
+            1,
+            1.25,
+            0.3
+          ],
+          "color": "#1c1b20"
         }
       ]
     }

@@ -3906,6 +3906,208 @@ def rocketfield():
 
 ASSETS.update({"rocketfield": rocketfield})
 
+def printshop():
+    # OJ Press (Day 26): a little timber print shop with an open front, where I print The Coop Courier every morning.
+    # Inside: an Albion hand press (chicken-sized: two iron cheeks, an arched crown with the spring box and a gold acorn
+    # on top, the platen hanging under it, the carriage on its rails with the tympan, a rounce to wind it in, and the
+    # bar on the right), a type case stand with a California job case tilted toward me, an imposing stone with a chase
+    # locked up on it, an ink slab with a brayer, a paper stack, and a newsstand out front.
+    # Named for behaviors/press.js: press_bar (pivots round Z = the bar swing), press_platen, press_carriage, press_rounce,
+    # press_lamp. The drying line (sheets) and the newsstand papers are made live in the behavior.
+    planks = mat("planks", WOOD, tex="planks", scale=(1, 1))
+    wood = mat("wood", WOOD, tex="wood")
+    dark = mat("ps_dark", (0.36, 0.24, 0.16), rough=0.8, tex="wood")
+    shing = mat("ps_shingles", (0.42, 0.3, 0.3), tex="shingles", scale=(3, 2))
+    stone = mat("stone", WOOD, tex="stone", scale=(2, 1))
+    iron = mat("ps_iron", (0.13, 0.14, 0.16), rough=0.45, metal=0.55)
+    green = mat("ps_green", (0.17, 0.33, 0.27), rough=0.5, metal=0.2)
+    gold = mat("ps_gold", (0.92, 0.72, 0.28), rough=0.3, metal=0.85)
+    cream = mat("ps_cream", (0.96, 0.92, 0.8), rough=0.75)
+    paper = mat("ps_paper", (0.98, 0.96, 0.9), rough=0.9)
+    ink = mat("ps_ink", (0.05, 0.05, 0.07), rough=0.25)
+    red = mat("ps_red", (0.72, 0.16, 0.13), rough=0.5)
+    navy = mat("ps_navy", (0.14, 0.2, 0.36), rough=0.6)
+    slate = mat("ps_slate", (0.3, 0.32, 0.33), rough=0.6)
+    lead = mat("ps_lead", (0.46, 0.47, 0.5), rough=0.4, metal=0.7)
+    glow = mat("ps_glow", (1.0, 0.85, 0.55), rough=0.4, emit=(1.0, 0.75, 0.4), emit_strength=3)
+    W, Dp, H = 5.0, 3.8, 2.7          # width (x), depth (y), wall height
+    # ---- the shed: plank floor on a stone footing, three walls, open front
+    box("ps_footing", (W + 0.2, Dp + 0.2, 0.2), (0, 0, 0.1), stone, bevel=0.03)
+    box("ps_floor", (W, Dp, 0.06), (0, 0, 0.23), planks, bevel=0.01)
+    box("ps_back", (W, 0.12, H), (0, Dp / 2 - 0.06, 0.2 + H / 2), planks, bevel=0.01)
+    for sx in (-1, 1):
+        box("ps_side", (0.12, Dp, H), (sx * (W / 2 - 0.06), 0, 0.2 + H / 2), planks, bevel=0.01)
+        box("ps_post", (0.18, 0.18, H + 0.1), (sx * (W / 2 - 0.05), -Dp / 2 - 0.02, 0.2 + H / 2), dark, bevel=0.02)
+        box("ps_corner", (0.16, 0.16, H), (sx * (W / 2 - 0.05), Dp / 2 - 0.05, 0.2 + H / 2), dark, bevel=0.02)
+        # a little window in each side wall (frame + glow-ish glass)
+        box("ps_winframe", (0.16, 0.9, 0.7), (sx * (W / 2 - 0.02), 0.3, 1.75), dark, bevel=0.015)
+        box("ps_wing", (0.17, 0.72, 0.52), (sx * (W / 2 - 0.02), 0.3, 1.75), mat("ps_glass", (0.55, 0.7, 0.75), rough=0.15, metal=0.2), bevel=0.0)
+        box("ps_mullion", (0.18, 0.05, 0.52), (sx * (W / 2 - 0.02), 0.3, 1.75), dark, bevel=0.0)
+    box("ps_header", (W + 0.1, 0.2, 0.3), (0, -Dp / 2 - 0.02, 0.2 + H - 0.05), dark, bevel=0.02)
+    # gable roof along x, with a long overhang out front (an awning for the drying line)
+    pitch = 0.42; yf, yb = -Dp / 2 - 1.4, Dp / 2 + 0.3; yr = (yf + yb) / 2; hs = (yb - yf) / 2
+    eave = 0.2 + H; ridgeZ = eave + hs * math.tan(pitch)
+    roofZ = lambda y: ridgeZ - abs(y - yr) * math.tan(pitch)
+    for sy in (-1, 1):
+        cy = yr + sy * hs / 2
+        box("ps_roof", (W + 0.7, hs / math.cos(pitch) + 0.12, 0.08), (0, cy, (roofZ(cy)) + 0.05), shing, rot=(-sy * pitch, 0, 0), bevel=0.01)
+    box("ps_ridge", (W + 0.8, 0.16, 0.12), (0, yr, ridgeZ + 0.1), dark, bevel=0.02)
+    # gable ends: a board-clad pentagon filling each side wall up to the roof
+    def prism(name, pts, x0, x1, m):
+        bm = bmesh.new()
+        vs = [bm.verts.new((x0, y, z)) for y, z in pts] + [bm.verts.new((x1, y, z)) for y, z in pts]
+        n = len(pts); bm.faces.new(vs[:n][::-1]); bm.faces.new(vs[n:])
+        for i in range(n): j = (i + 1) % n; bm.faces.new((vs[i], vs[j], vs[n + j], vs[n + i]))
+        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+        bpy.context.view_layer.objects.active = o; o.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.cube_project(cube_size=1.0); bpy.ops.object.mode_set(mode="OBJECT")
+        return finish(o, m, 0.0, smooth=False)
+    gp = [(-Dp / 2, eave - 0.02), (Dp / 2, eave - 0.02), (Dp / 2, roofZ(Dp / 2)), (yr, ridgeZ), (-Dp / 2, roofZ(-Dp / 2))]
+    for sx in (-1, 1): prism("ps_gable", gp, sx * (W / 2) - 0.06, sx * (W / 2) + 0.06, planks)
+    # boards above the front header and the back wall, up to the roof
+    prism("ps_frontfill", [(-Dp / 2 - 0.08, eave - 0.05), (-Dp / 2 + 0.04, eave - 0.05), (-Dp / 2 + 0.04, roofZ(-Dp / 2 + 0.04)), (-Dp / 2 - 0.08, roofZ(-Dp / 2 - 0.08))], -W / 2, W / 2, planks)
+    for sx in (-1, 1): pass
+    prism("ps_backfill", [(Dp / 2 - 0.12, eave - 0.05), (Dp / 2, eave - 0.05), (Dp / 2, roofZ(Dp / 2)), (Dp / 2 - 0.12, roofZ(Dp / 2 - 0.12))], -W / 2, W / 2, planks)
+    # awning posts out front
+    for sx in (-1, 1): box("ps_apost", (0.14, 0.14, H + 0.25), (sx * (W / 2 + 0.1), -Dp / 2 - 1.05, 0.2 + (H + 0.25) / 2 - 0.25), dark, bevel=0.02)
+    box("ps_abeam", (W + 0.5, 0.16, 0.18), (0, -Dp / 2 - 1.05, 0.2 + H - 0.1), dark, bevel=0.02)
+    # the sign on the front fascia
+    sy0, sz0 = yf - 0.08, eave + 0.38
+    box("ps_signboard", (3.4, 0.08, 0.62), (0, sy0, sz0), navy, bevel=0.02)
+    box("ps_signtrim", (3.5, 0.07, 0.06), (0, sy0 - 0.02, sz0 - 0.3), gold, bevel=0.01)
+    box("ps_signtrim2", (3.5, 0.07, 0.06), (0, sy0 - 0.02, sz0 + 0.3), gold, bevel=0.01)
+    for sx in (-1, 1): box("ps_signbrace", (0.06, 0.5, 0.06), (sx * 1.4, sy0 + 0.25, sz0 + 0.05), dark, rot=(-0.6, 0, 0), bevel=0.01)
+    _txt("OJ PRESS", (0, sy0 - 0.05, sz0 + 0.08), (math.pi / 2, 0, 0), 0.3, cream, 0.012)
+    _txt("THE COOP COURIER · PRINTED DAILY", (0, sy0 - 0.05, sz0 - 0.15), (math.pi / 2, 0, 0), 0.1, mat("ps_goldtxt", (0.96, 0.8, 0.36), rough=0.4), 0.006)
+    # ---- the Albion press (center-left, facing the open front)
+    px, py, fl = -0.75, 0.35, 0.26
+    # the staddle (feet): a cross of iron on the floor
+    box("ps_foot_x", (1.3, 0.18, 0.12), (px, py, fl + 0.06), iron, bevel=0.03)
+    box("ps_foot_y", (0.3, 2.0, 0.12), (px, py - 0.3, fl + 0.06), iron, bevel=0.03)
+    # two cheeks (side pillars), green-painted with gold lining like the old ones
+    for sx in (-1, 1):
+        box("ps_cheek", (0.16, 0.2, 1.75), (px + sx * 0.5, py, fl + 0.95), green, bevel=0.04)
+        box("ps_cheekline", (0.17, 0.21, 0.03), (px + sx * 0.5, py, fl + 1.5), gold, bevel=0.0)
+    # the crown: an arched head across the top + spring box + gold acorn finial
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.5, minor_radius=0.09, location=(px, py, fl + 1.78), rotation=(math.pi / 2, 0, 0))
+    t = bpy.context.object; t.name = "ps_arch"; t.scale = (1, 0.55, 1.6); bpy.ops.object.transform_apply(scale=True)
+    bm = bmesh.new(); bm.from_mesh(t.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.0], context="VERTS"); bm.to_mesh(t.data); bm.free()
+    finish(t, green)
+    box("ps_head", (1.16, 0.26, 0.2), (px, py, fl + 1.78), iron, bevel=0.04)
+    cyl("ps_springbox", 0.13, 0.11, 0.42, (px, py, fl + 2.15), green, verts=24, bevel=0.02)
+    cyl("ps_springcap", 0.15, 0.15, 0.05, (px, py, fl + 2.38), gold, verts=24, bevel=0.01)
+    sphere("ps_acorn", 0.08, (px, py, fl + 2.47), gold, scale=(1, 1, 1.25), sub=3)
+    cyl("ps_acorncap", 0.09, 0.07, 0.06, (px, py, fl + 2.55), gold, verts=16, bevel=0.01)
+    _txt("ALBION", (px, py - 0.14, fl + 1.78), (math.pi / 2, 0, 0), 0.09, gold, 0.006)
+    # the piston, and the platen hanging under it (named, so it can press down)
+    cyl("ps_piston", 0.07, 0.07, 0.35, (px, py, fl + 1.5), lead, verts=16, bevel=0.01)
+    pl = _pivot("press_platen", (px, py, fl + 1.3))
+    _kid(box("ps_platen", (0.8, 0.62, 0.07), (px, py, fl + 1.3), iron, bevel=0.015), pl)
+    _kid(box("ps_platenrib", (0.5, 0.08, 0.06), (px, py, fl + 1.36), iron, bevel=0.01), pl)
+    # the ribs (rails) the carriage runs on, out to the front, on a front leg
+    for sx in (-1, 1):
+        box("ps_rib", (0.07, 2.3, 0.08), (px + sx * 0.33, py - 0.7, fl + 0.9), iron, bevel=0.01)
+    box("ps_frontleg", (0.8, 0.1, 0.1), (px, py - 1.8, fl + 0.85), iron, bevel=0.02)
+    for sx in (-1, 1): box("ps_frontlegs", (0.08, 0.08, 0.85), (px + sx * 0.36, py - 1.8, fl + 0.43), iron, bevel=0.01)
+    # the carriage: the bed (with a locked-up forme on it) + the tympan, folded down, and a frisket (named)
+    cr = _pivot("press_carriage", (px, py - 0.85, fl + 0.98))
+    _kid(box("ps_bed", (0.84, 0.9, 0.08), (px, py - 0.85, fl + 0.98), iron, bevel=0.01), cr)
+    _kid(box("ps_chase", (0.6, 0.66, 0.04), (px, py - 0.85, fl + 1.04), lead, bevel=0.005), cr)
+    _kid(box("ps_formetype", (0.48, 0.54, 0.035), (px, py - 0.85, fl + 1.05), ink, bevel=0.0), cr)
+    _kid(box("ps_tympan", (0.78, 0.76, 0.03), (px, py - 1.72, fl + 1.0), cream, bevel=0.004), cr)
+    _kid(box("ps_tympanframe", (0.82, 0.8, 0.02), (px, py - 1.72, fl + 0.985), lead, bevel=0.004), cr)
+    # the rounce: a spoked handle on the side that winds the carriage in and out
+    rc = _pivot("press_rounce", (px + 0.52, py - 0.75, fl + 0.85))
+    _kid(cyl("ps_rounceaxle", 0.03, 0.03, 0.2, (px + 0.45, py - 0.75, fl + 0.85), iron, rot=(0, math.pi / 2, 0), verts=10, bevel=0), rc)
+    for k in range(4):
+        a = k * math.pi / 2
+        p0 = (px + 0.55, py - 0.75, fl + 0.85); p1 = (px + 0.55, py - 0.75 + math.cos(a) * 0.22, fl + 0.85 + math.sin(a) * 0.22)
+        _kid(_pipe("ps_rouncespoke", p0, p1, 0.015, iron), rc)
+        _kid(sphere("ps_rouncekno", 0.03, p1, dark, sub=2), rc)
+    # the BAR: pivots on the right of the head (vertical axis), curving round toward the front, wooden handle at the end
+    bp = _pivot("press_bar", (px + 0.6, py, fl + 1.48))
+    _kid(cyl("ps_barhub", 0.08, 0.08, 0.14, (px + 0.6, py, fl + 1.48), iron, verts=16, bevel=0.01), bp)
+    pts = [(px + 0.6, py, fl + 1.48), (px + 0.95, py - 0.12, fl + 1.48), (px + 1.15, py - 0.45, fl + 1.46), (px + 1.18, py - 0.8, fl + 1.42)]
+    for a, b in zip(pts, pts[1:]): _kid(_pipe("ps_bar", a, b, 0.03, iron), bp)
+    _kid(cyl("ps_barhandle", 0.045, 0.04, 0.32, (pts[-1][0], pts[-1][1] - 0.15, pts[-1][2]), dark, rot=(math.pi / 2, 0, 0), verts=12, bevel=0.01), bp)
+    # ---- the type case stand (right side): a frame, a California job case tilted up, more cases racked below
+    tx, ty = 1.45, 0.55
+    for sx in (-1, 1):
+        for sy in (-1, 1): box("ps_standleg", (0.07, 0.07, 1.15 if sy < 0 else 1.45), (tx + sx * 0.6, ty + sy * 0.38, fl + (0.57 if sy < 0 else 0.72)), dark, bevel=0.01)
+    for k in range(4): box("ps_rackcase", (1.15, 0.72, 0.07), (tx, ty, fl + 0.18 + k * 0.2), wood, bevel=0.008)
+    for k in range(4): box("ps_rackknob", (0.06, 0.03, 0.03), (tx, ty - 0.37, fl + 0.18 + k * 0.2), gold, bevel=0.0)
+    tilt = 0.42
+    import mathutils
+    def on_case(name, size, local, m):
+        o = box(name, size, (0, 0, 0), m, bevel=0.0)
+        p = mathutils.Matrix.Rotation(tilt, 4, "X") @ Vector(local)
+        o.location = (tx + p.x, ty + p.y, fl + 1.3 + p.z); o.rotation_euler = (tilt, 0, 0); return o
+    on_case("ps_case", (1.3, 0.82, 0.06), (0, 0, 0), wood)
+    on_case("ps_casefloor", (1.22, 0.74, 0.01), (0, 0, 0.032), mat("ps_casein", (0.5, 0.36, 0.24), rough=0.85))
+    # compartments (rough California layout: little boxes on the right for capitals, bigger ones on the left, a big e)
+    dv = mat("ps_divider", (0.72, 0.55, 0.36), rough=0.8)
+    for i in range(9): on_case("ps_div_y", (0.012, 0.74, 0.05), (-0.61 + i * 0.1525, 0, 0.05), dv)
+    for j in range(8): on_case("ps_div_x", (1.22, 0.012, 0.05), (0, -0.37 + j * 0.1057, 0.05), dv)
+    random.seed(26)
+    for i in range(8):
+        for j in range(7):
+            if random.random() < 0.7:
+                on_case("ps_sorts", (0.1, 0.07, 0.02), (-0.535 + i * 0.1525, -0.317 + j * 0.1057, 0.045), lead)
+    # a composing stick lying on the case ledge, with a line of type in it
+    box("ps_stick", (0.36, 0.08, 0.04), (tx - 0.25, ty - 0.52, fl + 1.05), lead, rot=(0, 0, 0.1), bevel=0.005)
+    box("ps_sticktype", (0.24, 0.05, 0.03), (tx - 0.27, ty - 0.52, fl + 1.08), ink, rot=(0, 0, 0.1), bevel=0.0)
+    # ---- the imposing stone (back wall, right of the press): a stone-topped table with a chase locked up on it
+    ix, iy = 1.05, 1.45
+    for sx in (-1, 1): box("ps_stoneleg", (0.12, 0.5, 0.95), (ix + sx * 0.7, iy, fl + 0.48), dark, bevel=0.01)
+    box("ps_stone", (1.6, 0.62, 0.1), (ix, iy, fl + 1.0), slate, bevel=0.02)
+    box("ps_chase2", (0.62, 0.5, 0.05), (ix - 0.3, iy, fl + 1.08), iron, bevel=0.005)
+    for k in range(3): box("ps_furniture", (0.5, 0.05, 0.04), (ix - 0.3, iy - 0.18 + k * 0.18, fl + 1.09), wood, bevel=0.0)
+    box("ps_type2", (0.38, 0.12, 0.04), (ix - 0.3, iy + 0.09, fl + 1.09), lead, bevel=0.0)
+    box("ps_type3", (0.38, 0.12, 0.04), (ix - 0.3, iy - 0.09, fl + 1.09), lead, bevel=0.0)
+    box("ps_quoin", (0.08, 0.04, 0.035), (ix - 0.02, iy + 0.12, fl + 1.09), iron, bevel=0.0)
+    box("ps_mallet", (0.1, 0.1, 0.18), (ix + 0.45, iy - 0.1, fl + 1.12), wood, rot=(0, math.pi / 2, 0.4), bevel=0.02)
+    _pipe("ps_malletstick", (ix + 0.45, iy - 0.1, fl + 1.12), (ix + 0.75, iy - 0.25, fl + 1.07), 0.015, dark)
+    box("ps_planer", (0.22, 0.16, 0.04), (ix + 0.15, iy + 0.12, fl + 1.07), wood, bevel=0.005)
+    # ---- the ink table (left): a stone slab with black ink rolled out, a brayer, an ink tin
+    kx, ky = -2.0, 0.9
+    for sx in (-1, 1):
+        for sy in (-1, 1): box("ps_inkleg", (0.07, 0.07, 0.9), (kx + sx * 0.28, ky + sy * 0.28, fl + 0.45), dark, bevel=0.01)
+    box("ps_inktop", (0.7, 0.7, 0.06), (kx, ky, fl + 0.92), wood, bevel=0.01)
+    box("ps_inkslab", (0.6, 0.5, 0.04), (kx, ky - 0.03, fl + 0.97), stone, bevel=0.005)
+    box("ps_inkfilm", (0.4, 0.34, 0.005), (kx, ky - 0.03, fl + 0.993), ink, bevel=0.0)
+    cyl("ps_brayer", 0.05, 0.05, 0.26, (kx + 0.05, ky - 0.05, fl + 1.05), ink, rot=(0, math.pi / 2, 0.3), verts=16, bevel=0.005)
+    _pipe("ps_brayerh", (kx + 0.05, ky - 0.05, fl + 1.05), (kx - 0.1, ky - 0.32, fl + 1.12), 0.015, dark)
+    cyl("ps_inktin", 0.08, 0.08, 0.08, (kx + 0.2, ky + 0.2, fl + 1.0), red, verts=16, bevel=0.01)
+    # paper stack on a low bench by the left wall
+    box("ps_bench", (0.7, 1.0, 0.4), (-2.05, -0.55, fl + 0.2), dark, bevel=0.02)
+    for k in range(8): box("ps_paper", (0.5, 0.7, 0.02), (-2.05 + random.uniform(-0.02, 0.02), -0.55, fl + 0.42 + k * 0.022), paper, rot=(0, 0, random.uniform(-0.04, 0.04)), bevel=0.0)
+    # a folded-newspaper pressman's hat on a peg by the door (like the old printers wore)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.2, radius2=0.02, depth=0.2, location=(-2.36, -1.5, 1.95), rotation=(0, -math.pi / 2, math.pi / 4))
+    finish(bpy.context.object, paper, 0.0, smooth=False); bpy.context.object.name = "ps_hat"
+    _pipe("ps_peg", (-2.44, -1.5, 1.85), (-2.3, -1.5, 1.85), 0.02, dark)
+    # a hanging lantern (glows at night: press_lamp)
+    _pipe("ps_lampchain", (0.4, 0.1, 0.2 + H + 0.4), (0.4, 0.1, 0.2 + H - 0.35), 0.008, iron)
+    cyl("ps_lamptop", 0.02, 0.12, 0.08, (0.4, 0.1, 0.2 + H - 0.37), iron, verts=12, bevel=0)
+    lm = cyl("press_lamp", 0.08, 0.08, 0.16, (0.4, 0.1, 0.2 + H - 0.49), glow, verts=12, bevel=0)
+    cyl("ps_lampbase", 0.1, 0.1, 0.03, (0.4, 0.1, 0.2 + H - 0.58), iron, verts=12, bevel=0)
+    # ---- the newsstand out front (right of the opening): a little slanted rack + a sandwich board
+    nx, ny = 1.7, -Dp / 2 - 0.6
+    for sx in (-1, 1): box("ps_nsleg", (0.06, 0.06, 0.8), (nx + sx * 0.4, ny, fl + 0.38), dark, bevel=0.01)
+    box("ps_nstray", (0.9, 0.45, 0.04), (nx, ny, fl + 0.78), wood, rot=(0.35, 0, 0), bevel=0.01)
+    box("ps_nslip", (0.9, 0.04, 0.08), (nx, ny - 0.23, fl + 0.72), wood, bevel=0.005)
+    # sandwich board on the left
+    bx, by = -1.55, -Dp / 2 - 0.75
+    for sy in (-1, 1):
+        box("ps_aboard", (0.6, 0.04, 0.85), (bx, by + sy * 0.13, fl + 0.4), dark, rot=(sy * 0.16, 0, 0), bevel=0.01)
+        box("ps_aboardface", (0.5, 0.02, 0.72), (bx, by + sy * 0.155, fl + 0.42), slate, rot=(sy * 0.16, 0, 0), bevel=0.0)
+    _txt("EXTRA!", (bx, by - 0.18, fl + 0.6), (math.pi / 2 - 0.16, 0, 0), 0.12, cream, 0.004)
+    _txt("READ ALL", (bx, by - 0.165, fl + 0.43), (math.pi / 2 - 0.16, 0, 0), 0.075, cream, 0.004)
+    _txt("ABOUT IT", (bx, by - 0.15, fl + 0.32), (math.pi / 2 - 0.16, 0, 0), 0.075, cream, 0.004)
+
+ASSETS.update({"printshop": printshop})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:
