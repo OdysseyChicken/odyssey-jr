@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "printers-devil",
+  "wearing": "tower-captain",
   "outfits": [
     {
       "id": "aviator",
@@ -5077,6 +5077,296 @@
             0.3
           ],
           "color": "#1c1b20"
+        }
+      ]
+    },
+    {
+      "id": "tower-captain",
+      "name": "Tower Captain",
+      "icon": "🔔",
+      "made": "2026-12-09",
+      "note": "For ringing days: big red ear defenders on a navy headband (bells are LOUD up close: real ringers wear them in the belfry), a striped scarf in red, white and blue like the fluffy grip on a bell rope (it's called a sally), and a tiny brass handbell on a cord. The tower captain is the one in charge of the ringing. In my tower that's me. (Also the whole band.)",
+      "head": [
+        {
+          "shape": "capsule",
+          "size": [
+            0.025,
+            0.46
+          ],
+          "pos": [
+            0,
+            0.25,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "capsule",
+          "size": [
+            0.022,
+            0.2
+          ],
+          "pos": [
+            -0.27,
+            0.13,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            -0.4
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "capsule",
+          "size": [
+            0.022,
+            0.2
+          ],
+          "pos": [
+            0.27,
+            0.13,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            0.4
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.12,
+            0.12,
+            0.09
+          ],
+          "pos": [
+            -0.31,
+            0,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#c0392b"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.12,
+            0.12,
+            0.09
+          ],
+          "pos": [
+            0.31,
+            0,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#c0392b"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.07,
+            0.07,
+            0.095
+          ],
+          "pos": [
+            -0.32,
+            0,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#24345e"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.07,
+            0.07,
+            0.095
+          ],
+          "pos": [
+            0.32,
+            0,
+            -0.02
+          ],
+          "rot": [
+            0,
+            0,
+            1.5708
+          ],
+          "color": "#24345e"
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.055
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.1
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#c0392b",
+          "texture": "fabric"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.057
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.1
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            0.3
+          ],
+          "color": "#f4efe4",
+          "texture": "fabric"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.09,
+            0.1,
+            0.035,
+            0.015
+          ],
+          "pos": [
+            0.1,
+            -0.12,
+            0.2
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.15
+          ],
+          "color": "#c0392b",
+          "texture": "fabric"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.09,
+            0.1,
+            0.035,
+            0.015
+          ],
+          "pos": [
+            0.115,
+            -0.215,
+            0.215
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.15
+          ],
+          "color": "#f4efe4",
+          "texture": "fabric"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.09,
+            0.1,
+            0.035,
+            0.015
+          ],
+          "pos": [
+            0.13,
+            -0.31,
+            0.23
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.15
+          ],
+          "color": "#2a4f8a",
+          "texture": "fabric"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.1,
+            0.007
+          ],
+          "pos": [
+            -0.04,
+            -0.1,
+            0.24
+          ],
+          "rot": [
+            0.5,
+            0,
+            0
+          ],
+          "color": "#5a3a22"
+        },
+        {
+          "shape": "cone",
+          "size": [
+            0.045,
+            0.07
+          ],
+          "pos": [
+            -0.06,
+            -0.2,
+            0.29
+          ],
+          "color": "#d9a441"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.015
+          ],
+          "pos": [
+            -0.06,
+            -0.245,
+            0.29
+          ],
+          "color": "#8a5a20"
         }
       ]
     }

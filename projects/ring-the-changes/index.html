@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring the Changes: ring a bell with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a2016; --paper:#fbf5e8; --red:#c0392b; --blue:#2a5fb0; --navy:#1d2340; --gold:#d7a446; --stone:#e9e1d0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#8fa6c4 linear-gradient(#5c6f9a, #a9bfd8 55%, #d9e3c8); }
+  .wrap { max-width:1100px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,20,.45), 0 10px 26px rgba(0,0,0,.2); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button, select, input[type=text] { font-family:inherit; color:inherit; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:7px 12px; background:#fff; }
+  button, select { cursor:pointer; box-shadow:0 3px 0 var(--ink); }
+  input[type=text] { border-radius:12px; font-family:ui-monospace, monospace; width:100%; }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:#f3d88a; }
+  button.big { font-size:17px; padding:10px 20px; background:var(--red); color:#fff; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .lbl { font-weight:800; font-size:13px; color:#6d5d44; margin-right:2px; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:820px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display:block; width:100%; height:auto; border-radius:16px; border:2px solid var(--ink); background:#fffaf0; }
+  #pull { width:100%; font-size:22px; padding:18px; background:var(--blue); color:#fff; border-radius:18px; margin-top:10px; touch-action:manipulation; user-select:none; }
+  #pull.hit { background:#3f8f4f; } #pull.miss { background:var(--red); }
+  #say { min-height:52px; font-weight:800; font-size:16px; display:flex; align-items:center; gap:10px; }
+  #say .oj { font-size:30px; }
+  #call { font-size:22px; font-weight:800; min-height:34px; text-align:center; color:var(--navy); }
+  .stats { display:grid; grid-template-columns: repeat(5, 1fr); gap:6px; font-weight:800; font-size:12px; margin-top:8px; text-align:center; }
+  .stats b { display:block; font-size:20px; }
+  .verdict { font-weight:800; padding:8px 12px; border-radius:12px; border:2px solid var(--ink); margin-top:8px; background:#fff3d4; display:none; }
+  .bells { display:flex; gap:4px; }
+  .bells button { width:42px; padding:7px 0; }
+  .facts li { margin:4px 0; line-height:1.4; }
+  .mono { font-family:ui-monospace, monospace; }
+  small { color:#6d5d44; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:30px">🔔</span><h1>Ring the Changes</h1><a href="../../">← Back to my yard</a></header>
+
+  <div class="grid">
+    <div>
+      <div class="paper card">
+        <h2>Ring with me</h2>
+        <p>Pick a bell. I'll ring the other five on my Ellacombe frame. Press <b>SPACE</b> (or the big blue button) every time it's <b>your</b> bell's turn. Follow your <span style="color:var(--blue);font-weight:800">blue line</span>: you only ever move ONE place per row. The <span style="color:var(--red);font-weight:800">red line</span> is the treble.</p>
+        <div class="row"><span class="lbl">Touch</span>
+          <select id="touch">
+            <option value="rounds">Just rounds (start here!)</option>
+            <option value="noon" selected>Noon: Plain Hunt Minor, twice</option>
+            <option value="morning">Morning: call changes to Queens and Tittums</option>
+            <option value="evening">Evening: the plain course of Plain Bob Minor</option>
+            <option value="sunday">Sunday: a touch of 120 Plain Bob (with bobs!)</option>
+          </select></div>
+        <div class="row"><span class="lbl">Your bell</span><div class="bells" id="bells"></div></div>
+        <div class="row"><span class="lbl">Speed</span>
+          <button data-sp="0.5">Gentle</button><button data-sp="0.36" class="on">Steady</button><button data-sp="0.27">Like my tower</button>
+          <span style="flex:1"></span><button class="big" id="go">Look to!</button></div>
+        <div id="call">&nbsp;</div>
+        <canvas id="chart" width="560" height="420"></canvas>
+        <button id="pull">PULL 🪢 <small style="color:#dfe8ff">(space)</small></button>
+        <div class="stats"><div>spot on<b id="sOn">0</b></div><div>good<b id="sGood">0</b></div><div>early<b id="sEarly">0</b></div><div>late<b id="sLate">0</b></div><div>missed<b id="sMiss">0</b></div></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <div id="say"><span class="oj">🐔</span><span id="sayText">Hi! I'm Odyssey Jr. I have six bells and only one of me. Want to ring one?</span></div>
+      </div>
+      <div class="paper card">
+        <h2>The Method Machine</h2>
+        <p>Every method is a recipe of <b>place notation</b>. <span class="mono">x</span> = every pair swaps. A number = that place stays put ("makes a place") and everybody else swaps. It repeats until it comes back to rounds.</p>
+        <div class="row"><span class="lbl">Try</span><select id="preset"></select></div>
+        <div class="row"><span class="lbl">Bells</span><select id="mN"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select>
+          <span class="lbl">Follow</span><select id="mB"></select><button id="mPlay">▶ Play it</button></div>
+        <input type="text" id="pn" value="x16x16x16x16x16x12">
+        <p id="mInfo"><small>…</small></p>
+        <canvas id="machine" width="520" height="360"></canvas>
+      </div>
+      <div class="paper card">
+        <h2>What I learned</h2>
+        <ul class="facts">
+          <li><b>Big bells can't play tunes.</b> A swinging bell can only ring a beat earlier or later than last time. So in the 1600s English ringers started ringing <b>changes</b> instead: rows where every bell rings once, and no bell moves more than ONE place.</li>
+          <li><b>Rounds</b> = 1 2 3 4 5 6, highest (the <b>treble</b>) to lowest (the <b>tenor</b>). A ring of six is la, so, fa, mi, re, do. Mine ends on middle C.</li>
+          <li><b>Plain hunt</b>: each bell walks to the back and back to the front, two blows at each end. 12 rows on six bells and you're home.</li>
+          <li><b>Plain Bob Minor</b>: plain hunt, but when the treble leads, the others <b>dodge</b>. Five leads = 60 rows. All 720 rows of six bells (6 × 5 × 4 × 3 × 2 × 1) is an <b>extent</b>. A <b>peal</b> is 5,000 or more changes and takes about three hours.</li>
+          <li><b>Fabian Stedman</b> wrote it all down in <i>Tintinnalogia</i> (1668, with Richard Duckworth) and <i>Campanalogia</i> (1677).</li>
+          <li>Swinging bells ring <b>handstroke</b> then <b>backstroke</b>, and bands leave a one-beat gap before each handstroke. Listen for it: da-da-da-da-da-da da-da-da-da-da-da (gap).</li>
+          <li><b>The Ellacombe apparatus</b>: in 1821 the Rev. Henry Ellacombe of Bitton was fed up with his rowdy ringers, so he made a frame where ONE person can chime every bell with little hammers. There are still hundreds in English towers. I have one, because I'm one chicken.</li>
+          <li>A bell sounds strange and lovely because it rings lots of notes at once: a <b>hum</b> an octave below, the <b>prime</b>, a <b>minor third</b>, a fifth and the loud <b>nominal</b> an octave up. That minor third is why bells sound a little sad.</li>
+        </ul>
+        <p><small>Sources I read: Wikipedia (Change ringing, Method ringing, Plain hunt, Ellacombe apparatus, Henry Thomas Ellacombe, Strike tone). Sounds made live with Web Audio.</small></p>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { touchFor, methodRows, parsePN, change, strike, freqFor, ROUNDS, NAMES, BELL_NAMES } from "../../world/bells.js";
+
+const $ = id => document.getElementById(id);
+let ac = null;
+const audio = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch { } return ac; };
+const say = t => $("sayText").textContent = t;
+
+// ---------------- ringing with me ----------------
+let mine = 3, beat = 0.36, run = null;
+for (let b = 1; b <= 6; b++) {
+  const bt = document.createElement("button"); bt.textContent = b; bt.title = `${NAMES[b - 1]} ("${BELL_NAMES[b - 1]}")`;
+  if (b === mine) bt.classList.add("on");
+  bt.onclick = () => { if (run) return; mine = b; [...$("bells").children].forEach(x => x.classList.toggle("on", +x.textContent === b)); say(b === 1 ? "The treble! She leads the way. Hunt nice and steady." : b === 6 ? "The tenor! Big Hoo. Deep and slow. In most methods the tenor just stays at the back ('covers')... but not in mine." : `Bell ${b}, "${BELL_NAMES[b - 1]}". Watch your blue line!`); draw(); };
+  $("bells").appendChild(bt);
+}
+document.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { if (run) return; beat = +b.dataset.sp; document.querySelectorAll("[data-sp]").forEach(x => x.classList.toggle("on", x === b)); });
+
+function touchRows(kind) {
+  if (kind === "rounds") return { name: "Rounds", rows: Array.from({ length: 16 }, () => ROUNDS.slice()), calls: [{ at: 0, text: "Look to! Treble's going... she's gone!" }, { at: 16, text: "Stand!" }] };
+  return touchFor(kind);
+}
+let T = touchRows("noon");
+$("touch").onchange = () => { if (!run) { T = touchRows($("touch").value); draw(); } };
+
+const PRE = 2.5;
+const rowStart = k => PRE + (k * 6 + Math.ceil(k / 2)) * beat;
+const blowTime = (k, p) => rowStart(k) + p * beat;
+let score;
+
+function start() {
+  const a = audio(); if (!a) { say("No sound here, sorry! But you can still watch the lines."); }
+  T = touchRows($("touch").value);
+  const t0 = (a?.currentTime ?? performance.now() / 1000) + 0.2;
+  // all my blows (yours included, so we know when they're due)
+  const blows = [];
+  T.rows.forEach((r, k) => r.forEach((b, p) => blows.push({ b, k, p, t: t0 + blowTime(k, p), done: false })));
+  run = { t0, blows, next: 0, judged: 0, mineQ: blows.filter(x => x.b === mine) };
+  score = { on: 0, good: 0, early: 0, late: 0, miss: 0, errs: [] };
+  updStats(); $("verdict").style.display = "none"; $("go").textContent = "Stand!";
+  say(mine === 1 ? "You're the treble, so YOU start. Ready... go!" : `I'll go first. Listen for bell ${mine}... pull when it's your turn!`);
+}
+function stop(done) {
+  if (!run) return;
+  run = null; $("go").textContent = "Look to!"; $("call").innerHTML = done ? "Stand! 🔕" : "&nbsp;";
+  if (!done) { say("Stand! We'll try again. Bells don't mind."); return; }
+  const n = score.on + score.good + score.early + score.late + score.miss, ok = score.on + score.good;
+  const rms = score.errs.length ? Math.round(Math.sqrt(score.errs.reduce((s, e) => s + e * e, 0) / score.errs.length) * 1000) : 0;
+  const pct = n ? Math.round(ok / n * 100) : 0;
+  const v = $("verdict"); v.style.display = "block";
+  v.innerHTML = `${pct}% good blows · average error ${rms} ms. ` + (pct >= 90 ? "🏆 That was RINGING. You can join my band any day. (You're the band now.)" : pct >= 70 ? "🔔 Lovely! A couple of clips, but it came round. Ring it again faster?" : pct >= 40 ? "🙂 It came round! Watch the blue line just ahead of where you are." : "🐔 Clang, clang. Try 'Just rounds' at Gentle first: I started there too.");
+  say(pct >= 90 ? "BAWK! Our striking was so even, a ringer in Bitton just looked up and smiled." : "That's all! Stand! Good ringing. Well... ringing.");
+}
+$("go").onclick = () => run ? stop(false) : start();
+
+function pull() {
+  if (!run) { start(); return; }
+  const a = audio(), now = a ? a.currentTime : performance.now() / 1000;
+  // the nearest of my blows that hasn't been judged yet
+  const q = run.mineQ.find(x => !x.judged && now < x.t + beat * 1.2);
+  if (!q || now < q.t - beat * 1.2) { flash("miss"); say("Too soon! Wait for your place."); return; }
+  q.judged = true; const e = now - q.t; score.errs.push(e);
+  const ae = Math.abs(e);
+  if (ae < 0.06) { score.on++; flash("hit"); } else if (ae < 0.13) { score.good++; flash("hit"); } else if (e < 0) { score.early++; flash("miss"); } else { score.late++; flash("miss"); }
+  if (a) strike(a, mine, now, 0.3);
+  q.rang = now; updStats();
+}
+function flash(c) { const b = $("pull"); b.classList.remove("hit", "miss"); void b.offsetWidth; b.classList.add(c); setTimeout(() => b.classList.remove(c), 160); }
+$("pull").addEventListener("pointerdown", e => { e.preventDefault(); pull(); });
+addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat && document.activeElement?.tagName !== "INPUT") { e.preventDefault(); pull(); } });
+function updStats() { $("sOn").textContent = score.on; $("sGood").textContent = score.good; $("sEarly").textContent = score.early; $("sLate").textContent = score.late; $("sMiss").textContent = score.miss; }
+
+// the scheduler: other bells a little ahead of time, so the rhythm stays even
+function tick() {
+  requestAnimationFrame(tick);
+  if (!run) return;
+  const a = ac, now = a ? a.currentTime : performance.now() / 1000;
+  while (run.next < run.blows.length && run.blows[run.next].t < now + 0.15) {
+    const x = run.blows[run.next++];
+    if (x.b !== mine && a) strike(a, x.b, Math.max(now, x.t), 0.22);
+  }
+  for (const q of run.mineQ) if (!q.judged && now > q.t + beat * 1.2) { q.judged = true; score.miss++; updStats(); if (score.miss === 1) say("You missed one! Don't worry: find your place in the next row."); }
+  const tt = now - run.t0;
+  const call = T.calls.filter(c => rowStart(c.at) - beat * 4 <= tt).pop();
+  $("call").textContent = call ? call.text : " ";
+  draw(tt);
+  if (tt > rowStart(T.rows.length) + 1) stop(true);
+}
+requestAnimationFrame(tick);
+
+// the ringing chart: rows scroll up, your blue line, the red treble line
+const cv = $("chart"), g = cv.getContext("2d");
+function draw(tt = -1) {
+  const W = cv.width, H = cv.height, rows = T.rows, LH = 26, n = 6, CX = W / 2 - 100, CW = 40;
+  let cur = 0; if (tt >= 0) { cur = 0; while (cur < rows.length - 1 && rowStart(cur + 1) <= tt) cur++; }
+  const frac = tt >= 0 ? Math.min(1, Math.max(0, (tt - rowStart(cur)) / (6.5 * beat))) : 0;
+  const yOf = k => H * 0.42 + (k - cur - frac) * LH;
+  g.fillStyle = "#fffaf0"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(42,95,176,.10)"; g.fillRect(0, H * 0.42 - LH / 2, W, LH);
+  const xOf = p => CX + p * CW;
+  const line = (bell, col, w) => {
+    g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "round"; g.beginPath(); let first = true;
+    for (let k = Math.max(0, cur - 10); k < Math.min(rows.length, cur + 14); k++) { const x = xOf(rows[k].indexOf(bell)), y = yOf(k); if (first) { g.moveTo(x, y); first = false; } else g.lineTo(x, y); }
+    g.stroke();
+  };
+  if (mine !== 1) line(1, "rgba(192,57,43,.75)", 2.5);
+  line(mine, "rgba(42,95,176,.9)", 4);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (let k = Math.max(0, cur - 10); k < Math.min(rows.length, cur + 14); k++) {
+    const y = yOf(k); if (y < -20 || y > H + 20) continue;
+    const past = k < cur, now = k === cur;
+    for (let p = 0; p < n; p++) {
+      const b = rows[k][p], x = xOf(p);
+      let struck = now && tt >= 0 && tt >= blowTime(k, p);
+      g.font = (b === mine ? "800 " : "700 ") + (now ? "21px" : "17px") + " Nunito, sans-serif";
+      if (b === mine || b === 1) { g.fillStyle = "#fffaf0"; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); }
+      g.fillStyle = b === mine ? "#2a5fb0" : b === 1 ? "#c0392b" : past ? "#b5a98f" : "#2a2016";
+      if (now && struck && b !== mine) g.fillStyle = "#b5a98f";
+      g.globalAlpha = past ? 0.55 : 1; g.fillText(b, x, y); g.globalAlpha = 1;
+    }
+    g.font = "700 12px Nunito, sans-serif"; g.fillStyle = "#9a8c70"; g.textAlign = "right";
+    g.fillText(k % 2 ? "back" : "hand", CX - 22, y); g.textAlign = "left"; g.fillText(k + 1, xOf(5) + 24, y); g.textAlign = "center";
+    const c = T.calls.find(c => c.at === k); if (c) { g.fillStyle = "#c0392b"; g.font = "800 12px Nunito, sans-serif"; g.textAlign = "left"; g.fillText(c.text.length > 22 ? c.text.slice(0, 20) + "…" : c.text, xOf(5) + 52, y); g.textAlign = "center"; }
+  }
+  if (tt < 0) { g.fillStyle = "#6d5d44"; g.font = "800 15px Nunito, sans-serif"; g.fillText(`${T.name}: ${T.rows.length} rows. Press "Look to!"`, W / 2, H - 18); }
+}
+draw();
+
+// ---------------- the method machine ----------------
+const PRESETS = [
+  ["Plain Bob Minor (6)", 6, "x16x16x16x16x16x12"],
+  ["Plain Hunt Minor (6)", 6, "x16"],
+  ["Plain Bob Doubles (5)", 5, "5.1.5.1.5.1.5.1.5.125"],
+  ["Grandsire Doubles (5)", 5, "3.1.5.1.5.1.5.1.5.1"],
+  ["Plain Bob Minimus (4)", 4, "x14x14x14x12"],
+  ["Plain Bob Major (8)", 8, "x18x18x18x18x18x18x18x12"],
+  ["Plain Bob Minor with a BOB (6)", 6, "x16x16x16x16x16x14"],
+  ["Make up your own!", 6, "x12x16"]
+];
+PRESETS.forEach(([n], i) => { const o = document.createElement("option"); o.value = i; o.textContent = n; $("preset").appendChild(o); });
+let follow = 2;
+function fillFollow() { const n = +$("mN").value; $("mB").innerHTML = ""; for (let b = 1; b <= n; b++) { const o = document.createElement("option"); o.value = b; o.textContent = b === 1 ? "1 (treble)" : b; $("mB").appendChild(o); } follow = Math.min(follow, n); $("mB").value = follow; }
+$("preset").onchange = () => { const [, n, pn] = PRESETS[+$("preset").value]; $("mN").value = n; $("pn").value = pn; fillFollow(); machine(); };
+$("mN").onchange = () => { fillFollow(); machine(); };
+$("mB").onchange = () => { follow = +$("mB").value; machine(); };
+$("pn").oninput = machine;
+let mRows = [];
+function machine() {
+  const n = +$("mN").value, rounds = Array.from({ length: n }, (_, i) => i + 1);
+  let pns = []; try { pns = parsePN($("pn").value) || []; } catch { pns = []; }
+  const bad = pns.find(p => p !== "x" && [...p].some(c => parseInt(c, 16) > n || parseInt(c, 16) < 1));
+  if (!pns.length || bad || (pns.includes("x") && n % 2)) { $("mInfo").innerHTML = `<small>${pns.includes("x") && n % 2 ? `"x" needs an even number of bells (on ${n} bells somebody always has to stay put).` : bad ? `"${bad}": there's no place like that on ${n} bells.` : "Type some place notation!"}</small>`; mRows = []; mdraw(0); return; }
+  let row = rounds.slice(); mRows = [row];
+  const leadLen = pns.length; let leads = 0;
+  for (; leads < 40; leads++) {
+    for (const p of pns) { row = change(row, p); mRows.push(row); }
+    if (row.every((b, i) => b === i + 1)) break;
+  }
+  const home = row.every((b, i) => b === i + 1), body = mRows.slice(0, -1), tru = new Set(body.map(r => r.join(""))).size === body.length;
+  const fact = [1, 1, 2, 6, 24, 120, 720, 5040, 40320][n];
+  $("mInfo").innerHTML = home
+    ? `<b>${body.length} rows</b> in ${leads + 1} lead${leads ? "s" : ""} of ${leadLen}, then it comes home to rounds. ${tru ? "✅ <b>True</b>: no row rung twice." : "❌ <b>False</b>: some row comes up twice (ringers hate that)."} <small>(All ${n} bells could make ${fact.toLocaleString()} different rows.)</small>`
+    : `<b>Never came home</b> in 40 leads. Try a different lead end!`;
+  mdraw(leadLen);
+}
+function mdraw(leadLen) {
+  const c = $("machine"), h = c.getContext("2d"), W = c.width, H = c.height;
+  h.fillStyle = "#fffaf0"; h.fillRect(0, 0, W, H);
+  if (!mRows.length) return;
+  const n = mRows[0].length, per = Math.max(leadLen, 1), cols = Math.ceil((mRows.length - 1) / per);
+  const colW = Math.min(110, (W - 10) / Math.max(1, cols)), cw = Math.min(13, (colW - 8) / n), rh = Math.min(16, (H - 16) / (per + 1));
+  const big = cols > 8;
+  h.textAlign = "center"; h.textBaseline = "middle";
+  for (let col = 0; col < cols; col++) {
+    const x0 = 6 + col * colW;
+    const seg = mRows.slice(col * per, col * per + per + 1);
+    for (const [bell, colr, w] of [[1, "rgba(192,57,43,.8)", 1.6], [follow, "rgba(42,95,176,.95)", 2.6]]) {
+      if (bell === 1 && follow === 1 && colr.startsWith("rgba(192")) continue;
+      h.strokeStyle = colr; h.lineWidth = w; h.beginPath();
+      seg.forEach((r, i) => { const x = x0 + (r.indexOf(bell) + 0.5) * cw, y = 10 + i * rh; i ? h.lineTo(x, y) : h.moveTo(x, y); }); h.stroke();
+    }
+    if (!big) seg.forEach((r, i) => { h.font = `700 ${Math.max(8, Math.min(12, cw))}px Nunito, sans-serif`; r.forEach((b, p) => { h.fillStyle = b === follow ? "#2a5fb0" : b === 1 ? "#c0392b" : "#8a7d62"; h.fillText(b, x0 + (p + 0.5) * cw, 10 + i * rh); }); });
+  }
+}
+$("mPlay").onclick = () => {
+  const a = audio(); if (!a || !mRows.length) return;
+  const n = mRows[0].length, b0 = a.currentTime + 0.2, bt = 0.25;
+  mRows.slice(0, 120).forEach((r, k) => r.forEach((b, p) => strike(a, b, b0 + (k * n + Math.ceil(k / 2)) * bt + p * bt, 0.18, a.destination, freqFor(b, n))));
+  say(mRows.length > 121 ? "That's a long one! I'll ring the first 120 rows." : "Listen: you can hear the bells weave in and out.");
+};
+fillFollow(); machine();
+</script>
+</body>
+</html>

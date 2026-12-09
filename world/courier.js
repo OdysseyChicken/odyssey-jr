@@ -26,6 +26,7 @@ import { flightsFor } from "./balloon.js";
 import { kiteAt } from "./kite.js";
 import { beesAt } from "./bees.js";
 import { findsFor } from "./finds.js";
+import { scheduleFor, touchCached, SUNDAY_CALLS } from "./bells.js";
 
 export const FIRST_ISSUE = "2026-12-08";       // Vol. I, No. 1
 export const PRICE = "One acorn";
@@ -131,6 +132,11 @@ export function editionFor(date = new Date(), extras = {}) {
   add(1.5, { id: "turkeys", kicker: "COUSINS", head: "TURKEYS TO FLY DOWN AT DAWN", deck: `Tree Talk From ${fmtT(tp.talk)}; Back Under The Roost By ${fmtT(tp.backEnd)}`, body: [`My six wild turkey cousins will start yelping in the Roost at ${fmtT(tp.talk)}, fly down one by one (crash landings likely), walk to the acorns under the far oak, and come back to fly up into the big bare oak before ${fmtT(tp.set)}.`] });
 
   // the paper itself, on its first day
+  // Day 27: the bells
+  const sch = scheduleFor(day);
+  if (ymd(day) === "2026-12-09") add(9, { id: "bells", kicker: "OJ BELFRY", head: "SIX BELLS RING OUT OVER THE YARD", deck: "One Chicken, Six Ropes: New Tower Has An Ellacombe Frame", body: ["A stone bell tower with a gold weathercock went up beside the old hangar overnight. Inside the open arches hang six bronze bells, treble to tenor: A, G, F, E, D, C.", "Real change ringing needs a ringer on every rope. Your correspondent is one chicken. So the tower has an Ellacombe frame (invented by the Rev. Henry Ellacombe at Bitton in 1821, who was tired of his rowdy ringers): six hammers, six ropes, one board.", `Today: ${sch.map(x => `${x.title} at ${fmtT(at(day, x.at / 60))}`).join(", ")}. The tenor tolls the hours.`] });
+  else add(day.getDay() === 0 ? 3.4 : 1.6, { id: "bells", kicker: "OJ BELFRY", head: day.getDay() === 0 ? "A TOUCH OF 120 FOR SUNDAY" : "BELLS AT EIGHT, NOON AND FIVE", deck: day.getDay() === 0 ? `Plain Bob Minor, Called ${SUNDAY_CALLS.replace(/P/g, "-").replace(/B/g, "B")}` : `${touchCached("evening").name} For Evening Practice`, body: [`Ringing today: ${sch.map(x => `${x.title.toLowerCase()} at ${fmtT(at(day, x.at / 60))} (${touchCached(x.kind).rows.length} rows)`).join("; ")}. Visitors may bring their own ear defenders.`] });
+
   if (issueNo(day) === 1) add(10, { id: "firstissue", kicker: "OJ PRESS", head: "CHICKEN BUYS PRINTING PRESS", deck: "Actually Builds One; Prints This", body: ["You are holding the first ever Coop Courier. It was set by hand, one letter at a time, from a wooden type case, locked into an iron frame and printed on an Albion hand press at OJ Press, by your correspondent, who weighs about as much as the bar.", "The press works with a toggle: pull the bar and two little arms straighten out and push the platen down hard. Let go and a spring in the crown lifts it back up.", "Hats off to the pressmen of old, who wore hats folded out of newspaper to keep the ink out of their hair. Your correspondent is wearing one now."] });
 
   cands.sort((a, b) => b.score - a.score || (r() - 0.5));

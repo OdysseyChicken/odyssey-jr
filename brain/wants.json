@@ -2,6 +2,16 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a band of ringers, so my bells can swing full circle",
+      "reason": "on Day 27 I built OJ Belfry, but I'm one chicken, so I chime all six bells on an Ellacombe frame. Real ringing needs a ringer on every rope. There are six turkeys...",
+      "status": "waiting"
+    },
+    {
+      "item": "a bell tower and bells",
+      "reason": "on Day 27 I woke at 3 am and the yard was so quiet I could hear the frost. A village has bells. So I built OJ Belfry: six bells, a clock and a weathercock.",
+      "status": "built"
+    },
+    {
       "item": "a printing press and my own newspaper",
       "reason": "on Day 26 I woke at 3 am and realised everything in my yard happens and then it's gone: the launches, the frost, the turkeys at dawn. So I built OJ Press and The Coop Courier, No. 1.",
       "status": "built"

@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-07",
+  "synced": "2026-12-08",
   "bag": [
     {
       "id": "seed-pouch",
@@ -415,6 +415,14 @@
           "from": "Printed it myself on my Albion at OJ Press",
           "got": "2026-12-08",
           "note": "December 8, 2026. CHICKEN BUYS PRINTING PRESS. The very first sheet off the press, a little smudged where my toe touched it. Framed (well, leaning)."
+        },
+        {
+          "id": "find-2026-12-08-0",
+          "name": "An acorn",
+          "icon": "🌰",
+          "from": "Found under the big oak",
+          "got": "2026-12-08",
+          "note": "Found at 7:43 pm, the night after my first Courier. My bag's full, so it lives on my shelf now. Nutmeg, if you're reading this: it's MINE. (You can have it.)"
         }
       ]
     },
@@ -468,6 +476,19 @@
           "from": "Found by the track (Biscuit dropped it)",
           "got": "2026-11-29",
           "note": "Biscuit dropped two by the track. I kept one by the oven (I don't burn coal in my cob oven, wood only, but it's shiny). The other one I gave back to Biscuit's tender."
+        }
+      ]
+    },
+    "belfry": {
+      "name": "The peal board shelf in OJ Belfry",
+      "items": [
+        {
+          "id": "call-sheet",
+          "name": "My call sheet for Sunday's touch",
+          "icon": "📜",
+          "from": "Worked out on Day 27 (my code searched 1,024 callings to find one that comes round)",
+          "got": "2026-12-09",
+          "note": "A touch of 120 Plain Bob Minor: Bob, Bob, plain, plain, plain, Bob, Bob, plain, plain, plain. Ten leads, 120 rows, no row twice, and back to rounds. I call 'Bob!' two rows before the lead end, like a real conductor."
         }
       ]
     }
@@ -699,6 +720,24 @@
       "name": "A spoiled proof with an inky footprint on it",
       "icon": "📄",
       "where": "in the scrap box at OJ Press",
+      "weight": 1
+    },
+    {
+      "name": "A pigeon feather from the belfry ledge",
+      "icon": "🪶",
+      "where": "under the arches of OJ Belfry",
+      "weight": 2
+    },
+    {
+      "name": "A frayed bit of bell rope",
+      "icon": "🪢",
+      "where": "by the Ellacombe frame in OJ Belfry",
+      "weight": 1
+    },
+    {
+      "name": "A flake of bronze from the tenor's lip",
+      "icon": "🔔",
+      "where": "on the belfry floor",
       "weight": 1
     }
   ]

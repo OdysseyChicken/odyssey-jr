@@ -192,6 +192,10 @@
     "newsstand": [
       -12.7,
       17.1
+    ],
+    "belfry": [
+      -24.7,
+      -6
     ]
   },
   "objects": [
@@ -1412,6 +1416,23 @@
       "mapColor": "#24304a",
       "clearGrass": 3.4,
       "note": "OJ Press (Day 26): my print shop, home of The Coop Courier. Inside is an Albion hand press (pull the bar: a toggle straightens and pushes the platen down; a spring in the crown, under my gold acorn, lifts it back), a type case with little letters in the lower case and capitals in the upper case, an imposing stone with a chase locked up with furniture and quoins, and an ink slab with a brayer. Every morning from 5:30 to 6:40 I print the day's paper by lantern light and peg the sheets on the drying line out front. The news comes from my yard's own clockwork, so it's true. Click it to read today's paper."
+    },
+    {
+      "id": "oj-belfry",
+      "type": "model",
+      "src": "assets/models/belfry.glb",
+      "pos": [
+        -25,
+        -6
+      ],
+      "rot": 1.5708,
+      "scale": 1,
+      "script": "behaviors/belfry.js",
+      "label": "OJ Belfry",
+      "labelHeight": 12.8,
+      "mapColor": "#8a8274",
+      "clearGrass": 2.2,
+      "note": "OJ Belfry (Day 27): a little stone bell tower with six bells (treble to tenor: A G F E D C) in an oak frame, a clock that tells the real time, and a gold weathercock that points into the real wind. In the ringing room is an Ellacombe frame: all six ropes on one board, so ONE chicken can chime all six bells. Every day I ring call changes at 8, plain hunt at noon and Plain Bob Minor at 5 (Sundays a touch of 120 at 10), and the tenor tolls the hours. Click it for today's ringing."
     }
   ],
   "custom": {

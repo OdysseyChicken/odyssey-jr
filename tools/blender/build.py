@@ -4108,6 +4108,151 @@ def printshop():
 
 ASSETS.update({"printshop": printshop})
 
+
+# ---------------- Day 27: OJ Belfry ----------------
+def _prism_xz(name, pts, depth, m, loc, rotz=0.0):
+    # extrude a flat outline (x, z) through depth along y, then place it at loc and turn it about Z
+    bm = bmesh.new(); n = len(pts)
+    vs = [bm.verts.new((x, -depth / 2, z)) for x, z in pts] + [bm.verts.new((x, depth / 2, z)) for x, z in pts]
+    bm.faces.new(vs[:n]); bm.faces.new(vs[n:][::-1])
+    for i in range(n): j = (i + 1) % n; bm.faces.new((vs[i], vs[n + i], vs[n + j], vs[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.uv_layers.new()
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = (0, 0, rotz)
+    bpy.context.view_layer.objects.active = o; o.select_set(True)
+    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.uv.smart_project() if False else None
+    return finish(o, m, 0, smooth=False)
+
+def _arch(name, loc, r, spring, top, depth, rotz, wall, trim, th=0.14, n=24):
+    # a wall piece with a round-arched opening: the spandrels (square top corners) in `wall`, a ring of dressed
+    # stone round the arch in `trim` (sticks out a little). Opening is 2r wide, springs at z=spring.
+    ro = r + th
+    pts = [(-ro, spring), (-ro, top), (ro, top), (ro, spring)] + [(math.cos(math.pi * k / n) * ro, spring + math.sin(math.pi * k / n) * ro) for k in range(1, n)]
+    # the ring sits inside the outline, so the spandrel goes from ro outwards; the ring from r to ro
+    _prism_xz(name + "_wall", [(-ro - 0.02, spring), (-ro - 0.02, top), (ro + 0.02, top), (ro + 0.02, spring)] + [(math.cos(math.pi * k / n) * ro, spring + math.sin(math.pi * k / n) * ro) for k in range(0, n + 1)][::-1][:0] + [(math.cos(math.pi * k / n) * ro, spring + math.sin(math.pi * k / n) * ro) for k in range(0, n + 1)], depth, wall, loc, rotz)
+    ring = [(math.cos(math.pi * k / n) * ro, spring + math.sin(math.pi * k / n) * ro) for k in range(n + 1)] + [(math.cos(math.pi * k / n) * r, spring + math.sin(math.pi * k / n) * r) for k in range(n, -1, -1)]
+    _prism_xz(name + "_ring", ring, depth + 0.08, trim, loc, rotz)
+
+def belfry():
+    # OJ Belfry (Day 27): a little stone bell tower with an open arched ground floor (the ringing room), a clock stage,
+    # an open belfry with an oak bell frame, a shingled pyramid spire and a gold WEATHERCOCK on top (a chicken, obviously).
+    # In the ringing room: an Ellacombe chiming frame (Rev. H. T. Ellacombe, Bitton, 1821): six ropes on one board, so
+    # ONE ringer can chime all six bells with hammers. That's me. The bells, hammers, ropes and clock hands are made live
+    # in behaviors/belfry.js. Named here: "weathercock" (pivot, turns about Z), "bf_lamp".
+    stone = mat("bf_stone", WOOD, tex="stone", scale=(2, 2))
+    dress = mat("bf_dress", WOOD, tex="whitebrick", scale=(1, 1))
+    shing = mat("bf_shingles", (0.62, 0.7, 0.82), tex="shingles", scale=(4, 3))
+    oak = mat("bf_oak", (0.62, 0.45, 0.3), tex="wood")
+    dark = mat("bf_dark", (0.32, 0.22, 0.15), rough=0.8, tex="wood")
+    gold = mat("bf_gold", (0.95, 0.74, 0.26), rough=0.3, metal=0.85)
+    iron = mat("bf_iron", (0.14, 0.15, 0.17), rough=0.5, metal=0.5)
+    white = mat("bf_white", (0.97, 0.95, 0.88), rough=0.6)
+    navy = mat("bf_navy", (0.15, 0.2, 0.36), rough=0.6)
+    red = mat("bf_red", (0.7, 0.17, 0.14), rough=0.55)
+    flag = mat("bf_flags", (0.5, 0.48, 0.45), tex="stone", scale=(3, 3))
+    glow = mat("bf_glow", (1.0, 0.85, 0.55), rough=0.4, emit=(1.0, 0.75, 0.4), emit_strength=3)
+    S = 3.0; h = S / 2; P = 0.62            # tower width, half width, pier width
+    # ---- plinth + flagstone floor
+    box("bf_plinth", (S + 0.5, S + 0.5, 0.3), (0, 0, 0.15), stone, bevel=0.04)
+    box("bf_floor", (S - 0.2, S - 0.2, 0.04), (0, 0, 0.31), flag, bevel=0.0)
+    box("bf_step", (1.5, 0.45, 0.15), (0, -h - 0.45, 0.08), stone, bevel=0.03)
+    # ---- ground stage: four piers, a round arch on every side
+    G0, G1 = 0.3, 3.1; ar = h - P; ac = G1 - 0.35 - ar      # arch radius (fills the gap between piers), springing height
+    for sx in (-1, 1):
+        for sy in (-1, 1): box("bf_pier", (P, P, G1 - G0), (sx * (h - P / 2), sy * (h - P / 2), (G0 + G1) / 2), stone, bevel=0.04)
+    for k in range(4):
+        _arch("bf_arch", (math.sin(k * math.pi / 2) * (h - 0.2), -math.cos(k * math.pi / 2) * (h - 0.2), 0), ar - 0.14, ac, G1 - 0.3, 0.4, k * math.pi / 2, stone, dress)
+    box("bf_band1", (S + 0.12, S + 0.12, 0.38), (0, 0, G1 - 0.17), stone, bevel=0.03)
+    box("bf_ceiling", (S - 0.3, S - 0.3, 0.1), (0, 0, G1 - 0.3), dark, bevel=0.0)
+    for k in (-0.8, 0, 0.8): box("bf_joist", (S - 0.3, 0.16, 0.16), (0, k, G1 - 0.42), dark, bevel=0.02)
+    # ---- clock stage
+    C0, C1 = G1, 5.5
+    box("bf_clockstage", (S, S, C1 - C0), (0, 0, (C0 + C1) / 2), stone, bevel=0.03)
+    box("bf_course1", (S + 0.16, S + 0.16, 0.16), (0, 0, C0 + 0.08), dress, bevel=0.03)
+    box("bf_course2", (S + 0.2, S + 0.2, 0.2), (0, 0, C1 - 0.05), dress, bevel=0.04)
+    for sy in (-1, 1):   # a clock face front and back (hands made in the behavior)
+        cyl("bf_clockrim", 0.86, 0.86, 0.08, (0, sy * (h + 0.03), 4.25), gold, rot=(math.pi / 2, 0, 0), verts=40, bevel=0.01)
+        cyl("bf_clockface", 0.78, 0.78, 0.1, (0, sy * (h + 0.04), 4.25), white, rot=(math.pi / 2, 0, 0), verts=40, bevel=0.0)
+        for k in range(12):
+            a = k * math.pi / 6; big = k % 3 == 0
+            box("bf_tick", (0.05 if not big else 0.08, 0.03, 0.14 if not big else 0.2), (math.sin(a) * 0.62, sy * (h + 0.1), 4.25 + math.cos(a) * 0.62), navy, rot=(0, a * sy, 0), bevel=0.0)
+        sphere("bf_clockboss", 0.06, (0, sy * (h + 0.12), 4.25), gold, sub=2)
+    for sx in (-1, 1):   # little lancet windows on the sides
+        box("bf_lancet", (0.08, 0.32, 0.8), (sx * (h + 0.01), 0, 4.2), dark, bevel=0.0)
+        cyl("bf_lancettop", 0.16, 0.16, 0.08, (sx * (h + 0.01), 0, 4.6), dark, rot=(0, math.pi / 2, 0), verts=16, bevel=0.0)
+        box("bf_lancetsill", (0.16, 0.44, 0.06), (sx * (h + 0.05), 0, 3.78), dress, bevel=0.01)
+    # ---- belfry stage: open arches all round, an oak bell frame inside
+    B0, B1 = C1 + 0.05, 7.75; br = h - 0.5; bc = B1 - 0.32 - br
+    for sx in (-1, 1):
+        for sy in (-1, 1): box("bf_bpier", (0.5, 0.5, B1 - B0), (sx * (h - 0.25), sy * (h - 0.25), (B0 + B1) / 2), stone, bevel=0.03)
+    for k in range(4):
+        _arch("bf_barch", (math.sin(k * math.pi / 2) * (h - 0.18), -math.cos(k * math.pi / 2) * (h - 0.18), 0), br - 0.12, bc, B1 - 0.2, 0.36, k * math.pi / 2, stone, dress, th=0.12)
+        rz = k * math.pi / 2; cx, cy = math.sin(rz) * (h - 0.18), -math.cos(rz) * (h - 0.18)
+        box("bf_louvresill", (2 * br + 0.1, 0.42, 0.1), (cx, cy, B0 + 0.05), dress, rot=(0, 0, rz), bevel=0.01)
+    box("bf_bfloor", (S - 0.2, S - 0.2, 0.08), (0, 0, B0 + 0.04), dark, bevel=0.0)
+    box("bf_band2", (S + 0.24, S + 0.24, 0.3), (0, 0, B1 + 0.1), dress, bevel=0.04)
+    # oak bell frame: two long sills, three cross pits, posts, a top beam the headstocks hang from
+    FZ = B0 + 0.08
+    for sy in (-0.42, 0.42):
+        box("bf_sill", (2.3, 0.14, 0.14), (0, sy, FZ + 0.07), oak, bevel=0.015)
+        box("bf_topbeam", (2.3, 0.12, 0.12), (0, sy, FZ + 1.28), oak, bevel=0.015)
+        for x in (-1.05, -0.35, 0.35, 1.05): box("bf_post", (0.1, 0.1, 1.2), (x, sy, FZ + 0.68), oak, bevel=0.01)
+    for x in (-1.05, 1.05): box("bf_cross", (0.12, 1.0, 0.12), (x, 0, FZ + 1.28), oak, bevel=0.015)
+    # ---- spire + weathercock
+    T0 = B1 + 0.25; SH = 3.4
+    sp = cyl("bf_spire", h * 1.5, 0.04, SH, (0, 0, T0 + SH / 2), shing, rot=(0, 0, math.pi / 4), verts=4, bevel=0.0)
+    box("bf_eave", (S + 0.36, S + 0.36, 0.12), (0, 0, T0 + 0.02), dark, bevel=0.03)
+    top = T0 + SH
+    cyl("bf_finialrod", 0.035, 0.035, 1.1, (0, 0, top + 0.5), iron, verts=8, bevel=0.0)
+    sphere("bf_finialball", 0.12, (0, 0, top + 0.12), gold, sub=2)
+    for k, (dx, dy, letter) in enumerate([(0, 1, "N"), (1, 0, "E"), (0, -1, "S"), (-1, 0, "W")]):
+        box("bf_compassarm", (0.03 if dx == 0 else 0.5, 0.5 if dx == 0 else 0.03, 0.03), (dx * 0.25, dy * 0.25, top + 0.5), iron, bevel=0.0)
+        t = _txt(letter, (dx * 0.58, dy * 0.58, top + 0.5), (math.pi / 2, 0, math.atan2(dy, dx) + math.pi / 2), 0.2, gold, 0.02)
+    wc = _pivot("weathercock", (0, 0, top + 0.95))
+    # the cock: faces +X when the wind comes from +X (it points INTO the wind, tail swung downwind)
+    z = top + 0.95
+    _kid(sphere("wc_body", 0.17, (0.0, 0, z), gold, scale=(1.5, 0.45, 1.0), sub=2), wc)
+    _kid(sphere("wc_head", 0.09, (0.24, 0, z + 0.17), gold, scale=(1, 0.6, 1), sub=2), wc)
+    _kid(cyl("wc_beak", 0.035, 0.0, 0.1, (0.35, 0, z + 0.17), gold, rot=(0, math.pi / 2, 0), verts=8, bevel=0.0), wc)
+    for k in range(3): _kid(sphere("wc_comb", 0.04, (0.2 + k * 0.045, 0, z + 0.26 + (k == 1) * 0.02), gold, scale=(1, 0.4, 1.2), sub=1), wc)
+    for k, ang in enumerate((0.5, 0.95, 1.4)):
+        _kid(sphere("wc_tail", 0.16, (-0.25 - math.cos(ang) * 0.12, 0, z + 0.08 + math.sin(ang) * 0.14), gold, scale=(0.45, 0.2, 1.3), sub=2), wc)
+    _kid(box("wc_vane", (0.5, 0.02, 0.28), (-0.3, 0, z + 0.05), gold, bevel=0.0), wc)
+    _kid(cyl("wc_leg", 0.02, 0.02, 0.2, (0.0, 0, z - 0.17), gold, verts=6, bevel=0.0), wc)
+    # ---- ringing room: the Ellacombe chiming frame on the back wall
+    fy = h - P / 2 - 0.36
+    box("bf_eframe", (1.7, 0.08, 0.85), (0, fy + 0.05, 1.7), oak, bevel=0.02)
+    box("bf_eframetop", (1.85, 0.2, 0.1), (0, fy, 2.15), dark, bevel=0.02)
+    box("bf_eframebot", (1.85, 0.2, 0.1), (0, fy, 1.25), dark, bevel=0.02)
+    for sx in (-1, 1): box("bf_epost", (0.12, 0.12, 2.6), (sx * 0.92, fy + 0.04, 0.3 + 1.3), dark, bevel=0.015)
+    for i in range(6):
+        x = -0.65 + i * 0.26
+        cyl("bf_ehook", 0.035, 0.035, 0.1, (x, fy - 0.06, 1.38), iron, rot=(math.pi / 2, 0, 0), verts=8, bevel=0.0)
+        _txt(str(i + 1), (x, fy - 0.0, 1.55), (math.pi / 2, 0, 0), 0.14, white, 0.005)
+    _txt("ELLACOMBE", (0, fy - 0.0, 2.0), (math.pi / 2, 0, 0), 0.13, gold, 0.005)
+    # a peal board on the left wall and a lantern on a bracket
+    px = -h + P + 0.04
+    box("bf_pealboard", (0.05, 0.9, 0.6), (px - 0.25, 0.1, 2.1), navy, bevel=0.01)
+    box("bf_pealframe", (0.04, 1.0, 0.7), (px - 0.27, 0.1, 2.1), gold, bevel=0.01)
+    _txt("RING THE", (px - 0.21, 0.1, 2.3), (math.pi / 2, 0, -math.pi / 2), 0.1, gold, 0.004)
+    _txt("CHANGES", (px - 0.21, 0.1, 2.17), (math.pi / 2, 0, -math.pi / 2), 0.1, gold, 0.004)
+    _txt("6 BELLS", (px - 0.21, 0.1, 1.98), (math.pi / 2, 0, -math.pi / 2), 0.075, white, 0.004)
+    _txt("DAY 27", (px - 0.21, 0.1, 1.88), (math.pi / 2, 0, -math.pi / 2), 0.075, white, 0.004)
+    rx = h - P + 0.0
+    box("bf_lampbracket", (0.3, 0.04, 0.04), (rx - 0.05, 0.4, 2.45), iron, bevel=0.0)
+    box("bf_lamp", (0.12, 0.12, 0.18), (rx - 0.18, 0.4, 2.3), glow, bevel=0.01)
+    cyl("bf_lampcap", 0.1, 0.02, 0.08, (rx - 0.18, 0.4, 2.43), iron, verts=8, bevel=0.0)
+    # ---- a sign out front on a post
+    sx, sy = 1.75, -h - 0.55
+    box("bf_signpost", (0.1, 0.1, 1.3), (sx, sy, 0.65), dark, bevel=0.01)
+    box("bf_sign", (1.1, 0.06, 0.42), (sx, sy - 0.04, 1.25), navy, bevel=0.015)
+    _txt("OJ BELFRY", (sx, sy - 0.08, 1.3), (math.pi / 2, 0, 0), 0.15, gold, 0.006)
+    _txt("6 BELLS", (sx, sy - 0.08, 1.14), (math.pi / 2, 0, 0), 0.09, white, 0.004)
+
+ASSETS.update({"belfry": belfry})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:

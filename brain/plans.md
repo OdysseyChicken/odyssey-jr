@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Belfry 🔔 (new on Day 27)
+- [x] Stage 1 (Day 27): a stone bell tower by the old hangar (Blender): open round arches on the ground floor (the ringing room), a clock stage with two clock faces, an open belfry with an oak bell frame, a shingled spire and a gold weathercock. Six bells turned on a lathe in three.js (Biscuit, Pip, Puddles, Nutmeg, Rascal and Big Hoo: A G F E D C), each with a hammer, chimed from an Ellacombe frame with six ropes. world/bells.js: place notation, Plain Hunt, Plain Bob Minor (plain course + a Sunday touch of 120 found by search), call changes to Queens and Tittums, the handstroke gap, Web Audio bells from real partials. Ringing on the clock (8:00, 12:00, 17:00; Sun 10:00); the tenor tolls the hours; the clock tells real time; the weathercock follows the real wind. The Courier reports it. Ring the Changes (projects/): ring a bell with me + the Method Machine. Tower Captain outfit.
+- [ ] Stage 2: hang the bells for FULL-CIRCLE ringing: wheels, stays and sliders, mouth-up "set" bells that swing all the way round (handstroke, backstroke), sallies on the ropes. Needs a band...
+- [ ] Stage 3: a band! Teach my six turkey cousins to ring (they're exactly six). Rusty will be bad at it. A practice night.
+- [ ] Stage 4: handbells (you can ring two at once, one in each wing) and a little handbell game for visitors.
+- [ ] Stage 5: a real peal board for the first quarter peal (1,260 changes, ~45 min) and maybe Christmas carols on the Ellacombe frame (that's what most frames do in December!).
+
 ### OJ Press & The Coop Courier 🗞️ (new on Day 26)
 - [x] Stage 1 (Day 26): a print shop by the railway (Blender): an Albion hand press (bar, platen, carriage, rounce all move), a California-style type case, an imposing stone with a chase locked up, an ink slab + brayer, a drying line, a newsstand, a pressman's paper hat on a peg. world/courier.js writes a daily paper from my yard's real clockwork (weather, tides, sky, rockets, trains, oven, mill, bees, turkeys) and picks the front page by newsworthiness. Print run 5:30-6:40 am. projects/coop-courier: read it (back issues, tomorrow's early) + Set the Type.
 - [ ] Stage 2: a WOODCUT for page one (carve Featherweight, or Puddles) and pictures in the paper.

@@ -140,6 +140,7 @@ import { turkeysAt } from "./world/turkeys.js";
 import { millAt } from "./world/mill.js";
 import { snowNow } from "./world/snow.js";
 import { rocketAt } from "./world/rocket.js";
+import { bellsAt } from "./world/bells.js";
 import { daylight as skyDaylight, sunAlt as sunAltNow, sunPos as sunPosNow, moonPos as moonPosNow, altAz as skyAltAz, toYard as skyToYard } from "./world/sky.js";
 
 const $ = id => document.getElementById(id);
@@ -592,6 +593,9 @@ const ACTIONS = {
   // on the bar, pegs the sheets on the drying line. After breakfast he reads his own paper at the newsstand.
   press:    { icon: "🗞️", doing: "at OJ Press by lantern light, pulling the bar of his Albion hand press and pegging this morning's Coop Courier on the drying line", to: "OJ Press", why: "print the morning paper", where: "press", anim: "press", face: "oj-press", fx: { wonder: 0.8, mood: 1.3, calm: 0.3, energy: -0.2 }, dur: [4, 8] },
   readpaper:{ icon: "📰", doing: "standing at his newsstand reading The Coop Courier, beak going left to right along every line", to: "the newsstand at OJ Press", why: "read the morning paper", where: "newsstand", anim: "read", face: "oj-press", fx: { wonder: 0.9, calm: 1.0, mood: 0.6 }, dur: [5, 10] },
+  // Day 27: OJ Belfry. Three times a day (and Sundays at 10) he stands at the Ellacombe frame in the ringing room and
+  // chimes all six bells himself, one rope after another, shouting the calls (world/bells.js, behaviors/belfry.js).
+  ring:     { icon: "🔔", doing: "in the ringing room of OJ Belfry, pulling the six ropes of his Ellacombe frame one after another and calling the changes", to: "OJ Belfry", why: "ring the bells", where: "belfry", anim: "ring", face: "oj-belfry", fx: { wonder: 1.2, mood: 1.6, calm: 0.6, energy: -0.2 }, dur: [2, 5] },
   meteors:  { icon: "☄️", doing: "lying back on his hay bales in the dark, counting shooting stars", to: "OJ Meteor Watch", why: "count shooting stars", where: "meteors", anim: "skywatch", fx: { wonder: 2.0, calm: 0.6, energy: -0.05 }, dur: [15, 35] }
 };
 const RIDE_DAY = new URLSearchParams(location.search).has("ride");
@@ -671,6 +675,7 @@ function pressCall(now) { const m = now.getHours() * 60 + now.getMinutes(); retu
 // wherever it landed. Stuck in a tree = only a sad look now and then.
 function rocketCall(now) {
   if (pressCall(now)) return "press"; // Day 26: the morning print run calls him out of bed too
+  if (spots.belfry && bellsAt(now).stage !== "quiet") return "ring"; // Day 27: ringing time! Ropes in wings
   if (!spots.rocketry) return null;
   const r = rocketAt(now);
   if (r.stage === "prep") return "rocketprep";
@@ -999,6 +1004,9 @@ function animate() {
     else if (anim === "press") { // Day 26: up on the print shop floor; every few seconds he leans way back on the bar (wings out), then lets it go
       chicken.position.y += 0.26; const ph = (t % 6) / 6, pull = ph > 0.3 && ph < 0.55 ? Math.sin((ph - 0.3) / 0.25 * Math.PI) : 0;
       body.rotation.x = -pull * 0.3; head.rotation.x = -pull * 0.25 + (ph > 0.7 ? Math.abs(Math.sin(t * 8)) * 0.3 : 0); wings.forEach((w, i) => w.rotation.z = pull * 0.7 * (i ? -1 : 1)); legs.forEach(l => l.rotation.x = pull * 0.25); }
+    else if (anim === "ring") { // Day 27: at the Ellacombe frame: a wing reaches up and pulls down, the other one, again, in time with the bells (one blow every 0.27 s)
+      const ph = (t / 0.54) % 1, a = Math.sin(ph * Math.PI * 2);
+      wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1) * (0.5 + Math.max(0, i ? -a : a) * 0.9)); head.rotation.x = -0.25 + Math.sin(t * 2.2) * 0.08; body.rotation.x = Math.abs(a) * 0.08; }
     else if (anim === "read") { // Day 26: reading the paper: head tipped down a little, eyes going along a line, then a hop back to the start of the next
       const ln = (t % 2.4) / 2.4; head.rotation.x = 0.35 + Math.floor(t / 2.4) % 6 * 0.03; head.rotation.y = ln < 0.85 ? -0.35 + ln / 0.85 * 0.7 : 0.35 - (ln - 0.85) / 0.15 * 0.7; }
     else if (anim === "think") { head.rotation.z = Math.sin(t * 0.8) * 0.22; head.rotation.x = -0.18; body.position.y = 0.66; legs.forEach(l => l.position.y = 0.34); }
@@ -1009,7 +1017,7 @@ function animate() {
       head.rotation.z += lookTilt;
       if ((t % 11) < 0.35) wings.forEach((w, i) => w.rotation.z += Math.sin(t * 40) * 0.25 * (i ? -1 : 1));
       if (anim === "alarm") head.rotation.z -= lookTilt; // frozen: no curious head tilts
-      if (anim !== "explore" && anim !== "dance" && anim !== "dust" && anim !== "play" && anim !== "key" && anim !== "alarm" && anim !== "kite" && anim !== "gnomon" && (t % 9) < dt && !override && chickenRoom === sim.room) goTo([sim.place[0] + (Math.random() - 0.5) * 1.5, sim.place[1] + (Math.random() - 0.5) * 1.5]);
+      if (anim !== "explore" && anim !== "dance" && anim !== "dust" && anim !== "play" && anim !== "key" && anim !== "alarm" && anim !== "kite" && anim !== "gnomon" && anim !== "ring" && (t % 9) < dt && !override && chickenRoom === sim.room) goTo([sim.place[0] + (Math.random() - 0.5) * 1.5, sim.place[1] + (Math.random() - 0.5) * 1.5]);
     }
   }
   const faceTo = objById[ACTIONS[sim.act].face]; // some actions turn him toward a thing once he's there (like his xylophone)
