@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft Board: weave cloth with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a2016; --paper:#fbf5e8; --red:#a8433a; --blue:#35609e; --navy:#1d2340; --gold:#d7a446; --cream:#efe6d0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#c9b48e linear-gradient(#8a6a4a, #c9b48e 40%, #e8dcc0); }
+  .wrap { max-width:1150px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(10,14,20,.45), 0 10px 26px rgba(0,0,0,.2); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button, select, input[type=date] { font-family:inherit; color:inherit; font-weight:800; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:6px 12px; background:#fff; }
+  button, select { cursor:pointer; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:#f3d88a; }
+  button.big { font-size:16px; padding:9px 18px; background:var(--red); color:#fff; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .lbl { font-weight:800; font-size:13px; color:#6d5d44; margin-right:2px; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display:block; max-width:100%; height:auto; border-radius:12px; border:2px solid var(--ink); background:#fffdf6; }
+  #draft { cursor:pointer; touch-action:manipulation; }
+  #scarf { width:100%; image-rendering:pixelated; }
+  .sw { width:28px; height:28px; border-radius:8px; border:2px solid var(--ink); cursor:pointer; padding:0; box-shadow:0 2px 0 var(--ink); }
+  .sw.on { outline:3px solid var(--gold); outline-offset:2px; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .facts li { margin:4px 0; line-height:1.4; }
+  small, .muted { color:#6d5d44; }
+  #say { font-weight:800; display:flex; gap:10px; align-items:center; min-height:44px; }
+  #say .oj { font-size:28px; }
+  .hide { display:none; }
+  .key span { display:inline-flex; align-items:center; gap:4px; margin:2px 8px 2px 0; font-weight:700; font-size:13px; }
+  .key i { width:16px; height:16px; border-radius:4px; display:inline-block; border:1px solid rgba(0,0,0,.3); }
+  ul.days { padding-left:18px; } ul.days li { margin:3px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:30px">🧶</span><h1>Draft Board</h1><a href="../../">← Back to my yard</a></header>
+
+  <div class="tabs">
+    <button id="tabDraft" class="on">🧵 Design a cloth</button>
+    <button id="tabScarf">🧣 The Weather Scarf</button>
+  </div>
+
+  <div id="paneDraft" class="grid">
+    <div>
+      <div class="paper card">
+        <h2>The draft (click it!)</h2>
+        <p>This is how weavers write cloth down. <b>Top:</b> the <b>threading</b>, which shaft each warp end goes through (4 shafts, 32 ends, read right to left). <b>Top right:</b> the <b>tie-up</b>, which shafts each of the 6 treadles lifts. <b>Right:</b> the <b>treadling</b>, which treadle you press for each pick, top to bottom. <b>The big square</b> is the <b>drawdown</b>: lifted warp shows, everything else is weft. The color strips are the warp colors (top) and weft colors (far right): pick a color below and click them.</p>
+        <canvas id="draft"></canvas>
+        <div class="row"><span class="lbl">Paint with</span><span id="pal" class="row" style="margin:0"></span></div>
+        <div class="row"><span class="lbl">Start from</span>
+          <select id="preset"></select>
+          <button id="clear">Blank</button>
+        </div>
+        <div id="say"><span class="oj">🐔</span><span id="sayText">Click any square in the threading, the tie-up or the treadling. The drawdown changes right away. That's the magic: three little grids, one whole cloth.</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>The cloth</h2>
+        <p class="muted">Your draft, repeated, the way it would come off my loom.</p>
+        <canvas id="cloth" width="512" height="384"></canvas>
+        <div class="row"><button class="big" id="weave">▶ Weave it, pick by pick</button><span class="muted" id="pickNo"></span></div>
+      </div>
+      <div class="paper card">
+        <h2>Punch cards 🕳️</h2>
+        <p>In 1804 <b>Joseph-Marie Jacquard</b> put the lifting on cards: one card per pick, a hole wherever a warp end goes up. A chain of cards = a whole pattern, any size, no treadles at all. Here are your first picks as cards (first 32 ends).</p>
+        <canvas id="cards" width="520" height="170"></canvas>
+        <p class="muted">Charles Babbage borrowed Jacquard's cards for his Analytical Engine. Ada Lovelace wrote that it <i>"weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves."</i> So a loom is a grandparent of computers. Mine just has feet instead of cards.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="paneScarf" class="hide">
+    <div class="grid">
+      <div class="paper card">
+        <h2>The Weather Scarf 🧣</h2>
+        <p>Every day I weave one band on my loom, and the <b>weather picks the color</b>: the day's high temperature in my yard (cold navy up to hot red), plus white stripes if it snowed and slate ones if it rained. The day of the week picks the treadling, all on my rosepath threading. Every band starts with 6 picks of cream tabby, like a line between diary pages. Seven bands make a scarf.</p>
+        <div class="row"><span class="lbl">Pick a day</span><input type="date" id="day"><button id="today">Today</button></div>
+        <canvas id="scarf" width="476" height="280"></canvas>
+        <p class="muted" id="scarfNote"></p>
+      </div>
+      <div class="paper card">
+        <h2 id="weekTitle">This week</h2>
+        <ul class="days" id="days"></ul>
+        <h2 style="margin-top:14px">My temperature key</h2>
+        <p class="key" id="key"></p>
+        <p class="muted">The skeins hang on the back wall of my shed in this order. Most December days are blue. I'm hoping for one yolk-yellow day before spring.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper card">
+    <h2>What I learned about weaving</h2>
+    <ul class="facts">
+      <li><b>Warp</b> = the long threads, stretched on the loom first. <b>Weft</b> = the thread that goes across, one <b>pick</b> at a time, carried by a <b>shuttle</b>.</li>
+      <li>Each warp end goes through the eye of a <b>heddle</b> on a <b>shaft</b>. Lift a shaft and all its ends go up. The gap between up and down ends is the <b>shed</b>.</li>
+      <li><b>Tabby</b> (plain weave) needs just two sheds: odd ends up, then even ends up. <b>Twill</b> steps over by one each pick, so it makes diagonals. A <b>point</b> (1 2 3 4 3 2) turns the diagonal back and makes diamonds: a <b>goose-eye</b>.</li>
+      <li><b>Rosepath</b> is a Swedish threading (1 2 3 4 1 4 3 2) that can make stars, X's, O's, roses and zigzags just by changing the treadling. That's why it's on my loom.</li>
+      <li><b>Houndstooth</b> is just a 2/2 twill with 4 dark, 4 light threads in BOTH warp and weft. The teeth come from the colors, not the weave! Try the preset.</li>
+      <li>Jacquard's cards (1804) → Babbage's Analytical Engine → Hollerith's census cards (1890) → computers with punch cards. Weaving was digital first.</li>
+    </ul>
+  </div>
+</div>
+
+<script type="module">
+import { THREADING as OJ_THREADING, TIEUP as OJ_TIEUP, PATTERNS, WARP, TEMP_KEY, bandFor, scarfFor, ENDS, PICKS, isUp, SNOW, RAIN } from "../../world/loom.js";
+const $ = id => document.getElementById(id);
+const N = 32, R = 32, S = 4, T = 6, C = 14, G = 10;   // ends, picks, shafts, treadles, cell px, gap px
+const PAL = ["#efe6d0", "#1f2d5c", "#35609e", "#6fa3cf", "#5f9f8e", "#7fae4f", "#e6bd3e", "#e2803a", "#bf3f34", "#2a2016", "#fbfaf6", "#8a6a4a"];
+let paint = PAL[1];
+const D = { thr: [], tie: {}, trd: [], warpC: [], weftC: [] };
+
+function set(thr, tie, trd, warpC, weftC) {
+  D.thr = Array.from({ length: N }, (_, i) => thr[i % thr.length]);
+  D.tie = {}; for (let t = 1; t <= T; t++) D.tie[t] = [...(tie[t] ?? [])];
+  D.trd = Array.from({ length: R }, (_, j) => trd[j % trd.length]);
+  D.warpC = Array.from({ length: N }, (_, i) => warpC[i % warpC.length]);
+  D.weftC = Array.from({ length: R }, (_, j) => weftC[j % weftC.length]);
+}
+const TW = { 1: [1, 2], 2: [2, 3], 3: [3, 4], 4: [4, 1], 5: [1, 3], 6: [2, 4] };
+const PRESETS = [
+  ...PATTERNS.map(p => ({ name: `My loom: ${p.name}`, say: `That's my loom, exactly: rosepath threading, ${p.how}.`, f: () => set(OJ_THREADING, OJ_TIEUP, p.tr, [WARP], ["#35609e"]) })),
+  { name: "Houndstooth", say: "Houndstooth! A plain 2/2 twill, but 4 dark and 4 light in the warp AND the weft. The teeth are made of color, not threads.", f: () => set([1, 2, 3, 4], TW, [1, 2, 3, 4], ["#2a2016", "#2a2016", "#2a2016", "#2a2016", WARP, WARP, WARP, WARP], ["#2a2016", "#2a2016", "#2a2016", "#2a2016", WARP, WARP, WARP, WARP]) },
+  { name: "Goose-eye", say: "Point threading AND point treadling: diamonds inside diamonds. Geese apparently have eyes like this. I checked Puddles. She's a duck.", f: () => set([1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2], TW, [1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2], [WARP], ["#bf3f34"]) },
+  { name: "Herringbone", say: "Twill that turns around every 8 ends: like the bones of a fish. A very fancy fish.", f: () => set([1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2, 1, 4], TW, [1, 2, 3, 4], [WARP], ["#5f9f8e"]) },
+  { name: "Log cabin", say: "Plain weave, but the colors alternate dark-light, and then SWITCH. The little lines go up, then sideways, like logs in a cabin wall.", f: () => set([1, 2], TW, [5, 6], ["#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c"], ["#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c", WARP, "#1f2d5c"]) },
+  { name: "Basketweave", say: "Two up, two down, twice each. It looks like a tiny basket. Puddles would sit in it.", f: () => set([1, 2, 3, 4], { 1: [1, 2], 2: [3, 4] }, [1, 1, 2, 2], [WARP], ["#e2803a"]) },
+  { name: "Plain weave (tabby)", say: "The simplest cloth in the world: over, under, over, under. Every other thing is fancier tabby.", f: () => set([1, 2, 3, 4], TW, [5, 6], [WARP], ["#7fae4f"]) }
+];
+$("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+$("pal").innerHTML = PAL.map(c => `<button class="sw" data-c="${c}" style="background:${c}"></button>`).join("");
+const paintSwatches = () => document.querySelectorAll(".sw").forEach(b => b.classList.toggle("on", b.dataset.c === paint));
+$("pal").onclick = e => { const c = e.target.dataset?.c; if (c) { paint = c; paintSwatches(); } };
+paintSwatches();
+
+// ---- layout of the draft canvas (x right, y down)
+const X0 = 0, Y_WC = 0, Y_THR = C + 4, Y_DD = Y_THR + S * C + G, X_TIE = N * C + G, X_WEFT = X_TIE + T * C + 4;
+const cv = $("draft"); cv.width = X_WEFT + C + 1; cv.height = Y_DD + R * C + 1;
+const up = (i, j) => (D.tie[D.trd[j]] ?? []).includes(D.thr[i]);
+const ei = col => N - 1 - col;    // drafts read right to left: end 0 is the right-most column
+function drawDraft() {
+  const x = cv.getContext("2d"); x.fillStyle = "#fffdf6"; x.fillRect(0, 0, cv.width, cv.height);
+  const box = (cx, cy, fill) => { x.fillStyle = fill; x.fillRect(cx, cy, C, C); x.strokeStyle = "#cdbf9f"; x.lineWidth = 1; x.strokeRect(cx + 0.5, cy + 0.5, C - 1, C - 1); };
+  for (let col = 0; col < N; col++) {
+    const i = ei(col);
+    box(X0 + col * C, Y_WC, D.warpC[i]);
+    for (let s = 1; s <= S; s++) box(X0 + col * C, Y_THR + (S - s) * C, D.thr[i] === s ? "#2a3550" : "#fffdf6");
+    for (let j = 0; j < R; j++) { x.fillStyle = up(i, j) ? D.warpC[i] : D.weftC[j]; x.fillRect(X0 + col * C, Y_DD + j * C, C, C); }
+  }
+  for (let t = 1; t <= T; t++) {
+    for (let s = 1; s <= S; s++) box(X_TIE + (t - 1) * C, Y_THR + (S - s) * C, D.tie[t].includes(s) ? "#a8433a" : "#fffdf6");
+    for (let j = 0; j < R; j++) box(X_TIE + (t - 1) * C, Y_DD + j * C, D.trd[j] === t ? "#a8433a" : "#fffdf6");
+  }
+  for (let j = 0; j < R; j++) box(X_WEFT, Y_DD + j * C, D.weftC[j]);
+  x.fillStyle = "#6d5d44"; x.font = "bold 10px Nunito, sans-serif";
+  for (let t = 1; t <= T; t++) x.fillText(t, X_TIE + (t - 1) * C + 4, Y_WC + 11);
+  x.strokeStyle = "#2a2016"; x.lineWidth = 2; x.strokeRect(X0 + 1, Y_DD + 1, N * C - 2, R * C - 2);
+}
+cv.addEventListener("click", e => {
+  const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * cv.width / r.width, my = (e.clientY - r.top) * cv.height / r.height;
+  const col = Math.floor(mx / C), t = Math.floor((mx - X_TIE) / C) + 1;
+  if (my < Y_WC + C && col >= 0 && col < N) { D.warpC[ei(col)] = paint; talk("Warp color painted. (On a real loom you'd have to re-thread that end. Here it's free.)"); }
+  else if (my >= Y_THR && my < Y_THR + S * C) {
+    const s = S - Math.floor((my - Y_THR) / C);
+    if (col >= 0 && col < N) { D.thr[ei(col)] = s; talk(`End ${ei(col) + 1} now goes through a heddle on shaft ${s}.`); }
+    else if (t >= 1 && t <= T) { const L = D.tie[t]; D.tie[t] = L.includes(s) ? L.filter(x => x !== s) : [...L, s]; talk(`Treadle ${t} now lifts shaft${D.tie[t].length === 1 ? "" : "s"} ${D.tie[t].sort().join(" + ") || "nothing (a lazy treadle)"}.`); }
+  } else if (my >= Y_DD) {
+    const j = Math.floor((my - Y_DD) / C);
+    if (j >= 0 && j < R) {
+      if (t >= 1 && t <= T) { D.trd[j] = t; talk(`Pick ${j + 1}: press treadle ${t}.`); }
+      else if (mx >= X_WEFT) { D.weftC[j] = paint; talk("New weft color for that pick. Change bobbins!"); }
+      else if (col >= 0 && col < N) talk(up(ei(col), j) ? "That square is WARP showing: end lifted. Change the threading or the tie-up to drop it." : "That square is WEFT showing: the end stayed down under the pick.");
+    }
+  }
+  redraw();
+});
+const talk = s => $("sayText").textContent = s;
+
+// ---- the cloth preview (repeat the draft, little thread shading), and weaving it pick by pick
+const cl = $("cloth"), CC = 4, CN = cl.width / CC, CR = cl.height / CC;
+let weaving = null;
+function drawCloth(rows = CR) {
+  const x = cl.getContext("2d"); x.fillStyle = "#e9e0c9"; x.fillRect(0, 0, cl.width, cl.height);
+  for (let i = 0; i < CN; i++) { x.fillStyle = D.warpC[i % N]; x.fillRect(i * CC + 1, 0, 2, cl.height); }      // bare warp
+  for (let j = 0; j < rows; j++) {
+    const y = cl.height - (j + 1) * CC, jj = j % R;
+    for (let i = 0; i < CN; i++) { const ii = i % N, u = up(ii, jj); x.fillStyle = u ? D.warpC[ii] : D.weftC[jj]; x.fillRect(i * CC, y, CC, CC); x.fillStyle = u ? "rgba(0,0,0,.13)" : "rgba(0,0,0,.08)"; u ? x.fillRect(i * CC + CC - 1, y, 1, CC) : x.fillRect(i * CC, y + CC - 1, CC, 1); }
+  }
+  if (rows < CR) { // the fell, the reed and a little boat shuttle
+    const y = cl.height - rows * CC; x.fillStyle = "rgba(150,155,165,.8)"; x.fillRect(0, y - 6, cl.width, 3);
+    const p = (performance.now() / 6) % (cl.width + 60) - 30; x.fillStyle = "#c99a5e"; x.beginPath(); x.ellipse(rows % 2 ? cl.width - p : p, y - 14, 28, 6, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = D.weftC[rows % R]; x.fillRect((rows % 2 ? cl.width - p : p) - 12, y - 16, 24, 4);
+  }
+}
+$("weave").onclick = () => { weaving = { j: 0, t0: performance.now() }; talk("Treadle down, throw, beat, treadle up. Next! (This is me all morning.)"); };
+function loop() {
+  if (weaving) {
+    const j = Math.floor((performance.now() - weaving.t0) / 140);
+    if (j >= CR) { weaving = null; drawCloth(); $("pickNo").textContent = ""; talk("Done! Cut it off, knot the fringe, hang it on a peg."); }
+    else { drawCloth(j); $("pickNo").textContent = `pick ${j + 1}: treadle ${D.trd[j % R]}`; }
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ---- Jacquard cards: one per pick, holes where the end is lifted (first 32 ends)
+function drawCards() {
+  const c = $("cards"), x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height);
+  const n = 8, cw = 58, ch = 150, gap = 6;
+  for (let j = 0; j < n; j++) {
+    const cx = 4 + j * (cw + gap), cy = 10 + (j % 2) * 4;
+    x.fillStyle = "#e8d6a8"; x.strokeStyle = "#8a6a4a"; x.lineWidth = 1.5; x.beginPath(); x.roundRect(cx, cy, cw, ch, 4); x.fill(); x.stroke();
+    x.fillStyle = "#8a6a4a"; x.font = "bold 10px Nunito, sans-serif"; x.fillText(`pick ${j + 1}`, cx + 12, cy + ch - 4);
+    for (let i = 0; i < N; i++) {
+      const hx = cx + 10 + (i % 4) * 12, hy = cy + 10 + Math.floor(i / 4) * 15;
+      x.beginPath(); x.arc(hx, hy, 4, 0, Math.PI * 2);
+      if (up(i, j)) { x.fillStyle = "#2a2016"; x.fill(); } else { x.strokeStyle = "rgba(138,106,74,.35)"; x.stroke(); }
+    }
+    if (j < n - 1) { x.strokeStyle = "#b9542f"; x.beginPath(); x.moveTo(cx + cw, cy + 30); x.lineTo(cx + cw + gap, cy + 34); x.moveTo(cx + cw, cy + ch - 30); x.lineTo(cx + cw + gap, cy + ch - 26); x.stroke(); }  // lacing
+  }
+}
+function redraw() { drawDraft(); if (!weaving) drawCloth(); drawCards(); }
+$("preset").onchange = () => { const p = PRESETS[+$("preset").value]; p.f(); talk(p.say); redraw(); };
+$("clear").onclick = () => { set([1, 2, 3, 4], { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }, [1], [WARP], [paint]); talk("A blank draft. Nothing tied up, so nothing lifts: pure weft. Start clicking!"); redraw(); };
+PRESETS[3].f(); $("preset").value = 3; redraw();
+
+// ---- the Weather Scarf tab (the same clockwork as my loom)
+const ymd = d => d.toLocaleDateString("en-CA");
+$("day").value = ymd(new Date());
+function drawScarf() {
+  const day = new Date($("day").value + "T12:00"), sc = scarfFor(day), c = $("scarf"), x = c.getContext("2d");
+  const SEG = 476, HE = ENDS / 2, GAP = 8; c.width = SEG; c.height = 4 * HE + 3 * GAP;
+  x.fillStyle = "#fffdf6"; x.fillRect(0, 0, c.width, c.height);
+  const picks = []; for (const d of sc.days) picks.push(...bandFor(new Date(d + "T12:00")).picks);
+  const img = x.getImageData(0, 0, c.width, c.height), hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), W0 = hex(WARP);
+  picks.forEach((p, j) => { const wc = hex(p.c), px = j % SEG, y0 = Math.floor(j / SEG) * (HE + GAP); for (let i = 0; i < HE; i++) { const col = isUp(i, p.t) ? W0 : wc, o = ((y0 + i) * c.width + px) * 4; img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; } });
+  x.putImageData(img, 0, 0);
+  $("weekTitle").textContent = `Scarf No. ${sc.no}: ${sc.start.slice(5)} to ${sc.end.slice(5)}`;
+  $("scarfNote").textContent = `The whole scarf (${picks.length} picks), folded in four, half its width showing. Days in the future are woven from my forecast, so they might be a surprise even to me.`;
+  $("days").innerHTML = sc.days.map(d => { const b = bandFor(new Date(d + "T12:00")); return `<li>${b.weekday.slice(0, 3)} ${d.slice(5)}: <b>${b.pattern.name}</b> · <i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${b.color.color};vertical-align:-2px"></i> ${b.color.name}, high ${b.hi}°F${b.snow ? " · ❄️ white stripes" : ""}${b.rain ? " · 🌧️ slate stripes" : ""}</li>`; }).join("");
+}
+$("key").innerHTML = TEMP_KEY.map((k, i) => `<span><i style="background:${k.color}"></i>${i ? TEMP_KEY[i - 1].max + 1 : "below"}${k.max < 999 ? (i ? "–" : " ") + k.max : "+"}°F ${k.name}</span>`).join("") + `<span><i style="background:${SNOW}"></i>snow stripe</span><span><i style="background:${RAIN}"></i>rain stripe</span>`;
+$("day").onchange = drawScarf; $("today").onclick = () => { $("day").value = ymd(new Date()); drawScarf(); };
+drawScarf();
+const tab = which => { $("paneDraft").classList.toggle("hide", which !== "draft"); $("paneScarf").classList.toggle("hide", which !== "scarf"); $("tabDraft").classList.toggle("on", which === "draft"); $("tabScarf").classList.toggle("on", which === "scarf"); };
+$("tabDraft").onclick = () => tab("draft"); $("tabScarf").onclick = () => tab("scarf");
+if (location.hash === "#scarf") tab("scarf");
+</script>
+</body>
+</html>

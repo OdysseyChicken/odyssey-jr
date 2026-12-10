@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-08",
+  "synced": "2026-12-09",
   "bag": [
     {
       "id": "seed-pouch",
@@ -423,6 +423,14 @@
           "from": "Found under the big oak",
           "got": "2026-12-08",
           "note": "Found at 7:43 pm, the night after my first Courier. My bag's full, so it lives on my shelf now. Nutmeg, if you're reading this: it's MINE. (You can have it.)"
+        },
+        {
+          "id": "first-sampler",
+          "name": "My first woven sampler",
+          "icon": "🧶",
+          "from": "Wove it on OJ Loom the morning I built it, to test the threading",
+          "got": "2026-12-10",
+          "note": "A little strip of rosepath, cream and sky blue, with one wobbly selvedge where I pulled the weft too tight (that's called draw-in). Also: yesterday's bread crust didn't make it into my bag. I ate it. It was a crust."
         }
       ]
     },

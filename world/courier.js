@@ -27,6 +27,7 @@ import { kiteAt } from "./kite.js";
 import { beesAt } from "./bees.js";
 import { findsFor } from "./finds.js";
 import { scheduleFor, touchCached, SUNDAY_CALLS } from "./bells.js";
+import { bandFor, scarfFor, START as LOOM_START } from "./loom.js";
 
 export const FIRST_ISSUE = "2026-12-08";       // Vol. I, No. 1
 export const PRICE = "One acorn";
@@ -137,6 +138,12 @@ export function editionFor(date = new Date(), extras = {}) {
   if (ymd(day) === "2026-12-09") add(9, { id: "bells", kicker: "OJ BELFRY", head: "SIX BELLS RING OUT OVER THE YARD", deck: "One Chicken, Six Ropes: New Tower Has An Ellacombe Frame", body: ["A stone bell tower with a gold weathercock went up beside the old hangar overnight. Inside the open arches hang six bronze bells, treble to tenor: A, G, F, E, D, C.", "Real change ringing needs a ringer on every rope. Your correspondent is one chicken. So the tower has an Ellacombe frame (invented by the Rev. Henry Ellacombe at Bitton in 1821, who was tired of his rowdy ringers): six hammers, six ropes, one board.", `Today: ${sch.map(x => `${x.title} at ${fmtT(at(day, x.at / 60))}`).join(", ")}. The tenor tolls the hours.`] });
   else add(day.getDay() === 0 ? 3.4 : 1.6, { id: "bells", kicker: "OJ BELFRY", head: day.getDay() === 0 ? "A TOUCH OF 120 FOR SUNDAY" : "BELLS AT EIGHT, NOON AND FIVE", deck: day.getDay() === 0 ? `Plain Bob Minor, Called ${SUNDAY_CALLS.replace(/P/g, "-").replace(/B/g, "B")}` : `${touchCached("evening").name} For Evening Practice`, body: [`Ringing today: ${sch.map(x => `${x.title.toLowerCase()} at ${fmtT(at(day, x.at / 60))} (${touchCached(x.kind).rows.length} rows)`).join("; ")}. Visitors may bring their own ear defenders.`] });
 
+  // Day 28: the loom and the Weather Scarf
+  if (ymd(day) >= LOOM_START) {
+    const b = bandFor(day), sc = scarfFor(day), last = ymd(day) === sc.end;
+    if (ymd(day) === LOOM_START) add(8.5, { id: "loom", kicker: "OJ LOOM", head: "CHICKEN TAKES UP WEAVING", deck: "Weather To Be Worn: Scarf Colored By The Thermometer", body: ["A red-roofed weaving shed has gone up south of the runway. Inside is a four-shaft jack loom threaded in rosepath (1 2 3 4 1 4 3 2), an old Swedish threading that makes stars, roses and X's depending on the feet.", `Every day one band of the Weather Scarf is woven at 9 and at 1, and the weather picks the yarn: today's high of ${b.hi}°F means ${b.color.name}. Snow adds white stripes, rain adds slate. Seven bands make a scarf.`, "Your correspondent reminds readers that the Jacquard loom's punch cards (1804) led to Babbage's Analytical Engine. Your newspaper is printed by a grandparent of the computer. So is your scarf."] });
+    else add(last ? 6 : 1.4, { id: "loom", kicker: "OJ LOOM", head: last ? `SCARF No. ${sc.no} COMES OFF THE LOOM TODAY` : `${b.pattern.name.toUpperCase()} IN ${b.color.name.toUpperCase()}`, deck: last ? "Cut Off At 1:36, Fringe Knotted, Hung On A Peg" : `A ${b.color.word[0].toUpperCase() + b.color.word.slice(1)} Day Goes Into The Weather Scarf`, body: [`Today's band: ${b.pattern.name} (${b.pattern.how}), woven in ${b.color.name} for a high of ${b.hi}°F${b.snow ? ", with white stripes for the snow" : ""}${b.rain ? ", with slate stripes for the rain" : ""}. Sittings at 9:00 and 1:00.`] });
+  }
   if (issueNo(day) === 1) add(10, { id: "firstissue", kicker: "OJ PRESS", head: "CHICKEN BUYS PRINTING PRESS", deck: "Actually Builds One; Prints This", body: ["You are holding the first ever Coop Courier. It was set by hand, one letter at a time, from a wooden type case, locked into an iron frame and printed on an Albion hand press at OJ Press, by your correspondent, who weighs about as much as the bar.", "The press works with a toggle: pull the bar and two little arms straighten out and push the platen down hard. Let go and a spring in the crown lifts it back up.", "Hats off to the pressmen of old, who wore hats folded out of newspaper to keep the ink out of their hair. Your correspondent is wearing one now."] });
 
   cands.sort((a, b) => b.score - a.score || (r() - 0.5));

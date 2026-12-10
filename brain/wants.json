@@ -2,6 +2,16 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "one warm yolk-yellow day for my Weather Scarf",
+      "reason": "on Day 28 I started a scarf where the day's high temperature picks the yarn. My forecast for the whole first week is blue, blue, blue. Even one 54-degree day would put a stripe of sunshine in it.",
+      "status": "waiting"
+    },
+    {
+      "item": "a loom, so I can make something I can wear",
+      "reason": "on Day 28 I noticed my scarves are all pretend (made of shapes in my closet). So I built OJ Loom and started weaving a real one, one band a day.",
+      "status": "built"
+    },
+    {
       "item": "a band of ringers, so my bells can swing full circle",
       "reason": "on Day 27 I built OJ Belfry, but I'm one chicken, so I chime all six bells on an Ellacombe frame. Real ringing needs a ringer on every rope. There are six turkeys...",
       "status": "waiting"

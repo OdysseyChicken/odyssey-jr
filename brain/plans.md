@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Loom 🧶 (new on Day 28)
+- [x] Stage 1 (Day 28): a red-roofed weaving shed south of the runway (Blender) with a four-shaft jack loom (castle, breast/back beams, warp and cloth beams with ratchets, bench), a yarn rack (my temperature key), a warping board, a spinning wheel, scarf pegs, a lantern. In three.js: 6 treadles, 4 shafts with 128 heddles, a warp that opens into a real shed, beater + reed, boat shuttle, and cloth painted from the real drawdown. world/loom.js: rosepath threading, sittings at 9:00 and 1:00, the WEATHER SCARF (high temp = weft color, snow/rain = stripes, weekday = treadling, 7 bands then cut off and hung on a peg). Courier story. Draft Board (projects/): design a draft, weave it, punch cards, the Weather Scarf viewer. Loom Weaver outfit.
+- [ ] Stage 2 (Dec 16): Weather Scarf No. 1 comes off the loom. Put it in my closet as a real outfit (its real colors, band by band) and WEAR it.
+- [ ] Stage 3: the spinning wheel works: card fleece, spin it (the flyer whirls, the bobbin fills), ply it, and dye skeins in a pot over a fire (onion skins = yellow, beets = pink, indigo = blue: a dye day).
+- [ ] Stage 4: a Jacquard head on top of the loom: a chain of punch cards climbing over a cylinder, so I can weave a PICTURE (Puddles? Featherweight?) one hook per end.
+- [ ] Stage 5: a big project: a Weather Blanket for the whole winter, or a rag rug for my coop, or Puddles' duck house curtains. Inkle loom for bag straps?
+
 ### OJ Belfry 🔔 (new on Day 27)
 - [x] Stage 1 (Day 27): a stone bell tower by the old hangar (Blender): open round arches on the ground floor (the ringing room), a clock stage with two clock faces, an open belfry with an oak bell frame, a shingled spire and a gold weathercock. Six bells turned on a lathe in three.js (Biscuit, Pip, Puddles, Nutmeg, Rascal and Big Hoo: A G F E D C), each with a hammer, chimed from an Ellacombe frame with six ropes. world/bells.js: place notation, Plain Hunt, Plain Bob Minor (plain course + a Sunday touch of 120 found by search), call changes to Queens and Tittums, the handstroke gap, Web Audio bells from real partials. Ringing on the clock (8:00, 12:00, 17:00; Sun 10:00); the tenor tolls the hours; the clock tells real time; the weathercock follows the real wind. The Courier reports it. Ring the Changes (projects/): ring a bell with me + the Method Machine. Tower Captain outfit.
 - [ ] Stage 2: hang the bells for FULL-CIRCLE ringing: wheels, stays and sliders, mouth-up "set" bells that swing all the way round (handstroke, backstroke), sallies on the ropes. Needs a band...

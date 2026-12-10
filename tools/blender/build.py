@@ -80,7 +80,9 @@ def preview(name):
     mx = Vector((max(max((o.matrix_world @ Vector(c)).x for c in o.bound_box) for o in objs), max(max((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in objs), max(max((o.matrix_world @ Vector(c)).z for c in o.bound_box) for o in objs)))
     ctr = (mn + mx) / 2; rad = (mx - mn).length
     cam_data = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cam_data); sc.collection.objects.link(cam)
-    cam.location = ctr + Vector((rad * 0.9, -rad * 1.3, rad * 0.75)); cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = ctr + Vector((rad * 0.9, -rad * 1.3, rad * 0.75))
+    if os.environ.get("PREVCAM"): cam.location = Vector([float(v) for v in os.environ["PREVCAM"].split(",")]); ctr = Vector([float(v) for v in os.environ.get("PREVLOOK", "0,0,1").split(",")])
+    cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun); sun.rotation_euler = (0.8, 0.2, 0.6); sun.data.energy = 3.5
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.85, 0.95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.6
@@ -4252,6 +4254,197 @@ def belfry():
     _txt("6 BELLS", (sx, sy - 0.08, 1.14), (math.pi / 2, 0, 0), 0.09, white, 0.004)
 
 ASSETS.update({"belfry": belfry})
+
+# ---------------- Day 28: OJ Loom ----------------
+LOOM_A = -0.6                      # the loom sits at an angle in the shed, so you can see the cloth from the open front
+LOOM_O = (-0.5, 0.35)
+LOOM_FL = 0.26                     # floor top
+LOOM_WZ = LOOM_FL + 1.05           # the warp / cloth level (breast beam top)
+
+def _L(u, v, z):
+    c, s = math.cos(LOOM_A), math.sin(LOOM_A)
+    return (LOOM_O[0] + u * c - v * s, LOOM_O[1] + u * s + v * c, z)
+
+def _lbox(name, size, u, v, z, m, bevel=0.02, rx=0.0, ry=0.0):
+    # a box in loom space: size = (along u, along v, up)
+    return box(name, size, _L(u, v, z), m, rot=(rx, ry, LOOM_A), bevel=bevel)
+
+def _lcyl_v(name, r, length, u, z, m, v=0.0, verts=20):
+    # a round beam lying across the loom (along v)
+    c, s = math.cos(LOOM_A), math.sin(LOOM_A)
+    o = cyl(name, r, r, length, _L(u, v, z), m, rot=(math.pi / 2, 0, 0), verts=verts, bevel=0.01)
+    o.rotation_euler = (math.pi / 2, 0, LOOM_A); return o
+
+def loom():
+    # OJ Loom (Day 28): an open-fronted weaving shed with a four-shaft jack loom inside (chicken-sized), set at an angle
+    # so the cloth shows. The moving parts (shafts + heddles, beater, treadles, warp, the cloth itself) are made live in
+    # behaviors/loom.js, because they follow the clock (world/loom.js). Here: the frame, castle, beams, bench, the yarn
+    # rack (my temperature key, one skein per color), a warping board, a spinning wheel, scarf pegs, a lantern (lm_lamp).
+    planks = mat("lm_planks", (0.74, 0.83, 0.71), tex="planks", scale=(1, 1))
+    floor = mat("lm_floor", WOOD, tex="planks", scale=(1.4, 1.4))
+    wood = mat("wood", WOOD, tex="wood")
+    maple = mat("lm_maple", (0.93, 0.78, 0.56), rough=0.6, tex="wood")
+    dark = mat("lm_dark", (0.4, 0.27, 0.18), rough=0.8, tex="wood")
+    cream = mat("lm_cream", (0.96, 0.93, 0.84), rough=0.7)
+    shing = mat("lm_shingles", (0.66, 0.38, 0.3), tex="shingles", scale=(3, 2))
+    stone = mat("stone", WOOD, tex="stone", scale=(2, 1))
+    iron = mat("lm_iron", (0.16, 0.16, 0.18), rough=0.45, metal=0.5)
+    brass = mat("lm_brass", (0.85, 0.66, 0.3), rough=0.35, metal=0.7)
+    wool = mat("lm_wool", (0.94, 0.9, 0.8), rough=0.95)
+    navy = mat("lm_navy", (0.16, 0.22, 0.38), rough=0.6)
+    glow = mat("lm_glow", (1.0, 0.86, 0.56), rough=0.4, emit=(1.0, 0.76, 0.42), emit_strength=2.5)
+    W, Dp, H, fl = 6.0, 4.4, 2.6, LOOM_FL
+    # ---- the shed
+    box("lm_footing", (W + 0.2, Dp + 0.2, 0.2), (0, 0, 0.1), stone, bevel=0.03)
+    box("lm_floor", (W, Dp, 0.06), (0, 0, 0.23), floor, bevel=0.01)
+    box("lm_back", (W, 0.12, H), (0, Dp / 2 - 0.06, 0.2 + H / 2), planks, bevel=0.01)
+    for sx in (-1, 1):
+        box("lm_side", (0.12, Dp, H), (sx * (W / 2 - 0.06), 0, 0.2 + H / 2), planks, bevel=0.01)
+        box("lm_post", (0.18, 0.18, H + 0.1), (sx * (W / 2 - 0.05), -Dp / 2 - 0.02, 0.2 + H / 2), dark, bevel=0.02)
+        box("lm_corner", (0.16, 0.16, H), (sx * (W / 2 - 0.05), Dp / 2 - 0.05, 0.2 + H / 2), dark, bevel=0.02)
+        box("lm_winframe", (0.16, 1.0, 0.75), (sx * (W / 2 - 0.02), -0.3, 1.7), cream, bevel=0.015)
+        box("lm_wing", (0.17, 0.82, 0.57), (sx * (W / 2 - 0.02), -0.3, 1.7), mat("lm_glass", (0.6, 0.74, 0.78), rough=0.15, metal=0.2), bevel=0.0)
+        box("lm_mullion", (0.18, 0.05, 0.57), (sx * (W / 2 - 0.02), -0.3, 1.7), cream, bevel=0.0)
+        box("lm_sill", (0.24, 1.1, 0.06), (sx * (W / 2 + 0.02), -0.3, 1.3), cream, bevel=0.01)
+    box("lm_header", (W + 0.1, 0.2, 0.3), (0, -Dp / 2 - 0.02, 0.2 + H - 0.05), dark, bevel=0.02)
+    pitch = 0.5; yf, yb = -Dp / 2 - 0.55, Dp / 2 + 0.3; yr = (yf + yb) / 2; hs = (yb - yf) / 2
+    eave = 0.2 + H; ridgeZ = eave + hs * math.tan(pitch)
+    roofZ = lambda y: ridgeZ - abs(y - yr) * math.tan(pitch)
+    for sy in (-1, 1):
+        cy = yr + sy * hs / 2
+        box("lm_roof", (W + 0.7, hs / math.cos(pitch) + 0.12, 0.08), (0, cy, roofZ(cy) + 0.05), shing, rot=(-sy * pitch, 0, 0), bevel=0.01)
+    box("lm_ridge", (W + 0.8, 0.16, 0.12), (0, yr, ridgeZ + 0.1), dark, bevel=0.02)
+    def prism(name, pts, x0, x1, m):
+        bm = bmesh.new()
+        vs = [bm.verts.new((x0, y, z)) for y, z in pts] + [bm.verts.new((x1, y, z)) for y, z in pts]
+        n = len(pts); bm.faces.new(vs[:n][::-1]); bm.faces.new(vs[n:])
+        for i in range(n): j = (i + 1) % n; bm.faces.new((vs[i], vs[j], vs[n + j], vs[n + i]))
+        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+        bpy.context.view_layer.objects.active = o; o.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.cube_project(cube_size=1.0); bpy.ops.object.mode_set(mode="OBJECT")
+        return finish(o, m, 0.0, smooth=False)
+    gp = [(-Dp / 2, eave - 0.02), (Dp / 2, eave - 0.02), (Dp / 2, roofZ(Dp / 2)), (yr, ridgeZ), (-Dp / 2, roofZ(-Dp / 2))]
+    for sx in (-1, 1): prism("lm_gable", gp, sx * (W / 2) - 0.06, sx * (W / 2) + 0.06, planks)
+    prism("lm_frontfill", [(-Dp / 2 - 0.08, eave - 0.05), (-Dp / 2 + 0.04, eave - 0.05), (-Dp / 2 + 0.04, roofZ(-Dp / 2 + 0.04)), (-Dp / 2 - 0.08, roofZ(-Dp / 2 - 0.08))], -W / 2, W / 2, planks)
+    prism("lm_backfill", [(Dp / 2 - 0.12, eave - 0.05), (Dp / 2, eave - 0.05), (Dp / 2, roofZ(Dp / 2)), (Dp / 2 - 0.12, roofZ(Dp / 2 - 0.12))], -W / 2, W / 2, planks)
+    # sign on the front fascia
+    sy0, sz0 = -Dp / 2 - 0.2, eave + 0.36
+    box("lm_signboard", (3.2, 0.08, 0.6), (0, sy0, sz0), navy, bevel=0.02)
+    for dz in (-0.29, 0.29): box("lm_signtrim", (3.3, 0.07, 0.05), (0, sy0 - 0.02, sz0 + dz), brass, bevel=0.01)
+    _txt("OJ LOOM", (0, sy0 - 0.05, sz0 + 0.08), (math.pi / 2, 0, 0), 0.3, cream, 0.012)
+    _txt("THE WEATHER SCARF · WOVEN DAILY", (0, sy0 - 0.05, sz0 - 0.15), (math.pi / 2, 0, 0), 0.1, mat("lm_goldtxt", (0.96, 0.8, 0.36), rough=0.4), 0.006)
+    # a hanging lantern over the loom
+    lx, ly = _L(0.2, 0, 0)[:2]
+    cyl("lm_chain", 0.01, 0.01, 0.5, (lx, ly, eave + 0.0), iron, verts=6, bevel=0)
+    cyl("lm_lamptop", 0.12, 0.05, 0.08, (lx, ly, eave - 0.28), iron, verts=12, bevel=0.005)
+    o = cyl("lm_lamp", 0.08, 0.08, 0.18, (lx, ly, eave - 0.41), glow, verts=12, bevel=0.0); o.name = "lm_lamp"
+    cyl("lm_lampbase", 0.1, 0.1, 0.03, (lx, ly, eave - 0.51), iron, verts=12, bevel=0.005)
+
+    # ---- the loom (maple frame, built in loom space: u back->front, v across)
+    UB, UF, VV = -1.0, 0.85, 0.78
+    for vs in (-1, 1):
+        _lbox("lm_rail", (UF - UB + 0.12, 0.1, 0.1), (UB + UF) / 2, vs * VV, fl + 0.12, maple)
+        _lbox("lm_toprail", (UF - UB + 0.12, 0.08, 0.08), (UB + UF) / 2, vs * VV, LOOM_WZ - 0.12, maple)
+        for u in (UB, UF): _lbox("lm_post", (0.1, 0.1, LOOM_WZ - fl), u, vs * VV, fl + (LOOM_WZ - fl) / 2, maple)
+        # the castle uprights (the shafts hang between them)
+        _lbox("lm_castle", (0.1, 0.1, 2.2), -0.2, vs * VV, fl + 1.1, maple)
+        _lbox("lm_castlebrace", (0.5, 0.06, 0.06), -0.2, vs * VV, fl + 1.65, maple)
+    _lbox("lm_castletop", (0.14, 2 * VV + 0.16, 0.12), -0.2, 0, fl + 2.24, maple)
+    _lbox("lm_castletop2", (0.4, 2 * VV + 0.1, 0.05), -0.2, 0, fl + 2.33, maple)
+    for k in range(4):                                   # the jack pulleys on top (one per shaft)
+        v = -0.45 + k * 0.3
+        c = cyl("lm_jack", 0.05, 0.05, 0.04, _L(-0.2, v, fl + 2.41), dark, verts=14, bevel=0.005); c.rotation_euler = (0, math.pi / 2, LOOM_A)
+    _lbox("lm_breast", (0.12, 2 * VV + 0.2, 0.12), UF, 0, LOOM_WZ - 0.06, maple, bevel=0.03)
+    _lbox("lm_backbeam", (0.12, 2 * VV + 0.2, 0.12), UB, 0, LOOM_WZ - 0.06, maple, bevel=0.03)
+    _lcyl_v("lm_warpbeam", 0.08, 2 * VV + 0.1, UB + 0.08, fl + 0.48, maple)
+    _lcyl_v("lm_warproll", 0.15, 1.22, UB + 0.08, fl + 0.48, wool, verts=24)        # cream warp wound on the back
+    _lcyl_v("lm_clothbeam", 0.08, 2 * VV + 0.1, UF - 0.12, fl + 0.48, maple)
+    for u, z in ((UB + 0.08, fl + 0.48), (UF - 0.12, fl + 0.48)):                   # ratchets + pawls on the right side
+        c = cyl("lm_ratchet", 0.16, 0.16, 0.04, _L(u, VV + 0.08, z), iron, verts=16, bevel=0.005); c.rotation_euler = (math.pi / 2, 0, LOOM_A)
+    _lbox("lm_crank", (0.04, 0.04, 0.3), UF - 0.12, VV + 0.13, fl + 0.6, iron, bevel=0.01)
+    _lbox("lm_crankknob", (0.06, 0.1, 0.06), UF - 0.12, VV + 0.18, fl + 0.75, dark, bevel=0.02)
+    # the treadle hinge bar at the back (treadles themselves are live)
+    _lbox("lm_hinge", (0.08, 2 * VV, 0.06), UB + 0.15, 0, fl + 0.06, maple)
+    # ---- the bench (seat 0.44 up)
+    bu = 1.45
+    _lbox("lm_seat", (0.42, 1.2, 0.07), bu, 0, fl + 0.44, maple, bevel=0.02)
+    for vs in (-1, 1):
+        _lbox("lm_benchleg", (0.3, 0.07, 0.42), bu, vs * 0.5, fl + 0.21, maple)
+    _lbox("lm_benchbar", (0.06, 1.0, 0.06), bu, 0, fl + 0.14, maple)
+    # a basket of bobbins beside the bench
+    bx, by, _ = _L(1.4, 0.95, 0)
+    cyl("lm_basket", 0.2, 0.24, 0.24, (bx, by, fl + 0.12), mat("lm_wicker", (0.78, 0.6, 0.36), tex="wood", scale=(3, 1)), verts=18, bevel=0.01)
+    BOBS = [(0.42, 0.64, 0.81), (0.21, 0.38, 0.62), (0.12, 0.18, 0.36), (0.37, 0.62, 0.56), (0.9, 0.74, 0.24)]
+    for k, col in enumerate(BOBS):
+        a = k * 1.3
+        cyl("lm_bobbin", 0.035, 0.035, 0.16, (bx + math.cos(a) * 0.09, by + math.sin(a) * 0.09, fl + 0.3), mat(f"lm_bob{k}", col, rough=0.9), rot=(0.4, 0.2 * k, a), verts=10, bevel=0.01)
+
+    # ---- the yarn rack on the back wall: my temperature key, one skein per color (cold -> hot), left to right
+    KEY = [(0.12, 0.18, 0.36), (0.21, 0.38, 0.62), (0.44, 0.64, 0.81), (0.37, 0.62, 0.56), (0.5, 0.68, 0.31), (0.9, 0.74, 0.24), (0.89, 0.5, 0.23), (0.75, 0.25, 0.2)]
+    ry = Dp / 2 - 0.2
+    box("lm_rackbar", (3.0, 0.08, 0.1), (1.2, ry + 0.05, 2.05), dark, bevel=0.02)
+    for k, col in enumerate(KEY):
+        x = 1.2 - 1.31 + k * 0.375
+        cyl("lm_peg", 0.025, 0.025, 0.2, (x, ry - 0.04, 2.05), dark, rot=(math.pi / 2, 0, 0), verts=8, bevel=0.005)
+        m = mat(f"lm_skein{k}", col, rough=0.95)
+        # a twisted skein: a fat loop hanging off the peg
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.18, minor_radius=0.05, location=(x, ry - 0.1, 1.86), rotation=(math.pi / 2, 0, 0), major_segments=18, minor_segments=8)
+        t = bpy.context.object; t.name = "lm_skein"; t.scale = (0.45, 1.0, 1.25); bpy.ops.object.transform_apply(scale=True); finish(t, m)
+        cyl("lm_tag", 0.04, 0.04, 0.01, (x, ry - 0.06, 1.55), cream, rot=(math.pi / 2, 0, 0), verts=10, bevel=0.0)
+    # a little thermometer at the end of the rack (red bulb)
+    box("lm_thermo", (0.08, 0.03, 0.55), (2.95 - 0.25, ry, 1.8), cream, bevel=0.01)
+    cyl("lm_thermoline", 0.008, 0.008, 0.42, (2.95 - 0.25, ry - 0.02, 1.84), mat("lm_red", (0.78, 0.2, 0.17), rough=0.4), verts=6, bevel=0)
+    sphere("lm_thermobulb", 0.025, (2.95 - 0.25, ry - 0.02, 1.6), mat("lm_red", (0.78, 0.2, 0.17), rough=0.4), sub=2)
+
+    # ---- the warping board on the left wall (navy warp wound zigzag round the pegs)
+    wx0 = -W / 2 + 0.16
+    box("lm_wbframe_t", (0.06, 1.5, 0.08), (wx0, 0.9, 2.15), maple, bevel=0.01)
+    box("lm_wbframe_b", (0.06, 1.5, 0.08), (wx0, 0.9, 1.2), maple, bevel=0.01)
+    for y in (0.17, 1.63): box("lm_wbframe_s", (0.06, 0.08, 1.03), (wx0, y, 1.675), maple, bevel=0.01)
+    pegs = []
+    for row, z in enumerate((2.0, 1.75, 1.5, 1.32)):
+        for y in (0.3, 1.5):
+            cyl("lm_wbpeg", 0.022, 0.022, 0.16, (wx0 + 0.08, y, z), dark, rot=(0, math.pi / 2, 0), verts=8, bevel=0.003); pegs.append((y, z))
+    path = [(0.3, 2.0), (1.5, 2.0), (1.5, 1.75), (0.3, 1.75), (0.3, 1.5), (1.5, 1.5), (1.5, 1.32), (0.3, 1.32)]
+    for k in range(len(path) - 1):
+        (y0, z0), (y1, z1) = path[k], path[k + 1]
+        for d in (-0.012, 0.012):
+            L = math.hypot(y1 - y0, z1 - z0); ang = math.atan2(z1 - z0, y1 - y0)
+            box("lm_wbyarn", (0.015, L, 0.015), (wx0 + 0.12 + d, (y0 + y1) / 2, (z0 + z1) / 2 + d), navy, rot=(ang, 0, 0), bevel=0)
+
+    # ---- a spinning wheel in the front-right corner (a little Saxony wheel)
+    sx, syy = 2.1, -1.2
+    box("lm_swtable", (0.8, 0.3, 0.08), (sx, syy, fl + 0.42), maple, rot=(0, -0.12, 0), bevel=0.02)
+    for dx, dy in ((-0.32, -0.1), (-0.32, 0.1), (0.34, 0)):
+        cyl("lm_swleg", 0.025, 0.03, 0.45, (sx + dx, syy + dy, fl + 0.21), maple, verts=8, bevel=0.005)
+    for dy in (-0.09, 0.09): box("lm_swupright", (0.05, 0.04, 0.62), (sx - 0.12, syy + dy, fl + 0.75), maple, bevel=0.01)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.34, minor_radius=0.03, location=(sx - 0.12, syy, fl + 0.92), rotation=(math.pi / 2, 0, 0), major_segments=32, minor_segments=8)
+    finish(bpy.context.object, maple).name = "lm_spinwheel"
+    for k in range(8):
+        a = k * math.pi / 8
+        box("lm_swspoke", (0.66, 0.02, 0.02), (sx - 0.12, syy, fl + 0.92), maple, rot=(0, a, 0), bevel=0)
+    cyl("lm_swhub", 0.05, 0.05, 0.1, (sx - 0.12, syy, fl + 0.92), dark, rot=(math.pi / 2, 0, 0), verts=12, bevel=0.01)
+    for dy in (-0.06, 0.06): box("lm_swmaiden", (0.04, 0.04, 0.3), (sx + 0.25, syy + dy, fl + 0.6), maple, bevel=0.01)
+    cyl("lm_swbobbin", 0.05, 0.05, 0.16, (sx + 0.25, syy, fl + 0.72), mat("lm_bob2", (0.44, 0.64, 0.81), rough=0.9), rot=(0, math.pi / 2, 0), verts=12, bevel=0.01)
+    box("lm_swtreadle", (0.3, 0.22, 0.03), (sx - 0.05, syy - 0.25, fl + 0.06), maple, rot=(0.15, 0, 0), bevel=0.01)
+    fx, fy = sx + 0.6, syy + 0.35                       # a basket of fleece
+    cyl("lm_fleecebasket", 0.2, 0.23, 0.22, (fx, fy, fl + 0.11), mat("lm_wicker", (0.78, 0.6, 0.36), tex="wood", scale=(3, 1)), verts=16, bevel=0.01)
+    s = sphere("lm_fleece", 0.2, (fx, fy, fl + 0.27), wool, scale=(1.0, 1.0, 0.6), sub=3); jitter(s, 0.03)
+
+    # ---- scarf pegs on the right wall (finished Weather Scarves hang here, made live)
+    for k in range(4):
+        cyl("lm_scarfpeg", 0.03, 0.03, 0.22, (W / 2 - 0.22, 0.25 + k * 0.42, 2.1), dark, rot=(0, math.pi / 2, 0), verts=8, bevel=0.005)
+    box("lm_scarfboard", (0.05, 1.8, 0.14), (W / 2 - 0.13, 0.88, 2.1), maple, bevel=0.01)
+    # a drying pole out front on the right, with three freshly dyed skeins
+    for y in (-Dp / 2 - 0.5, -Dp / 2 - 1.5):
+        cyl("lm_dpost", 0.05, 0.05, 1.5, (W / 2 + 0.6, y, 0.75), dark, verts=8, bevel=0.01)
+    cyl("lm_dpole", 0.035, 0.035, 1.2, (W / 2 + 0.6, -Dp / 2 - 1.0, 1.45), maple, rot=(math.pi / 2, 0, 0), verts=8, bevel=0.005)
+    for k, col in enumerate([KEY[1], KEY[2], KEY[0]]):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.16, minor_radius=0.045, location=(W / 2 + 0.6, -Dp / 2 - 0.65 - k * 0.35, 1.28), rotation=(0, math.pi / 2, 0), major_segments=16, minor_segments=8)
+        t = bpy.context.object; t.scale = (1.0, 0.45, 1.3); bpy.ops.object.transform_apply(scale=True); finish(t, mat(f"lm_skein{[1,2,0][k]}", col, rough=0.95)).name = "lm_dryskein"
+
+ASSETS.update({"loom": loom})
 
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)

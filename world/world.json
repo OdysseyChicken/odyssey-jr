@@ -196,6 +196,10 @@
     "belfry": [
       -24.7,
       -6
+    ],
+    "loom": [
+      -11.39,
+      -20.31
     ]
   },
   "objects": [
@@ -1433,6 +1437,23 @@
       "mapColor": "#8a8274",
       "clearGrass": 2.2,
       "note": "OJ Belfry (Day 27): a little stone bell tower with six bells (treble to tenor: A G F E D C) in an oak frame, a clock that tells the real time, and a gold weathercock that points into the real wind. In the ringing room is an Ellacombe frame: all six ropes on one board, so ONE chicken can chime all six bells. Every day I ring call changes at 8, plain hunt at noon and Plain Bob Minor at 5 (Sundays a touch of 120 at 10), and the tenor tolls the hours. Click it for today's ringing."
+    },
+    {
+      "id": "oj-loom",
+      "type": "model",
+      "src": "assets/models/loom.glb",
+      "pos": [
+        -13,
+        -21.4
+      ],
+      "rot": 0,
+      "scale": 1.35,
+      "script": "behaviors/loom.js",
+      "label": "OJ Loom",
+      "labelHeight": 6.2,
+      "mapColor": "#a8433a",
+      "clearGrass": 4.4,
+      "note": "OJ Loom (Day 28): an open weaving shed with a four-shaft jack loom, threaded in rosepath (1 2 3 4 1 4 3 2). Twice a day (9:00 and 1:00) I sit on the bench and weave the Weather Scarf: the day's high temperature picks the weft color (the skeins on the back wall are my key, cold navy to hot red), snow adds white stripes, rain adds slate ones, and the day of the week picks the treadling. One band a day, seven bands a scarf. On the seventh afternoon I cut it off, knot the fringe and hang it on a peg. Click it to see today's draft and the scarf so far."
     }
   ],
   "custom": {
@@ -1686,6 +1707,22 @@
         14
       ],
       "secs": 3
+    },
+    "loom": {
+      "edge": [
+        -11.73,
+        -20.54
+      ],
+      "stand": [
+        -12.0,
+        -20.73
+      ],
+      "y": 0.72,
+      "face": [
+        -13.68,
+        -21.87
+      ],
+      "secs": 2
     }
   },
   "interiors": {
