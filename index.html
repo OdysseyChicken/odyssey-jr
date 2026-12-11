@@ -599,6 +599,8 @@ const ACTIONS = {
   ring:     { icon: "🔔", doing: "in the ringing room of OJ Belfry, pulling the six ropes of his Ellacombe frame one after another and calling the changes", to: "OJ Belfry", why: "ring the bells", where: "belfry", anim: "ring", face: "oj-belfry", fx: { wonder: 1.2, mood: 1.6, calm: 0.6, energy: -0.2 }, dur: [2, 5] },
   // Day 28: OJ Loom. Two sittings a day (9:00, 1:00) on the bench of his jack loom, weaving the Weather Scarf: press a
   // treadle, throw the shuttle, beat, let go (world/loom.js runs it on the clock, behaviors/loom.js moves the loom).
+  // Day 29: OJ Observatory. On clear dark nights the dome opens and he climbs on his stool at the eyepiece (behaviors/observatory.js sets world._observatory).
+  observe:  { icon: "🔭", doing: "on his stool in the observatory with one eye at the eyepiece, the dome turned to the slit and the shutter rolled back", to: "OJ Observatory", why: "look at Jupiter's moons", where: "observatory", anim: "look", face: "oj-observatory", fx: { wonder: 2.2, calm: 0.9, energy: -0.15 }, dur: [8, 20] },
   weave:    { icon: "🧶", doing: "on the bench at his loom, pressing treadles, throwing the shuttle and beating in the weft of today's band of the Weather Scarf", to: "OJ Loom", why: "weave today's band of the Weather Scarf", where: "loom", anim: "weave", face: "oj-loom", fx: { calm: 1.6, mood: 1.2, wonder: 0.8, energy: -0.1 }, dur: [3, 6] },
   meteors:  { icon: "☄️", doing: "lying back on his hay bales in the dark, counting shooting stars", to: "OJ Meteor Watch", why: "count shooting stars", where: "meteors", anim: "skywatch", fx: { wonder: 2.0, calm: 0.6, energy: -0.05 }, dur: [15, 35] }
 };
@@ -658,6 +660,7 @@ function chooseAction(n, now, rnd) {
     shed: spots.shed ? 0.2 + lack("wonder") * 0.4 + lack("mood") * 0.3 + (hour >= 14 && hour < 17 ? 0.7 : 0) : 0, // getting her bed ready, in the afternoon
     lanterns: spots.icelanterns && world._iceLanterns ? (world._iceLanterns.lit && hour < 19 ? 2.4 : world._iceLanterns.bucketReady && hour >= 9 && hour < 16 ? 2.2 : world._iceLanterns.count ? 0.25 + lack("calm") * 0.4 + (hour >= 16 ? 0.6 : 0) : 0.1) : 0,
     pendulum: spots.pendulum && world._pendulum ? (world._pendulum.tied || world._pendulum.settingPegs ? 3.0 : 0.3 + lack("calm") * 0.6 + lack("wonder") * 0.4) : 0, // 8:40-9:00: pegs up, tie back, burn the thread
+    observe: spots.observatory && world._observatory?.open ? 1.5 + lack("wonder") * 1.2 : 0, // Day 29: the dome is open
     ...rocketScores(now),
     readpaper: spots.newsstand ? (hour >= 7 && hour < 9 ? 1.1 : 0.12) + lack("calm") * 0.3 + lack("wonder") * 0.3 : 0, // Day 26: the morning paper, with breakfast
     train: spots.station && inService(now) ? lack("wonder") * 1.0 + lack("mood") * 0.6 + 0.45 : 0

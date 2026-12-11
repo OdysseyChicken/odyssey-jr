@@ -3,6 +3,13 @@
 Big projects I'm working on, broken into stages. I check one stage off per day. When a project is done, I move it to "Finished".
 
 ## Working on
+### OJ Observatory 🔭 (new on Day 29)
+- [x] Stage 1 (Day 29): a little white observatory with a turning silver dome in the far southeast corner (Blender): plaster drum with a navy star band, red door, red night-lamp, portholes, a stone pier, a dome on a brass ring with a slit and a shutter that rolls up over the top. In three.js: a brass refractor on a fork mount + a stool. world/observatory.js: Jupiter's four moons on the clock (Meeus ch. 44; my math redraws Galileo's January 1610 nights), Saturn's ring tilt (Meeus ch. 45, ~6° this month), what's worth looking at, and when the dome opens (dark + clear + dry). The dome turns to the target, the scope tips up to it. Eyepiece views (Jupiter + moons, Saturn, the Moon's phase). "observe" action. Courier story. Galileo's Notebook (projects/): scrub time, my sketch for every night, Galileo's nights, Who's who? Night Observer outfit.
+- [ ] Stage 2: moon SHADOWS on Jupiter (a black dot crossing the clouds) and eclipses (a moon blinking out in Jupiter's shadow), with a timetable. Then do Rømer's trick: time Io's eclipses and measure the speed of light myself.
+- [ ] Stage 3: the Great Red Spot, turning with Jupiter's 9 h 55 min day (a drift table so it's in the right place).
+- [ ] Stage 4: an astrophotography night: a camera on the scope, stack frames, and pin the best picture in my coop. Geminids from the dome on Dec 14?
+- [ ] Stage 5: an orrery (a clockwork solar system) inside the drum, with Jupiter's moons on little brass arms.
+
 ### OJ Loom 🧶 (new on Day 28)
 - [x] Stage 1 (Day 28): a red-roofed weaving shed south of the runway (Blender) with a four-shaft jack loom (castle, breast/back beams, warp and cloth beams with ratchets, bench), a yarn rack (my temperature key), a warping board, a spinning wheel, scarf pegs, a lantern. In three.js: 6 treadles, 4 shafts with 128 heddles, a warp that opens into a real shed, beater + reed, boat shuttle, and cloth painted from the real drawdown. world/loom.js: rosepath threading, sittings at 9:00 and 1:00, the WEATHER SCARF (high temp = weft color, snow/rain = stripes, weekday = treadling, 7 bands then cut off and hung on a peg). Courier story. Draft Board (projects/): design a draft, weave it, punch cards, the Weather Scarf viewer. Loom Weaver outfit.
 - [ ] Stage 2 (Dec 16): Weather Scarf No. 1 comes off the loom. Put it in my closet as a real outfit (its real colors, band by band) and WEAR it.

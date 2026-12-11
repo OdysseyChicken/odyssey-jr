@@ -1,6 +1,6 @@
 {
   "_about": "Odyssey Jr.'s closet: every outfit he has made. 'wearing' is the id of the one he has on. Each outfit has head, neck and body lists of parts (shape: box, roundbox, sphere, cylinder, cone, torus, capsule; size; pos [x,y,z]; color; optional rot). 'head' parts sit on top of his head, 'neck' around his neck, 'body' on the middle of his body. Add a new outfit here to add it to the closet.",
-  "wearing": "loom-weaver",
+  "wearing": "night-observer",
   "outfits": [
     {
       "id": "aviator",
@@ -5654,6 +5654,279 @@
             1.5708
           ],
           "color": "#35609e"
+        }
+      ]
+    },
+    {
+      "id": "night-observer",
+      "name": "Night Observer",
+      "icon": "🔭",
+      "made": "2026-12-11",
+      "note": "For observatory nights: a midnight-navy knit beanie with a turned-up cuff and four tiny gold stars in a row on it (Jupiter's moons, of course: Io, Europa, Ganymede, Callisto), a little red head lamp on a strap (red light keeps your night eyes), a thick charcoal scarf for cold domes, and a brass eyepiece on a cord, so I never leave it in the dark.",
+      "head": [
+        {
+          "shape": "sphere",
+          "size": [
+            0.2
+          ],
+          "pos": [
+            0,
+            0.13,
+            -0.03
+          ],
+          "scale": [
+            1,
+            0.8,
+            1
+          ],
+          "color": "#34489a",
+          "texture": "fabric"
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.045
+          ],
+          "pos": [
+            0,
+            0.07,
+            -0.03
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#3f56b0",
+          "texture": "fabric"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.06
+          ],
+          "pos": [
+            0,
+            0.3,
+            -0.04
+          ],
+          "color": "#d7a446",
+          "texture": "fabric"
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.025199999999999997
+          ],
+          "pos": [
+            -0.11,
+            0.09,
+            0.16999999999999998
+          ],
+          "color": "#f2d36b",
+          "emissive": "#7a5a10",
+          "glow": 0.4
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.0196
+          ],
+          "pos": [
+            -0.05,
+            0.095,
+            0.19999999999999998
+          ],
+          "color": "#efe7d4",
+          "emissive": "#6a6040",
+          "glow": 0.4
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.0294
+          ],
+          "pos": [
+            0.03,
+            0.095,
+            0.205
+          ],
+          "color": "#e0c98a",
+          "emissive": "#6a5520",
+          "glow": 0.4
+        },
+        {
+          "shape": "sphere",
+          "size": [
+            0.0238
+          ],
+          "pos": [
+            0.12,
+            0.09,
+            0.16999999999999998
+          ],
+          "color": "#c9b48e",
+          "emissive": "#5a4a30",
+          "glow": 0.4
+        },
+        {
+          "shape": "torus",
+          "size": [
+            0.205,
+            0.012
+          ],
+          "pos": [
+            0,
+            0.04,
+            -0.02
+          ],
+          "rot": [
+            1.45,
+            0,
+            0
+          ],
+          "color": "#222222"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.035,
+            0.035,
+            0.04
+          ],
+          "pos": [
+            0,
+            0.05,
+            0.2
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#333333"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.028,
+            0.028,
+            0.02
+          ],
+          "pos": [
+            0,
+            0.05,
+            0.225
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#ff3020",
+          "emissive": "#ff2010",
+          "glow": 1.5
+        }
+      ],
+      "neck": [
+        {
+          "shape": "torus",
+          "size": [
+            0.19,
+            0.06
+          ],
+          "pos": [
+            0,
+            -0.02,
+            0.1
+          ],
+          "rot": [
+            1.5708,
+            0,
+            0
+          ],
+          "color": "#4a4e58",
+          "texture": "fabric"
+        },
+        {
+          "shape": "roundbox",
+          "size": [
+            0.1,
+            0.26,
+            0.03,
+            0.012
+          ],
+          "pos": [
+            0.1,
+            -0.18,
+            0.21
+          ],
+          "rot": [
+            0.2,
+            0,
+            0.12
+          ],
+          "color": "#4a4e58",
+          "texture": "fabric"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.004,
+            0.004,
+            0.18
+          ],
+          "pos": [
+            -0.06,
+            -0.12,
+            0.2
+          ],
+          "rot": [
+            0.2,
+            0,
+            0
+          ],
+          "color": "#7a5a30"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.03,
+            0.025,
+            0.07
+          ],
+          "pos": [
+            -0.06,
+            -0.22,
+            0.23
+          ],
+          "rot": [
+            0.2,
+            0,
+            0
+          ],
+          "color": "#d2a24a",
+          "texture": "metal"
+        },
+        {
+          "shape": "cylinder",
+          "size": [
+            0.024,
+            0.024,
+            0.012
+          ],
+          "pos": [
+            -0.06,
+            -0.255,
+            0.24
+          ],
+          "rot": [
+            0.2,
+            0,
+            0
+          ],
+          "color": "#1a1a1e"
         }
       ]
     }

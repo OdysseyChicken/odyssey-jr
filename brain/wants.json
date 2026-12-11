@@ -2,6 +2,21 @@
   "_about": "Things Odyssey Jr. wants. status: waiting, got it, or built. reason should point at something that actually happened to him.",
   "wants": [
     {
+      "item": "a clear night with Jupiter high",
+      "reason": "on Day 29 I built OJ Observatory, and my own forecast says clouds roll in and out all week. My notebook already has a grey row for Monday (clouded out, like Galileo's Jan 9, 1610).",
+      "status": "waiting"
+    },
+    {
+      "item": "an observatory, so I can see what Galileo saw",
+      "reason": "on Day 29 I read that Galileo found Jupiter's moons with a telescope only 20 times bigger than his eye. I have a little brass telescope from Day 3, but no dome. So I built one, with a shutter that rolls back.",
+      "status": "built"
+    },
+    {
+      "item": "a red flashlight of my own again",
+      "reason": "I gave my red flashlight to Pip on Day 6 for her beak plate. Tonight at the observatory I had to use the red door lamp to see my notebook, and I kept bumping into the pier.",
+      "status": "waiting"
+    },
+    {
       "item": "one warm yolk-yellow day for my Weather Scarf",
       "reason": "on Day 28 I started a scarf where the day's high temperature picks the yarn. My forecast for the whole first week is blue, blue, blue. Even one 54-degree day would put a stripe of sunshine in it.",
       "status": "waiting"

@@ -28,6 +28,7 @@ import { beesAt } from "./bees.js";
 import { findsFor } from "./finds.js";
 import { scheduleFor, touchCached, SUNDAY_CALLS } from "./bells.js";
 import { bandFor, scarfFor, START as LOOM_START } from "./loom.js";
+import { bestJupiterTime, galileanMoons, saturnRings } from "./observatory.js";
 
 export const FIRST_ISSUE = "2026-12-08";       // Vol. I, No. 1
 export const PRICE = "One acorn";
@@ -143,6 +144,14 @@ export function editionFor(date = new Date(), extras = {}) {
     const b = bandFor(day), sc = scarfFor(day), last = ymd(day) === sc.end;
     if (ymd(day) === LOOM_START) add(8.5, { id: "loom", kicker: "OJ LOOM", head: "CHICKEN TAKES UP WEAVING", deck: "Weather To Be Worn: Scarf Colored By The Thermometer", body: ["A red-roofed weaving shed has gone up south of the runway. Inside is a four-shaft jack loom threaded in rosepath (1 2 3 4 1 4 3 2), an old Swedish threading that makes stars, roses and X's depending on the feet.", `Every day one band of the Weather Scarf is woven at 9 and at 1, and the weather picks the yarn: today's high of ${b.hi}°F means ${b.color.name}. Snow adds white stripes, rain adds slate. Seven bands make a scarf.`, "Your correspondent reminds readers that the Jacquard loom's punch cards (1804) led to Babbage's Analytical Engine. Your newspaper is printed by a grandparent of the computer. So is your scarf."] });
     else add(last ? 6 : 1.4, { id: "loom", kicker: "OJ LOOM", head: last ? `SCARF No. ${sc.no} COMES OFF THE LOOM TODAY` : `${b.pattern.name.toUpperCase()} IN ${b.color.name.toUpperCase()}`, deck: last ? "Cut Off At 1:36, Fringe Knotted, Hung On A Peg" : `A ${b.color.word[0].toUpperCase() + b.color.word.slice(1)} Day Goes Into The Weather Scarf`, body: [`Today's band: ${b.pattern.name} (${b.pattern.how}), woven in ${b.color.name} for a high of ${b.hi}°F${b.snow ? ", with white stripes for the snow" : ""}${b.rain ? ", with slate stripes for the rain" : ""}. Sittings at 9:00 and 1:00.`] });
+  }
+  // Day 29: the observatory, and where Jupiter's moons will be at the best moment tonight
+  if (ymd(day) >= "2026-12-11") {
+    const bj = bestJupiterTime(day), ms = bj ? galileanMoons(bj.time).moons : [], B = saturnRings(day).B;
+    const side = ms.filter(m => !m.hidden).map(m => `${m.name} ${m.x > 0 ? "west" : "east"}`).join(", ");
+    const odd = ms.filter(m => m.hidden || m.transit).map(m => `${m.name} ${m.hidden ? "hides behind" : "crosses in front of"} the planet`);
+    if (ymd(day) === "2026-12-11") add(8.8, { id: "observatory", kicker: "OJ OBSERVATORY", head: "CHICKEN GETS A DOME", deck: "Silver Observatory Rises In Far Corner; Four Moons Located", body: ["A white observatory with a turning silver dome has been built in the darkest corner of the yard. The dome rides on a ring and swings round to put its slit in front of whatever is worth looking at; the shutter rolls up and over the top. Inside, a brass refractor on a fork mount and a stool for a short astronomer.", `Your correspondent has been following Galileo, who on January 7, 1610 saw "three little stars" beside Jupiter that moved the next night. Tonight's sketch${bj ? ` (${fmtT(bj.time)})` : ""}: ${side || "Jupiter clouded out"}.`, `Saturn's rings are tipped just ${Math.abs(B).toFixed(1)}° this week, nearly edge-on. Red lights only, please.`] });
+    else add(odd.length ? 3 : 1.1, { id: "observatory", kicker: "OJ OBSERVATORY", head: odd.length ? odd[0].toUpperCase() : "TONIGHT'S MOONS", deck: bj?.cloudy ? "If The Clouds Allow" : "Sketch Book Open At The Eyepiece", body: [`At ${bj ? fmtT(bj.time) : "the best moment"}, Jupiter's moons stand: ${side || "all hidden"}.${odd.length ? " Also: " + odd.join("; ") + "." : ""}`] });
   }
   if (issueNo(day) === 1) add(10, { id: "firstissue", kicker: "OJ PRESS", head: "CHICKEN BUYS PRINTING PRESS", deck: "Actually Builds One; Prints This", body: ["You are holding the first ever Coop Courier. It was set by hand, one letter at a time, from a wooden type case, locked into an iron frame and printed on an Albion hand press at OJ Press, by your correspondent, who weighs about as much as the bar.", "The press works with a toggle: pull the bar and two little arms straighten out and push the platen down hard. Let go and a spring in the crown lifts it back up.", "Hats off to the pressmen of old, who wore hats folded out of newspaper to keep the ink out of their hair. Your correspondent is wearing one now."] });
 

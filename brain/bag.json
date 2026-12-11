@@ -1,7 +1,7 @@
 {
   "_about": "Odyssey Jr.'s bag and shelves. 'bag' is what he carries (at most 'slots' things). 'shelves' are where he keeps the rest; each shelf belongs to a room. Every item: id, name, icon (one emoji), from (where it came from), got (date), note (optional). 'findables' are little things he can stumble on during the day (see world/finds.js). 'synced' is the last date whose finds have been moved into the bag by his daily run.",
   "slots": 9,
-  "synced": "2026-12-09",
+  "synced": "2026-12-10",
   "bag": [
     {
       "id": "seed-pouch",
@@ -431,6 +431,22 @@
           "from": "Wove it on OJ Loom the morning I built it, to test the threading",
           "got": "2026-12-10",
           "note": "A little strip of rosepath, cream and sky blue, with one wobbly selvedge where I pulled the weft too tight (that's called draw-in). Also: yesterday's bread crust didn't make it into my bag. I ate it. It was a crust."
+        },
+        {
+          "id": "find-2026-12-10-2",
+          "name": "A sand dollar",
+          "icon": "🐚",
+          "from": "Found on the hard wet sand of Pip's beach, at low tide",
+          "got": "2026-12-10",
+          "note": "Found at 7:09 pm. It has a five-petal flower on top, like a star. I didn't know the sea made stars too. My bag's full of keys, so it sits on my shelf, where I can see it."
+        },
+        {
+          "id": "jupiter-sketch-1",
+          "name": "My first Jupiter sketch",
+          "icon": "🪐",
+          "from": "Drew it at the eyepiece of OJ Observatory the night I built it",
+          "got": "2026-12-11",
+          "note": "An O and four little stars in a row, in pencil, like Galileo's. Three of them were bunched up on one side, so it looks like Jupiter is being chased. Next to it I wrote: 'Io, Europa, Callisto: east. Ganymede: west. Clouds at 7, clear at 1. Toes cold.'"
         }
       ]
     },

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galileo's Notebook: Jupiter's moons with Odyssey Jr.</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+  :root { --ink:#2a2016; --paper:#fbf5e8; --red:#a8433a; --navy:#1d2340; --gold:#d7a446; --cream:#efe6d0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; font-family:"Nunito", ui-rounded, system-ui, sans-serif; color:var(--ink); }
+  body { min-height:100vh; background:#0b1024 radial-gradient(ellipse at top, #24305e, #0b1024 70%); }
+  .wrap { max-width:1150px; margin:0 auto; padding:16px; }
+  .paper { background:var(--paper); border:2px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(0,0,0,.5), 0 10px 26px rgba(0,0,0,.3); }
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:22px; flex:1; }
+  header a { color:inherit; font-weight:800; text-decoration:none; font-size:14px; border:2px solid var(--ink); border-radius:99px; padding:4px 12px; background:#fff; white-space:nowrap; }
+  button, input[type=range] { font-family:inherit; color:inherit; font-weight:800; font-size:14px; }
+  button { border:2px solid var(--ink); border-radius:99px; padding:6px 12px; background:#fff; cursor:pointer; box-shadow:0 3px 0 var(--ink); }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  button.on { background:#f3d88a; }
+  .card { padding:14px 16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:6px 0; line-height:1.45; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .grid { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display:block; max-width:100%; height:auto; }
+  #eye { border-radius:50%; margin:6px auto; width:min(100%, 460px); }
+  #book, #gal { width:100%; border-radius:10px; border:2px solid var(--ink); background:#f4ead2; }
+  input[type=range] { width:100%; accent-color:var(--red); }
+  small, .muted { color:#6d5d44; }
+  #when { font-weight:800; font-size:15px; }
+  #say { font-weight:800; display:flex; gap:10px; align-items:center; min-height:40px; }
+  #say .oj { font-size:28px; }
+  ul.facts li { margin:4px 0; line-height:1.4; }
+  .quiz button { margin:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="paper"><span style="font-size:30px">🔭</span><h1>Galileo's Notebook</h1><a href="../../">← Back to my yard</a></header>
+
+  <div class="grid">
+    <div>
+      <div class="paper card">
+        <h2>The eyepiece</h2>
+        <p class="muted">Jupiter and its four big moons, worked out with Jean Meeus's formulas for any moment. North up, west to the right (how your eye sees the sky). Real telescopes flip it.</p>
+        <canvas id="eye" width="560" height="560"></canvas>
+        <div id="when"></div>
+        <input type="range" id="scrub" min="-4320" max="4320" step="5" value="0" aria-label="time">
+        <div class="row">
+          <button id="play">▶ Watch them move</button>
+          <button id="now">Now</button>
+          <button id="flip">Telescope view (flipped)</button>
+          <button id="names" class="on">Names</button>
+          <button id="zoom">🔍 Zoom in</button>
+        </div>
+        <div id="say"><span class="oj">🐔</span><span id="sayt">Drag the slider: ±3 days. Io zooms. Callisto takes its time.</span></div>
+      </div>
+      <div class="paper card quiz">
+        <h2>Who's who?</h2>
+        <p>Tonight's sketch with no names, like Galileo saw them. Which little star is <b id="qname">Io</b>? Click it.</p>
+        <canvas id="quiz" width="560" height="140" style="width:100%;border-radius:10px;border:2px solid var(--ink);background:#070b1a;cursor:pointer"></canvas>
+        <p id="qres" class="muted">Hint: the closer a moon is, the faster it goes, so it never strays far. Io never gets more than about 6 Jupiter radii away. Callisto wanders out to 26.</p>
+      </div>
+    </div>
+    <div>
+      <div class="paper card">
+        <h2>My notebook, night by night</h2>
+        <p class="muted">Every night, one sketch, drawn at the best clear moment (when Jupiter is highest). A circle for Jupiter, a star for each moon. Grey = clouded out, but I wrote down where they were anyway.</p>
+        <canvas id="book" width="520" height="700"></canvas>
+      </div>
+      <div class="paper card">
+        <h2>Galileo's nights, January 1610</h2>
+        <p class="muted">Same formulas, run 416 years backwards, about an hour after sunset in Padua. His words are under each one. Did my math see what he saw?</p>
+        <canvas id="gal" width="520" height="470"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper card">
+    <h2>What I learned</h2>
+    <ul class="facts">
+      <li><b>January 7, 1610</b>: Galileo pointed his new telescope (it only made things 20 times bigger) at Jupiter and saw "three little stars" in a straight line next to it. The next night they had all moved to the west. On the 13th there were four. They weren't stars. They were going ROUND Jupiter. That meant not everything goes round the Earth.</li>
+      <li>He called them the Medicean Stars (after the family who paid him). Today they're the <b>Galilean moons</b>: Io, Europa, Ganymede, Callisto (names from Simon Marius, who saw them about the same time).</li>
+      <li>They all go round in one flat plane, and we see that plane almost edge-on, so they always line up in a row. Sometimes one passes IN FRONT of Jupiter (a transit) or hides BEHIND it.</li>
+      <li>Io, Europa and Ganymede are in a 1 : 2 : 4 dance: four Io laps = two Europa laps = one Ganymede lap. The <b>Laplace resonance</b>. They tug each other in time.</li>
+      <li>A Danish astronomer, Ole Rømer (1676), noticed Io's eclipses came late when Jupiter was far away and early when it was close. Light takes TIME to cross space. Io measured the speed of light!</li>
+      <li>Saturn's rings are almost edge-on right now: they went flat to us on March 23, 2025, and now they're tipped only about 6° (south face). They open up again to about 14° by August 2027.</li>
+      <li>My math: Jean Meeus, <i>Astronomical Algorithms</i>, chapter 44 (the "low accuracy" method: four steady speeds plus the biggest wobbles). Good to a fraction of a Jupiter radius. Galileo's words: <i>Sidereus Nuncius</i> (1610), the Carlos translation on Project Gutenberg.</li>
+    </ul>
+  </div>
+</div>
+
+<script type="module">
+import { galileanMoons, notebook, GALILEO, MOONS } from "../../world/observatory.js";
+import { drawJupiter, drawSketch } from "../../world/eyepiece.js";
+
+const $ = id => document.getElementById(id);
+const eye = $("eye"), eg = eye.getContext("2d");
+let base = new Date(), offset = 0, flip = false, names = true, playing = false, zoom = false;
+const fmt = d => d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+function drawEye() {
+  const t = new Date(base.getTime() + offset * 60000), J = galileanMoons(t);
+  drawJupiter(eg, eye.width, eye.height, J.moons, { flip, labels: names, R: eye.width / (zoom ? 22 : 60) });
+  const ev = J.moons.filter(m => m.hidden || m.transit).map(m => `${m.name} is ${m.hidden ? "hiding behind" : "crossing in front of"} Jupiter!`);
+  $("when").textContent = `${fmt(t)} (my yard's time)` + (ev.length ? " · " + ev.join(" ") : "");
+}
+$("scrub").oninput = e => { offset = +e.target.value; drawEye(); };
+$("now").onclick = () => { base = new Date(); offset = 0; $("scrub").value = 0; drawEye(); };
+$("flip").onclick = e => { flip = !flip; e.target.classList.toggle("on", flip); $("sayt").textContent = flip ? "Upside down and back to front. That's what lenses do. Astronomers don't mind. Space has no up." : "Back to how your eye sees it."; drawEye(); };
+$("zoom").onclick = e => { zoom = !zoom; e.target.classList.toggle("on", zoom); $("sayt").textContent = zoom ? "Higher power eyepiece! Now you can see Jupiter's belts. But Callisto fell out of the view." : "Low power again: the whole family fits."; drawEye(); };
+$("names").onclick = e => { names = !names; e.target.classList.toggle("on", names); drawEye(); };
+let last = 0;
+function tick(ts) {
+  if (playing) {
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+    offset += dt * 600; if (offset > 4320) offset = -4320; $("scrub").value = offset; drawEye();
+    requestAnimationFrame(tick);
+  } else last = 0;
+}
+$("play").onclick = e => { playing = !playing; e.target.textContent = playing ? "⏸ Pause" : "▶ Watch them move"; if (playing) requestAnimationFrame(tick); };
+drawEye();
+
+// ---- the notebook: 14 nights
+const book = $("book"), bg = book.getContext("2d");
+function drawBook() {
+  const rows = notebook(new Date(new Date().setHours(12, 0, 0, 0)), 14), H = 48, W = book.width;
+  bg.fillStyle = "#f4ead2"; bg.fillRect(0, 0, W, book.height);
+  rows.forEach((r, i) => {
+    const y = 14 + i * H;
+    bg.strokeStyle = "rgba(120,90,50,0.25)"; bg.beginPath(); bg.moveTo(8, y + H - 4); bg.lineTo(W - 8, y + H - 4); bg.stroke();
+    bg.fillStyle = r.cloudy ? "#9a8c74" : "#2a2016"; bg.font = "bold 13px Georgia, serif"; bg.textAlign = "left";
+    bg.fillText(r.night.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" }), 10, y + 18);
+    bg.font = "12px Georgia, serif";
+    bg.fillText(r.time ? (r.cloudy ? "clouds ☁" : r.time.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })) : "", 10, y + 34);
+    if (r.time) drawSketch(bg, 120, y, W - 130, H - 6, r.moons, { scale: (W - 130) / 58, faded: r.cloudy });
+  });
+}
+drawBook();
+
+// ---- Galileo's nights
+const gal = $("gal"), gg = gal.getContext("2d");
+function drawGal() {
+  const W = gal.width, H = 76;
+  gg.fillStyle = "#f4ead2"; gg.fillRect(0, 0, W, gal.height);
+  GALILEO.forEach((n, i) => {
+    const d = new Date(n.date), y = 8 + i * H, J = galileanMoons(d);
+    gg.fillStyle = "#2a2016"; gg.font = "bold 13px Georgia, serif"; gg.textAlign = "left";
+    gg.fillText(d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }), 10, y + 22);
+    drawSketch(gg, 120, y, W - 130, 34, J.moons, { scale: (W - 130) / 58 });
+    gg.font = "italic 12px Georgia, serif"; gg.fillStyle = "#5b4a32";
+    const words = `“${n.said}”`; let line = "", ly = y + 50;
+    for (const w of words.split(" ")) { if (gg.measureText(line + w).width > W - 30) { gg.fillText(line, 14, ly); line = ""; ly += 14; } line += w + " "; }
+    gg.fillText(line, 14, ly);
+  });
+}
+drawGal();
+
+// ---- Who's who?
+const quiz = $("quiz"), qg = quiz.getContext("2d");
+let ask = 0, qm = [];
+function drawQuiz() {
+  const J = galileanMoons(new Date()); qm = J.moons;
+  drawJupiter(qg, quiz.width, quiz.height, qm, { labels: false, round: false, R: quiz.width / 60 });
+  $("qname").textContent = MOONS[ask].name;
+}
+quiz.onclick = e => {
+  const rc = quiz.getBoundingClientRect(), x = (e.clientX - rc.left) * quiz.width / rc.width, R = quiz.width / 60;
+  const vis = qm.filter(m => !m.hidden);
+  let best = null, bd = 1e9;
+  for (const m of vis) { const d = Math.abs(quiz.width / 2 + m.x * R - x); if (d < bd) { bd = d; best = m; } }
+  const target = qm[ask];
+  if (target.hidden) $("qres").textContent = `Trick question! ${target.name} is hiding behind Jupiter right now. Galileo had nights like that too (Jan 10, 1610).`;
+  else if (best && best.name === target.name && bd < 18) $("qres").innerHTML = `<b>Yes! That's ${target.name}.</b> ${MOONS[ask].note}`;
+  else $("qres").innerHTML = `Nope, that's <b>${best?.name ?? "empty sky"}</b>. Try again! (${target.name} is ${Math.abs(target.x).toFixed(1)} Jupiter radii to the ${target.x > 0 ? "west" : "east"}.)`;
+  if (best && best.name === target.name) { ask = (ask + 1) % 4; setTimeout(drawQuiz, 1200); }
+};
+drawQuiz();
+</script>
+</body>
+</html>

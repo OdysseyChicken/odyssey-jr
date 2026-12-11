@@ -4446,6 +4446,126 @@ def loom():
 
 ASSETS.update({"loom": loom})
 
+# ---------------- OJ Observatory (Day 29) ----------------
+OB_R = 2.2        # drum radius
+OB_TOP = 2.6      # top of the drum (dome ring)
+OB_DR = 2.38      # dome radius
+OB_SLIT = 0.42    # half-width of the slit
+
+def _open_tube(name, r, z0, z1, m, thick=0.12, verts=64):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=z1 - z0, location=(0, 0, (z0 + z1) / 2), end_fill_type="NOTHING")
+    o = bpy.context.object; o.name = name; finish(o, m, 0)
+    sd = o.modifiers.new("solid", "SOLIDIFY"); sd.thickness = thick; sd.offset = 1
+    return o
+
+def _dome_shell(name, r, m, keep, thick=0.07, segs=64, rings=24):
+    # a hemisphere centred on (0,0,0), keeping only the faces keep(nx, ny, nz) says yes to (unit-sphere face centre)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=rings * 2, radius=r, location=(0, 0, 0))
+    o = bpy.context.object; o.name = name
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bad = [f for f in bm.faces if not keep(*(f.calc_center_median() / r))]
+    bmesh.ops.delete(bm, geom=bad, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data); bm.free()
+    finish(o, m, 0)
+    sd = o.modifiers.new("solid", "SOLIDIFY"); sd.thickness = thick; sd.offset = -1
+    return o
+
+def observatory():
+    # A small domed observatory on a stone plinth. The dome (obs_dome) turns on its ring; the shutter (obs_shutter) is
+    # parented to it and rolls up over the top to open the slit. The telescope inside is made live by behaviors/observatory.js.
+    # Front (door) faces -Y. The slit faces -Y when the dome is parked.
+    stone = mat("stone", WOOD, tex="stone", scale=(4, 1))
+    plaster = mat("ob_plaster", (0.95, 0.92, 0.85), tex="stone", scale=(6, 2))
+    trim = mat("trim", (0.96, 0.93, 0.86), rough=0.7)
+    navy = mat("ob_navy", (0.16, 0.22, 0.42), rough=0.6)
+    dome_m = mat("ob_dome", (0.86, 0.88, 0.9), rough=0.38, metal=0.35)
+    rib_m = mat("ob_rib", (0.7, 0.73, 0.78), rough=0.4, metal=0.35)
+    shutter_m = mat("ob_shutter", (0.8, 0.83, 0.88), rough=0.4, metal=0.35)
+    planks = mat("ob_floor", (0.85, 0.7, 0.55), tex="planks", scale=(4, 4))
+    door_m = mat("ob_door", (0.62, 0.17, 0.15), tex="wood")
+    brass = mat("brass", (0.85, 0.65, 0.25), rough=0.3, metal=0.9)
+    gold = mat("pd_gold", (0.95, 0.76, 0.28), rough=0.35, metal=0.35)
+    ink = mat("sd_ink", (0.18, 0.14, 0.12), rough=0.9)
+    wood = mat("wood", WOOD, tex="wood")
+    redglow = mat("ob_redlamp", (0.9, 0.2, 0.15), rough=0.3, emit=(1.0, 0.12, 0.08), emit_strength=3.0)
+    glass = mat("window", (1, 0.9, 0.6), rough=0.3, emit=(1, 0.8, 0.45), emit_strength=1.5)
+    # ---- plinth + steps
+    cyl("ob_plinth", OB_R + 0.45, OB_R + 0.55, 0.3, (0, 0, 0.15), stone, verts=64, bevel=0.03)
+    for k in range(2):
+        box("ob_step", (1.5 - k * 0.2, 0.42, 0.15), (0, -(OB_R + 0.75) + k * 0.25, 0.075 + k * 0.15), stone, bevel=0.02)
+    # ---- the drum: plaster walls, a navy band with gold stars, a cornice and the dome ring
+    _open_tube("ob_drum", OB_R, 0.3, OB_TOP, plaster, thick=0.14)
+    cyl("ob_floor", OB_R, OB_R, 0.04, (0, 0, 0.32), planks, verts=64, bevel=0)
+    _ring("ob_base_trim", OB_R + 0.07, 0.34, 0.07, trim, verts=64)
+    _open_tube("ob_band", OB_R + 0.01, OB_TOP - 0.55, OB_TOP - 0.2, navy, thick=0.15)
+    for k in range(24):
+        a = k * 2 * math.pi / 24 + math.pi / 24
+        if abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.3: continue  # not above the door
+        sphere("ob_star", 0.05, ((OB_R + 0.17) * math.cos(a), (OB_R + 0.17) * math.sin(a), OB_TOP - 0.375), gold, scale=(1, 1, 1), sub=1)
+    _ring("ob_cornice", OB_R + 0.12, OB_TOP - 0.12, 0.09, trim, verts=64)
+    _ring("ob_dome_rail", OB_R + 0.04, OB_TOP + 0.02, 0.06, brass, verts=64)
+    # ---- door (red, arched top) with a red night-lamp, a little porthole window, a sign
+    y0 = -OB_R - 0.13
+    box("ob_door_frame", (1.06, 0.12, 1.72), (0, y0 + 0.02, 0.3 + 0.86), trim, bevel=0.03)
+    box("ob_door", (0.86, 0.1, 1.56), (0, y0 - 0.02, 0.3 + 0.78), door_m, bevel=0.03)
+    for dz in (0.45, 1.2): box("ob_door_strap", (0.8, 0.03, 0.06), (0, y0 - 0.08, 0.3 + dz), mat("ob_iron", (0.2, 0.2, 0.22), rough=0.5, metal=0.6), bevel=0.01)
+    sphere("ob_knob", 0.055, (0.3, y0 - 0.1, 1.1), brass)
+    # the red lamp: red light keeps your night eyes (same as my red flashlight)
+    cyl("ob_lamp_arm", 0.025, 0.025, 0.3, (0.82, y0 - 0.12, 2.0), brass, rot=(math.pi / 2, 0, 0), verts=8, bevel=0)
+    cyl("ob_lamp_cap", 0.12, 0.04, 0.08, (0.82, y0 - 0.27, 2.05), brass, verts=12, bevel=0)
+    sphere("obs_redlamp", 0.09, (0.82, y0 - 0.27, 1.93), redglow, sub=2)
+    for side in (-1, 1):
+        a = -math.pi / 2 + side * 0.95
+        x, y = (OB_R + 0.04) * math.cos(a), (OB_R + 0.04) * math.sin(a)
+        w = cyl("ob_porthole", 0.24, 0.24, 0.1, (x, y, 1.55), brass, rot=(math.pi / 2, 0, a + math.pi / 2), verts=24, bevel=0.01)
+        cyl("ob_porthole_glass", 0.18, 0.18, 0.12, (x, y, 1.55), glass, rot=(math.pi / 2, 0, a + math.pi / 2), verts=24, bevel=0)
+    # sign on two posts by the steps
+    sx, sy = 1.45, -OB_R - 1.15
+    for dx in (-0.45, 0.45): cyl("ob_signpost", 0.04, 0.04, 0.9, (sx + dx, sy, 0.45), wood, verts=8, bevel=0)
+    sg = box("ob_sign", (1.1, 0.06, 0.42), (sx, sy, 0.78), navy, bevel=0.02)
+    _txt("OJ OBSERVATORY", (sx, sy - 0.04, 0.84), (math.radians(90), 0, 0), 0.11, gold, 0.006)
+    _txt("open on clear nights", (sx, sy - 0.04, 0.68), (math.radians(90), 0, 0), 0.07, mat("lo_cream", (0.96, 0.9, 0.74), rough=0.6), 0.004)
+    # ---- the pier the telescope sits on (the live telescope goes on top of it)
+    cyl("ob_pier", 0.28, 0.34, 1.45, (0, 0, 0.34 + 0.72), stone, verts=24, bevel=0.02)
+    cyl("ob_pier_cap", 0.36, 0.36, 0.08, (0, 0, 1.82), brass, verts=24, bevel=0.01)
+    e = bpy.data.objects.new("obs_mount", None); bpy.context.collection.objects.link(e); e.location = (0, 0, 1.86)
+    # ---- the dome: a pivot empty at the ring centre with the shell, ribs and shutter as children
+    zc = OB_TOP + 0.06
+    piv = bpy.data.objects.new("obs_dome", None); bpy.context.collection.objects.link(piv); piv.location = (0, 0, zc)
+    slit_keep = lambda x, y, z: z > 0.005 and not (abs(x) < OB_SLIT / OB_DR and y < 0.18)
+    shell = _dome_shell("obs_shell", OB_DR, dome_m, slit_keep)
+    parts = [shell]
+    # ribs along meridians (skipping the slit) + the two slit jambs
+    for k in range(16):
+        a = k * 2 * math.pi / 16
+        if abs(math.cos(a)) < 0.2 and math.sin(a) < 0: continue
+        pts = [Vector(((OB_DR + 0.02) * math.cos(t) * math.cos(a), (OB_DR + 0.02) * math.cos(t) * math.sin(a), (OB_DR + 0.02) * math.sin(t))) for t in [i * (math.pi / 2 - 0.25) / 8 for i in range(9)]]
+        for i in range(8): parts.append(_beam("obs_rib", pts[i], pts[i + 1], 0.07, 0.05, rib_m, bevel=0.01))
+    for side in (-1, 1):
+        x = side * (OB_SLIT + 0.03)
+        rr = math.sqrt(OB_DR ** 2 - x ** 2) + 0.03
+        pts = []
+        for i in range(13):
+            t = -math.pi / 2 + i * (math.pi / 2 + 0.3) / 12          # from the front horizon over the top
+            pts.append(Vector((x, rr * math.cos(t) * 1.0 if False else rr * math.sin(t), rr * math.cos(t))))
+        pts = [p for p in pts if p.z >= 0]
+        for i in range(len(pts) - 1): parts.append(_beam("obs_jamb", pts[i], pts[i + 1], 0.09, 0.12, rib_m, bevel=0.01))
+    parts.append(_ring("obs_skirt", OB_DR + 0.02, 0.04, 0.06, rib_m, verts=64))
+    parts.append(sphere("obs_finial", 0.12, (0, 0.35, OB_DR + 0.08), gold, sub=2))
+    # the shutter: a curved strip a little outside the shell that covers the slit; it rolls up and over about X
+    shut_keep = lambda x, y, z: z > 0.005 and abs(x) < (OB_SLIT + 0.12) / OB_DR and y < 0.22
+    sh = _dome_shell("obs_shutter", OB_DR + 0.1, shutter_m, shut_keep, thick=0.05)
+    # parent everything to the pivot: they were all built around (0,0,0), so their local spot = where they were built
+    for o in parts + [sh]: o.parent = piv
+    # shutter handles (rungs across the slit)
+    for z in (0.6, 1.3):
+        yy = -math.sqrt((OB_DR + 0.16) ** 2 - z ** 2)
+        hb = _beam("obs_shutter_rung", (-OB_SLIT - 0.1, yy, z), (OB_SLIT + 0.1, yy, z), 0.05, 0.05, rib_m)
+        hb.parent = sh
+
+ASSETS.update({"observatory": observatory})
+
 only = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else list(ASSETS)
 only = only or list(ASSETS)
 for name in only:
